@@ -110,7 +110,7 @@ public class AnimalManager : MonoBehaviour
         spawnTimer += Time.deltaTime;
         if (spawnTimer >= spawnTimerThreshold)
         {
-            for(int i = 0; i < 1; i++) // for debugging boat
+            for(int i = 0; i < 0; i++) // for debugging boat
             {
                 SpawnAnimal();
             }

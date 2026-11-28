@@ -8,6 +8,8 @@ using System.Linq;
 [Serializable]
 public class BossEscapeState : BossAIState
 {
+    private BossPlantManager bossPlantManager;
+
     private TileManager tileManager;
     private const int escapeDistance = 5;
     private const int searchRange = 5;
@@ -18,6 +20,7 @@ public class BossEscapeState : BossAIState
     {
         this.boss = boss;
         container = new BossEscapeContainer();
+        bossPlantManager = boss.BossTypeManager as BossPlantManager;
         tileManager = TileManager.Instance;
     }
 
@@ -28,7 +31,7 @@ public class BossEscapeState : BossAIState
 
         tilesEscaped = 0;
 
-        List<AnimalAI> animals = boss.FindClosestAnimals(3);
+        List<AnimalAI> animals = bossPlantManager.FindClosestAnimals(3);
 
         if (animals.Count <= 0) return false;
 
@@ -143,11 +146,6 @@ public class BossEscapeState : BossAIState
                 //Debug.Log("escape distance reached");
                 CanBeInterupted = true;
             }
-            //else //for later to reroll tile, if new animals are closer as we progress, make it smart pal
-            //{
-            //    OnExitState();
-            //    OnEnterState();
-            //}
         }
         if (reachedTargetTile)
         {

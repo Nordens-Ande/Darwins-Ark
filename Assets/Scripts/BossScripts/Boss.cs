@@ -31,13 +31,12 @@ public class Boss : MonoBehaviour, IBoatSpawning
     private bool unloaded;
 
     //ai
-    [SerializeReference]
     private List<BossAIState> AIStates;
     [SerializeField, ReadOnly] private BossAIState currentState;
-    
-    private float sightDistanceToAnimals;
-    private float sightDistanceToTiles;
-    private float attackTime;
+
+    [SerializeField] private float sightDistanceToAnimals;
+    [SerializeField] private float sightDistanceToTiles;
+    [SerializeField] private float attackTime;
 
     private List<Tile> closestAttackTilePath; //used to cache the path to the closest plant, river or animal, decreases A star pathfinding calls #optimization
 
@@ -55,7 +54,7 @@ public class Boss : MonoBehaviour, IBoatSpawning
     }
 
 
-    public bool DebugScores => false;
+    public bool DebugScores => true;
 
 
 
@@ -77,14 +76,16 @@ public class Boss : MonoBehaviour, IBoatSpawning
                 bossTypeManager = gameObject.GetComponent<BossPlantManager>();
                 break;
 
-            //case BossType.Animal:
-            //    bossTypeManager = gameObject.GetComponent<BossAnimalManager>();
-            //    break;
+            case BossType.Animal:
+                bossTypeManager = gameObject.GetComponent<BossAnimalManager>();
+                break;
 
             case BossType.Terraform:
                 bossTypeManager = gameObject.GetComponent<BossTerraManager>();
                 break;
         }
+
+        bossTypeManager.Initialize(this);
 
         AIStates = gameObject.GetComponents<BossAIState>().ToList();
         if(AIStates == null)
@@ -102,33 +103,6 @@ public class Boss : MonoBehaviour, IBoatSpawning
         unloaded = true;
 
         return true;
-    }
-
-    //move to bossanimalmanager
-    public List<AnimalAI> FindClosestAnimals(int amountOfAnimals)
-    {
-        List<AnimalAI> orderedList = animalManager.Animals.OrderBy(animal => Vector3.Distance(transform.position, animal.transform.position)).ToList();
-
-        int amountAdded = 0;
-        List<AnimalAI> closestAnimals = new List<AnimalAI>();
-        for (int i = 0; i < orderedList.Count; i++)
-        {
-            float distance = Vector3.Distance(transform.position, orderedList[i].transform.position);
-            if (distance > SightDistanceToAnimals) continue;
-
-            //change to animal traversable func later? (not implemented yet)
-            if(movementScript.PathFinder.GetPathAStar(tileManager.GetTile(transform.position), tileManager.GetTile(orderedList[i].transform.position), movementScript.IsBossTraversable, 2f, (int)(distance * 2)) != null)
-            {
-                closestAnimals.Add(orderedList[i]);
-                amountAdded++;
-                if (amountAdded >= amountOfAnimals)
-                {
-                    break;
-                }
-            }
-        }
-        //Debug.Log("amount of animals parameter: " + amountOfAnimals + " list count: "+ closestAnimals.Count);
-        return closestAnimals;
     }
 
     List<BossAIState> EvaluateStates()

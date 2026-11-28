@@ -19,7 +19,27 @@ public class BossTerraformContainer : Container<Boss>
             return 0f;
         }
 
-        if (tileManager.GetTile(boss.transform.position) == boss.ClosestAttackTilePath[^2] && !manager.AttackTileIsLevel) return 1f;
+        Tile bossTile = tileManager.GetTile(boss.transform.position);
+        if (bossTile == null)
+        {
+            //Debug.Log("bossTile not found, BossTerraformContainer");
+            return 0f;
+        }
+
+        if(boss.ClosestAttackTilePath == null)
+        {
+            //Debug.Log("boss.closesAttackTilePath == null, BossTerraformContainer");
+            return 0f;
+        }
+        
+        if(boss.ClosestAttackTilePath.Count < 2) return 0f;
+
+        if (tileManager.GetTile(boss.transform.position) == boss.ClosestAttackTilePath[^2] && !manager.AttackTileIsLevel)
+        {
+            if (boss.DebugScores) Debug.Log("BossTerraFormContainer : 1f");
+            return 1f;
+        }
+        if (boss.DebugScores) Debug.Log("BossTerraFormContainer : 0f");
         return 0f;
     }
 }

@@ -9,11 +9,12 @@ using UnityEngine;
 public class BossPlantManager : BossTypeManager
 {
     private TileManager tileManager;
-    private Boss boss;
+    private AnimalManager animalManager;
 
     public override void Initialize(Boss boss)
     {
         tileManager = TileManager.Instance;
+        animalManager = AnimalManager.Instance;
         this.boss = boss;
     }
 
@@ -54,12 +55,34 @@ public class BossPlantManager : BossTypeManager
             float distance = Vector3.Distance(transform.position, tilesWithPlants[i].Position);
             if (distance > boss.SightDistanceToTiles) continue;
 
-            boss.ClosestAttackTilePath = boss.MovementScript.PathFinder.GetPathAStar(tileManager.GetTile(transform.position), tilesWithPlants[i], boss.MovementScript.IsBossTraversable, 2f, (int)(boss.SightDistanceToTiles * 2));
+            boss.ClosestAttackTilePath = boss.MovementScript.PathFinder.GetPathAStar(tileManager.GetTile(transform.position), tilesWithPlants[i], boss.MovementScript.IsBossTraversable, boss.MovementScript.MaxHeightDifference, (int)(boss.SightDistanceToTiles * 2));
             if (boss.ClosestAttackTilePath != null)
             {
                 return;
             }
         }
+    }
+
+    public List<AnimalAI> FindClosestAnimals(int amountOfAnimals)
+    {
+        List<AnimalAI> orderedList = animalManager.Animals.OrderBy(animal => Vector3.Distance(transform.position, animal.transform.position)).ToList();
+
+        int amountAdded = 0;
+        List<AnimalAI> closestAnimals = new List<AnimalAI>();
+        for (int i = 0; i < orderedList.Count; i++)
+        {
+            float distance = Vector3.Distance(transform.position, orderedList[i].transform.position);
+            if (distance > boss.SightDistanceToAnimals) continue;
+
+            closestAnimals.Add(orderedList[i]);
+            amountAdded++;
+            if (amountAdded >= amountOfAnimals)
+            {
+                break;
+            }
+        }
+        //Debug.Log("amount of animals parameter: " + amountOfAnimals + " list count: "+ closestAnimals.Count);
+        return closestAnimals;
     }
 
     public override void OnTick()

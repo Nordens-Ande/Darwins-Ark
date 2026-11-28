@@ -25,7 +25,9 @@ public class BossAttackPlantState : BossAIState
         plantTile = boss.ClosestAttackTilePath[boss.ClosestAttackTilePath.Count - 1];
         if (plantTile == null) return false;
 
-        boss.MovementScript.SetPath(plantTile, boss.MovementScript.IsBossTraversable);
+        //boss.MovementScript.SetPath(plantTile, boss.MovementScript.IsBossTraversable);
+        boss.MovementScript.CurrentPath = boss.ClosestAttackTilePath;
+
         atPlantTile = false;
         attackTimer = 0;
         return true;

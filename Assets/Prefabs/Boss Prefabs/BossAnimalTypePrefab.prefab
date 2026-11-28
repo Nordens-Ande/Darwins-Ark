@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &4697608516722312159
+--- !u!1 &2492595028626715435
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,100 +8,45 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5088891057262262776}
-  - component: {fileID: 8636936947964784155}
-  - component: {fileID: 9169712178164064144}
-  - component: {fileID: 6881401820705855474}
-  - component: {fileID: 7177631195882192467}
+  - component: {fileID: 416478819332282798}
+  - component: {fileID: 794791564103019159}
+  - component: {fileID: 5198051531857337296}
+  - component: {fileID: 6839919329877495292}
+  - component: {fileID: 5502562784638124914}
+  - component: {fileID: 6395224601067471597}
+  - component: {fileID: 699096321250904689}
+  - component: {fileID: 2908751060944992865}
+  - component: {fileID: 3138478367177009328}
   m_Layer: 0
-  m_Name: BossBulldozer
+  m_Name: BossAnimalTypePrefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5088891057262262776
+--- !u!4 &416478819332282798
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4697608516722312159}
+  m_GameObject: {fileID: 2492595028626715435}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 10, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7531409855472375076}
+  - {fileID: 3937441513991394454}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8636936947964784155
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4697608516722312159}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 117d2be67d5700f4581a3d9fee5d3cb3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boss
-  AIStates:
-  - rid: 5362588082175213635
-  - rid: 5362588082175213636
-  - rid: 5362588082175213637
-  - rid: 5362588082175213638
-  references:
-    version: 2
-    RefIds:
-    - rid: 5362588082175213635
-      type: {class: BossAttackPlantState, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 5362588082175213636
-      type: {class: BossEscapeState, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 5362588082175213637
-      type: {class: BossOnBeachState, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 5362588082175213638
-      type: {class: BossRelocateState, ns: , asm: Assembly-CSharp}
-      data: 
---- !u!114 &9169712178164064144
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4697608516722312159}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2f94a00192fba0c42bfb9a19dcebd9ce, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossMovement
-  movementSpeed: 0
-  maxHeightDifference: 0
---- !u!114 &6881401820705855474
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4697608516722312159}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b5944fbf669e3f141b50c3700ef4a92a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossHealth
-  maxHealth: 0
---- !u!54 &7177631195882192467
+--- !u!54 &794791564103019159
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4697608516722312159}
+  m_GameObject: {fileID: 2492595028626715435}
   serializedVersion: 5
   m_Mass: 1
   m_LinearDamping: 0
@@ -122,13 +67,105 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 80
   m_CollisionDetection: 0
---- !u!1001 &8002412895460913871
+--- !u!114 &5198051531857337296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2492595028626715435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 117d2be67d5700f4581a3d9fee5d3cb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Boss
+  bossType: 1
+  currentState: {fileID: 0}
+  sightDistanceToAnimals: 0
+  sightDistanceToTiles: 0
+  attackTime: 0
+--- !u!114 &6839919329877495292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2492595028626715435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5944fbf669e3f141b50c3700ef4a92a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHealth
+  maxHealth: 0
+--- !u!114 &5502562784638124914
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2492595028626715435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f94a00192fba0c42bfb9a19dcebd9ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossMovement
+  movementSpeed: 0
+  maxHeightDifference: 0
+--- !u!114 &6395224601067471597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2492595028626715435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7f510aed79b693418c6147c87b72c61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAttackAnimalState
+--- !u!114 &699096321250904689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2492595028626715435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a015903c701cbbf4bbf16b85b0c89fde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRelocateState
+--- !u!114 &2908751060944992865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2492595028626715435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9c7a545252725147989be011d4e7759, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossOnBeachState
+--- !u!114 &3138478367177009328
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2492595028626715435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 001b6069c534fc34abda4c3df9d4116e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAnimalManager
+--- !u!1001 &3543808780941144957
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 5088891057262262776}
+    m_TransformParent: {fileID: 416478819332282798}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: d657c418b2613ad42adba9578834323b, type: 3}
       propertyPath: m_LocalScale.x
@@ -182,46 +219,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -4756093223310759881, guid: d657c418b2613ad42adba9578834323b, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -4756093223310759881, guid: d657c418b2613ad42adba9578834323b, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -4756093223310759881, guid: d657c418b2613ad42adba9578834323b, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -4756093223310759881, guid: d657c418b2613ad42adba9578834323b, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -4756093223310759881, guid: d657c418b2613ad42adba9578834323b, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -4756093223310759881, guid: d657c418b2613ad42adba9578834323b, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -4756093223310759881, guid: d657c418b2613ad42adba9578834323b, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -4756093223310759881, guid: d657c418b2613ad42adba9578834323b, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -4756093223310759881, guid: d657c418b2613ad42adba9578834323b, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -4756093223310759881, guid: d657c418b2613ad42adba9578834323b, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: d657c418b2613ad42adba9578834323b, type: 3}
       propertyPath: m_Name
       value: Bulldozer_1375
@@ -231,8 +228,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d657c418b2613ad42adba9578834323b, type: 3}
---- !u!4 &7531409855472375076 stripped
+--- !u!4 &3937441513991394454 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d657c418b2613ad42adba9578834323b, type: 3}
-  m_PrefabInstance: {fileID: 8002412895460913871}
+  m_PrefabInstance: {fileID: 3543808780941144957}
   m_PrefabAsset: {fileID: 0}

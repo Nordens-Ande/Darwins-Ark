@@ -6,6 +6,11 @@ public class BossTerraConcreteState : BossAIState
     private BossTerraManager bossTerraManager;
     private TileManager tileManager;
 
+    private Tile attackTile;
+    private bool atTarget;
+
+    private float attackTimer;
+
     public override void Initialize(Boss boss)
     {
         this.boss = boss;
@@ -19,23 +24,44 @@ public class BossTerraConcreteState : BossAIState
         canBeInterupted = false;
         taskCompleted = false;
 
+        if (boss.ClosestAttackTilePath == null) return false;
+
+        attackTile = boss.ClosestAttackTilePath[^1];
+        boss.MovementScript.CurrentPath = boss.ClosestAttackTilePath;
+
+        atTarget = false;
+        attackTimer = 0;
+
         return true;
     }
 
     public override void Tick()
     {
-        (bool reachedTarget, bool reachedNext) = boss.MovementScript.BossMove();
-        if (reachedTarget)
+        if (!atTarget)
         {
-            //add timer
-            //lay concrete
-                //tile type
-                //tile visual
-            //if("finished")
-            //{
-            //    canBeInterupted = true;
-            //    taskCompleted = true;
-            //}
+            (bool reachedTarget, bool reachedNext) = boss.MovementScript.BossMove();
+
+            if (reachedNext && !reachedTarget)
+            {
+                CanBeInterupted = true;
+            }
+            atTarget = reachedTarget;
+        }
+        else
+        {
+            if(attackTimer >= boss.AttackTime)
+            {
+                attackTimer = 0;
+                //lay concrete
+                attackTile.SetType(TileType.Concrete);
+                attackTile.ClearPlant();
+                CanBeInterupted = true;
+                TaskCompleted = true;
+            }
+            else
+            {
+                attackTimer += Time.deltaTime;
+            }
         }
     }
 

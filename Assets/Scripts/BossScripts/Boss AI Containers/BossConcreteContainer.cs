@@ -19,8 +19,19 @@ public class BossConcreteContainer : Container<Boss>
             return 0f;
         }
 
-        if (tileManager.GetTile(boss.transform.position) == boss.ClosestAttackTilePath[^2] && manager.AttackTileIsLevel) return 1f;
-        else if (tileManager.GetTile(boss.transform.position) == boss.ClosestAttackTilePath[^1]) return 1f;
+        if (boss.ClosestAttackTilePath == null) return 0f;
+
+        if (tileManager.GetTile(boss.transform.position) == boss.ClosestAttackTilePath[^2] && manager.AttackTileIsLevel) 
+        {
+            if (boss.DebugScores) Debug.Log("BossConcreteContainer : 1f");
+            return 1f;
+        }
+        else if (tileManager.GetTile(boss.transform.position) == boss.ClosestAttackTilePath[^1]) 
+        {
+            if (boss.DebugScores) Debug.Log("BossConcreteContainer : 1f");
+            return 1f;
+        }
+        if (boss.DebugScores) Debug.Log("BossConcreteContainer : 0f");
         return 0f;
     }
 }

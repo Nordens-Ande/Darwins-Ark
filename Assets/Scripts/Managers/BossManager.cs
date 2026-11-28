@@ -17,7 +17,9 @@ public class BossManager : SingletonManager<BossManager>
     private AnimalManager animalManager;
     private TileManager tileManager;
 
-    [SerializeField] GameObject bossPrefab;
+    [SerializeField] GameObject bossPlantPrefab;
+    [SerializeField] GameObject bossAnimalPrefab;
+    [SerializeField] GameObject bossTerraformPrefab;
 
     private List<Boss> bossList;
 
@@ -48,6 +50,11 @@ public class BossManager : SingletonManager<BossManager>
 
     public void SpawnBossWave()
     {
+        //debug stuff
+        SpawnBoss(bossTerraformPrefab);
+        return;
+        //
+
         if (nextWave == null) return;
         if (nextWave.Count <= 0) return;
 
@@ -56,13 +63,13 @@ public class BossManager : SingletonManager<BossManager>
             switch(bossType)
             {
                 case BossTypes.PlantAttacker:
-                    SpawnBoss(bossPrefab);
+                    SpawnBoss(bossPlantPrefab);
                     break;
                 case BossTypes.AnimalAttacker:
-                    SpawnBoss(bossPrefab);
+                    SpawnBoss(bossAnimalPrefab);
                     break;
                 case BossTypes.ConcreteMaker: 
-                    SpawnBoss(bossPrefab);
+                    SpawnBoss(bossTerraformPrefab);
                     break;
             }
         }
@@ -75,7 +82,7 @@ public class BossManager : SingletonManager<BossManager>
         GameObject boat = BoatManager.Instance.SpawnBoat();
         
         Boat boatScript = boat.GetComponent<Boat>();
-        GameObject boss = Instantiate(bossPrefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);
+        GameObject boss = Instantiate(prefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);
         if (boss == null) return;
 
         BossHealth bossHealth = boss.GetComponent<BossHealth>();
@@ -119,7 +126,7 @@ public class BossManager : SingletonManager<BossManager>
         float animalsPerTile = (float)animalCount / playableTiles;
         float plantsPerTile = (float)plantCount / playableTiles;
         float concreteTilesPercentage = (float)concreteTiles / playableTiles;
-        float riverTilesPercentage = (float)riverTiles / playableTiles;
+        //float riverTilesPercentage = (float)riverTiles / playableTiles;
 
         float playerProgressEval = Mathf.Clamp01(animalsPerTile + plantsPerTile);
         int amountOfBosses = Mathf.RoundToInt(Mathf.Lerp(minBossesPerWave, maxBossesPerWave, playerProgressEval));
@@ -127,8 +134,8 @@ public class BossManager : SingletonManager<BossManager>
         Dictionary<BossTypes, float> bossProbability = new Dictionary<BossTypes, float>();
         //maybe add additional weights here for balancing later
         bossProbability[BossTypes.PlantAttacker] = plantsPerTile; // * weight?
-        bossProbability[BossTypes.ConcreteMaker] = concreteTilesPercentage;// * some other weight?
-        bossProbability[BossTypes.PlantAttacker] = riverTilesPercentage;// * perhaps another weight?
+        bossProbability[BossTypes.ConcreteMaker] = 1 - concreteTilesPercentage;// * some other weight?
+        bossProbability[BossTypes.AnimalAttacker] = animalsPerTile * 2;// * perhaps another weight?
 
         float totalWeight = 0;
         foreach(float prob in bossProbability.Values)

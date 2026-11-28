@@ -7,6 +7,12 @@ public class BossTerraformState : BossAIState
     private BossTerraManager bossTerraManager;
     private TileManager tileManager;
 
+    private Tile attackTile;
+    private bool atStopTile;
+
+    private float attackTimer;
+    private const float attackTime = 0.5f;
+
     public override void Initialize(Boss boss)
     {
         this.boss = boss;
@@ -17,43 +23,72 @@ public class BossTerraformState : BossAIState
 
     public override bool OnEnterState()
     {
-        CanBeInterupted = false;
-        TaskCompleted = false;
+        canBeInterupted = false;
+        taskCompleted = false;
 
-        //rotate towards attack tile
+        if (boss.ClosestAttackTilePath == null) return false;
+
+        attackTile = boss.ClosestAttackTilePath[^1];
+
+        boss.ClosestAttackTilePath.RemoveAt(boss.ClosestAttackTilePath.Count - 1);
+        boss.MovementScript.CurrentPath = boss.ClosestAttackTilePath;
+
+        attackTimer = 0;
+        atStopTile = false;
 
         return true;
     }
 
     public override void Tick() // add timer
     {
-        Tile tile = bossTerraManager.CurrentAttackTile;
-        Chunk chunk = tileManager.GetChunk(tile.GridPosition);
-        if(tile.GetHeight() > bossTerraManager.ConcreteHeight)
+        if(!atStopTile)
         {
-            chunk.IncreaseTileHeight(tile.GridPosition, -bossTerraManager.HeightDelta);
-            if(tile.GetHeight() < bossTerraManager.ConcreteHeight)
+            (bool reachedTarget, bool reachedNext) = boss.MovementScript.BossMove();
+            if (reachedNext)
             {
-                tile.Height = bossTerraManager.ConcreteHeight;
-                TaskCompleted = true;
-                CanBeInterupted = true;
+                canBeInterupted = true;
             }
+            atStopTile = reachedTarget;
+            return;
         }
-        else if(tile.GetHeight() < bossTerraManager.ConcreteHeight)
+
+        boss.transform.rotation = Quaternion.LookRotation(new Vector3(attackTile.Position.x, 0, attackTile.Position.z) - new Vector3(transform.position.x, 0 , transform.position.z));
+
+        if(attackTimer >= attackTime)
         {
-            chunk.IncreaseTileHeight(tile.GridPosition, bossTerraManager.HeightDelta);
-            if (tile.GetHeight() > bossTerraManager.ConcreteHeight)
+            attackTimer = 0;
+            Chunk chunk = tileManager.GetChunk(attackTile.GridPosition);
+            if (attackTile.GetHeight() > bossTerraManager.ConcreteHeight)
             {
-                tile.Height = bossTerraManager.ConcreteHeight;
+                chunk.IncreaseTileHeight(attackTile.GridPosition, -bossTerraManager.HeightDelta);
+                if (attackTile.GetHeight() < bossTerraManager.ConcreteHeight)
+                {
+                    attackTile.Height = bossTerraManager.ConcreteHeight;
+                    TaskCompleted = true;
+                    CanBeInterupted = true;
+                }
+            }
+            else if (attackTile.GetHeight() < bossTerraManager.ConcreteHeight)
+            {
+                chunk.IncreaseTileHeight(attackTile.GridPosition, bossTerraManager.HeightDelta);
+                if (attackTile.GetHeight() > bossTerraManager.ConcreteHeight)
+                {
+                    attackTile.Height = bossTerraManager.ConcreteHeight;
+                    TaskCompleted = true;
+                    CanBeInterupted = true;
+                }
+            }
+            else
+            {
                 TaskCompleted = true;
                 CanBeInterupted = true;
             }
         }
         else
         {
-            TaskCompleted = true;
-            CanBeInterupted = true;
+            attackTimer += Time.deltaTime;
         }
+        
     }
 
     public override void OnExitState()

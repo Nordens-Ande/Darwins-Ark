@@ -11,13 +11,11 @@ public class BossTerraManager : BossTypeManager
 {
     private TileManager tileManager;
 
-    private Boss boss;
-
     private float concreteHeight;
 
-    private const float heightDelta = 0.5f; //how much each "attack" changes the height
+    private const float heightDelta = 0.2f; //how much each "attack" changes the height
 
-    private const float areaRadius = 5;
+    private const float areaRadius = 6;
     //private const float areaRadiusVariety = 1; if time
     private List<Tile> attackArea;
 
@@ -25,7 +23,6 @@ public class BossTerraManager : BossTypeManager
 
     public float ConcreteHeight => concreteHeight;
     public float HeightDelta => heightDelta;  
-    public Tile CurrentAttackTile => currentAttackTile;
     public bool AttackTileIsLevel => currentAttackTile.Height == concreteHeight;
 
 
@@ -36,7 +33,7 @@ public class BossTerraManager : BossTypeManager
         this.boss = boss;
         tileManager = TileManager.Instance;
         concreteHeight = FindConcreteHeight();
-        FindAttackArea();
+        attackArea = FindAttackArea();
     }
 
     private float FindConcreteHeight()
@@ -82,22 +79,44 @@ public class BossTerraManager : BossTypeManager
         if (concreteTiles.Count > 0)
         {
             List<Vector2Int> concreteTilesList = new List<Vector2Int>(concreteTiles);
-            Tile middleTile = tileManager.GetTile(concreteTilesList[Random.Range(0, concreteTilesList.Count)]);
+            Tile concreteTile = tileManager.GetTile(concreteTilesList[Random.Range(0, concreteTilesList.Count)]);
 
-            int radInt = Mathf.CeilToInt(areaRadius);
-            float radSquared = areaRadius * areaRadius;
-            for (int x = -radInt; x <= radInt; x++)
+            bool foundTile = false;
+            Tile middleTile = null;
+            int iterations = 0;
+            while (!foundTile)
             {
-                for (int z = -radInt; z <= radInt; z++)
+                iterations++;
+                if(iterations > 20)
                 {
-                    if (x * x + z * z > radSquared) continue;
-                    Tile otherTile = tileManager.GetTile(middleTile.Position.x + x, middleTile.Position.y + z);
-                    if (otherTile == null) continue;
-                    if (otherTile.Type == TileType.Concrete || otherTile.Type == TileType.Beach || otherTile.Type == TileType.Ocean) continue; //lake???
-                    tiles.Add(otherTile);
+                    break;
                 }
+
+                Vector2 dir = Random.insideUnitCircle;
+                middleTile = tileManager.GetTile(concreteTile.GridPosition + (dir * ((float)areaRadius - 1)));
+                if (middleTile == null) continue;
+                if (middleTile.Type == TileType.Concrete || middleTile.Type == TileType.Beach || middleTile.Type == TileType.Ocean) continue;
+
+                foundTile = true;
             }
-            return tiles;
+            
+            if(foundTile)
+            {
+                int radInt = Mathf.CeilToInt(areaRadius);
+                float radSquared = areaRadius * areaRadius;
+                for (int x = -radInt; x <= radInt; x++)
+                {
+                    for (int z = -radInt; z <= radInt; z++)
+                    {
+                        if (x * x + z * z > radSquared) continue;
+                        Tile otherTile = tileManager.GetTile(middleTile.Position.x + x, middleTile.Position.z + z);
+                        if (otherTile == null) continue;
+                        if (otherTile.Type == TileType.Concrete || otherTile.Type == TileType.Beach || otherTile.Type == TileType.Ocean) continue; //lake???
+                        tiles.Add(otherTile);
+                    }
+                }
+                return tiles;
+            }
         }
 
         HashSet<Vector2Int> beachTiles = new HashSet<Vector2Int>();
@@ -105,8 +124,6 @@ public class BossTerraManager : BossTypeManager
         {
             beachTiles.AddRange(chunk.GetTiles(TileType.Beach));
         }
-
-        
 
         foreach (Vector2Int vec2 in beachTiles)
         {
@@ -134,64 +151,123 @@ public class BossTerraManager : BossTypeManager
         return tiles;
     }
 
+    public void SetAttackArea(Tile tile)
+    {
+        List<Tile> area = new List<Tile>();
+
+        int radInt = Mathf.CeilToInt(areaRadius);
+        float radSquared = areaRadius * areaRadius;
+        for (int x = -radInt; x <= radInt; x++)
+        {
+            for (int z = -radInt; z <= radInt; z++)
+            {
+                if (x * x + z * z > radSquared) continue;
+                Tile otherTile = tileManager.GetTile(tile.Position.x + x, tile.Position.y + z);
+                if (otherTile == null) continue;
+                if (otherTile.Type == TileType.Concrete || otherTile.Type == TileType.Beach || otherTile.Type == TileType.Ocean) continue; //lake???
+                area.Add(otherTile);
+            }
+        }
+        attackArea = area;
+    }
+
     public override void OnTick()
     {
         currentAttackTile = FindAttackTile(tileManager.GetTile(transform.position));
     }
 
-    public Tile FindAttackTile(Tile bossTile) // haha yea remake this buddy
+    private Vector2Int[] GetDirectionArrayRandomized()
     {
-        if(attackArea.Contains(bossTile)) // in attackArea
+        Vector2Int[] directions4 = { Vector2Int.down, Vector2Int.up, Vector2Int.right, Vector2Int.left };
+        for (int i = directions4.Length - 1; i > 0; i--)
         {
-            foreach(Vector2Int dir in directions)
+            int randomIndex = Random.Range(0, i + 1);
+
+            (directions4[i], directions4[randomIndex]) =
+                (directions4[randomIndex], directions4[i]);
+        }
+        return directions4;
+    }
+
+    public Tile FindAttackTile(Tile bossTile)
+    {
+        if (attackArea.Contains(bossTile)) // in attackArea
+        {
+            foreach (Vector2Int dir in GetDirectionArrayRandomized())
             {
                 Tile tile = tileManager.GetTile(bossTile.GridPosition + dir);
-                
-                if(tile == null) continue;
+
+                if (tile == null) continue;
                 if (tile.Type == TileType.Concrete) continue; //lake?
-                if(!attackArea.Contains(tile)) continue;
-                
+                if (!attackArea.Contains(tile)) continue;
+
+                List<Tile> path = new List<Tile>();
+                path.Add(bossTile);
+                path.Add(tile);
+
+                boss.ClosestAttackTilePath = path;
+
+                if (boss.DebugScores) Debug.Log("Terraform boss tile type " + tile.Type.ToString());
                 return tile;
             }
         }
 
+        List<Tile> orderedList = attackArea.OrderBy(tile => Vector3.Distance(transform.position, tile.Position)).ToList();
 
-
-        foreach(Tile tile in attackArea) // find a tile next to beach. ensures a path hopefully
+        for(int i = 0; i < orderedList.Count; i++)
         {
-            if (tile.Type == TileType.Concrete) continue; //lake?
-            foreach (Vector2Int dir in directions)
+            Tile tile = orderedList[i];
+            boss.ClosestAttackTilePath = boss.MovementScript.PathFinder.GetPathAStar(bossTile, tile, boss.MovementScript.IsBossTraversableBeach, boss.MovementScript.MaxHeightDifference, 0);
+            if (boss.ClosestAttackTilePath != null)
             {
-                Tile checkTile = tileManager.GetTile(tile.GridPosition + dir);
-                if(checkTile == null) continue;
-                if (checkTile.Type != TileType.Beach) continue;
-
-                List<Tile> path = boss.MovementScript.PathFinder.GetPathAStar(bossTile, tile, boss.MovementScript.IsBossTraversableBeach, boss.MovementScript.MaxHeightDifference, 0);
-                if(path != null)
-                {
-                    boss.MovementScript.CurrentPath = path;
-                }
+                if (boss.DebugScores) Debug.Log("Terraform boss tile type " + tile.Type.ToString());
+                return tile;
             }
         }
-        Debug.LogWarning("no attack tile was found for bossTerraManager");
-        return null;
+        SetAttackArea(bossTile);//if no tiles are reachable. set the area to the current boss area
+        Tile setTile = FindAttackTile(bossTile);
+        return setTile;
 
-
-        //Tile closestTile = null;
-        //float closestDistance = float.MaxValue;
-
-        //foreach(Tile tile in attackArea)
+        //if(attackArea.Contains(bossTile)) // in attackArea
         //{
-        //    if (tile.Type == TileType.Concrete) continue;
-
-        //    float distance = Vector2.Distance(bossTile.GridPosition, tile.GridPosition);
-        //    if (distance < closestDistance)
+        //    foreach(Vector2Int dir in directions)
         //    {
-        //        closestDistance = distance;
-        //        closestTile = tile;
+        //        Tile tile = tileManager.GetTile(bossTile.GridPosition + dir);
+                
+        //        if(tile == null) continue;
+        //        if (tile.Type == TileType.Concrete) continue; //lake?
+        //        if(!attackArea.Contains(tile)) continue;
+
+        //        List<Tile> path = new List<Tile>();
+        //        path.Add(bossTile);
+        //        path.Add(tile);
+
+        //        boss.ClosestAttackTilePath = path;
+
+        //        if (boss.DebugScores) Debug.Log("Terraform boss tile type " + tile.Type.ToString());
+        //        return tile;
         //    }
         //}
-        //return closestTile;
+
+        //foreach(Tile tile in attackArea) // find a tile next to beach. ensures a path hopefully
+        //{
+        //    if (tile.Type == TileType.Concrete) continue; //lake?
+        //    foreach (Vector2Int dir in directions)
+        //    {
+        //        Tile checkTile = tileManager.GetTile(tile.GridPosition + dir);
+        //        if(checkTile == null) continue;
+        //        if (checkTile.Type != TileType.Beach) continue;
+
+        //        boss.ClosestAttackTilePath = boss.MovementScript.PathFinder.GetPathAStar(bossTile, tile, boss.MovementScript.IsBossTraversableBeach, boss.MovementScript.MaxHeightDifference, 0);
+        //        if(boss.ClosestAttackTilePath != null)
+        //        {
+        //            if (boss.DebugScores) Debug.Log("Terraform boss tile type " + tile.Type.ToString());
+        //            return tile;
+        //        }
+        //    }
+        //}
+        //Debug.LogWarning("no attack tile was found for bossTerraManager");
+        //return null;
     }
 
     void Update()
