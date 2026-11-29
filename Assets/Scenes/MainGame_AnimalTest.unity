@@ -164,6 +164,7 @@ Transform:
   - {fileID: 192658486}
   - {fileID: 221519546}
   - {fileID: 726893832}
+  - {fileID: 1574573282}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &192658486 stripped
@@ -1392,6 +1393,73 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1574573281
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1574573282}
+  - component: {fileID: 1574573283}
+  m_Layer: 0
+  m_Name: HappeningsManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1574573282
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1574573281}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 189979611}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1574573283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1574573281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cee3aef21380a924e8d206cf27bc50dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HappeningManager
+  internalClockCycle: 0
+  currentClockCycle: 0
+  clockSpeed: 0
+  setIntervalSpeed: 0
+  RandomHappeningInterval: 0
+  minRandomInterval: 0
+  maxRandomInterval: 0
+  birdPrefab: {fileID: 557521439057833078, guid: 56194e7efa5aee24a9ebf501e74b0dc4, type: 3}
+  birdHealth: 0
+  birdAmount: 8
+  particleEffect: {fileID: 0}
+  intensity: 0
+  leangth: 0
+  amountEffectedTiles: 35
+  effectedPlants: 1
+  fireParticleEffect: {fileID: 4712550921873573123, guid: ba9277c10dbc97f4eab9f891d06f2627, type: 3}
+  plantsWithDrought: 0
+  droughtEffect: 0
+  triggerBirdAttack: 0
+  triggerFogOfWar: 0
+  triggerEartquake: 0
+  triggerWildFire: 0
+  triggerDrought: 0
 --- !u!224 &1601344214 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5348371199016110994, guid: c28093db3f3fc164c817751265095100, type: 3}

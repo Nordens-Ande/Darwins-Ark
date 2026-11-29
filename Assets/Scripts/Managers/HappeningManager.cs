@@ -1,4 +1,5 @@
 using Assets.Scripts.Environment;
+using Assets.Scripts.Managers;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -6,7 +7,7 @@ using System.Xml.Serialization;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class HappeningManager : SingletonManager<SoundManager>
+public class HappeningManager : SingletonManager<HappeningManager>
 {
     //This class will handle small events to challange the player, they will be more frequent then biomechange
     //The class utilizes a FSM structure for the events and are triggered by a internal clockcycle
@@ -24,7 +25,6 @@ public class HappeningManager : SingletonManager<SoundManager>
     private bool HasCurrentHappening = false;
     [Header("Bird attack")]
     [SerializeField] private GameObject birdPrefab;
-    [SerializeField] private float birdHealth;
     [SerializeField] private int birdAmount;
     [Header("Fog of war")]
     [SerializeField] private GameObject particleEffect;
@@ -34,16 +34,27 @@ public class HappeningManager : SingletonManager<SoundManager>
     [SerializeField] int amountEffectedTiles;
     [Header("Wild fire")]
     [SerializeField] int effectedPlants;
-    [SerializeField] GameObject fireParticleEffect;
+    [SerializeField] ParticleSystem fireParticleEffect;
     [Header("Drought")]
     [SerializeField] private int plantsWithDrought;
     [SerializeField] private float droughtEffect;
     private List<Happening> possibleHappinings = new List<Happening>();
     private Happening currentHappening = null;
 
+    //Debug values
+    [Header("Debug values")]
+    [SerializeField] private bool triggerBirdAttack = false;
+    [SerializeField] private bool triggerFogOfWar = false;
+    [SerializeField] private bool triggerEartquake = false;
+    [SerializeField] private bool triggerWildFire = false;
+    [SerializeField] private bool triggerDrought = false;
+
+    //Managers
+    TileManager tileManager;
 
     void Start()
     {
+        tileManager = TileManager.Instance;
         PopulateHappenings(possibleHappinings);
         HasCurrentHappening = false;
         internalClockCycle = setIntervalSpeed; // every five minutes
@@ -52,7 +63,52 @@ public class HappeningManager : SingletonManager<SoundManager>
     // Update is called once per frame
     void Update()
     {
-        ClockCycle();
+        //ClockCycle();
+        DebugCheck();
+    }
+
+    void DebugCheck() 
+    {
+        if (HasCurrentHappening) 
+        {
+            currentHappening.Update();
+            currentHappening.Stop(ref HasCurrentHappening);
+        }
+        else if (triggerBirdAttack) 
+        {
+            BirdAttack birdAttack = new BirdAttack(birdPrefab, birdAmount);
+            currentHappening = birdAttack;
+            HasCurrentHappening = true;
+            triggerBirdAttack = false;
+        }
+        else if (triggerFogOfWar) 
+        {
+            FogOfWar fogOfWar = new FogOfWar(particleEffect, intensity, leangth);
+            currentHappening = fogOfWar;
+            HasCurrentHappening = true;
+            triggerFogOfWar = false;
+        }
+        else if (triggerEartquake) 
+        {
+            EarthQuake earthQuake = new EarthQuake(amountEffectedTiles, tileManager);
+            currentHappening = earthQuake;
+            triggerEartquake = false;
+            HasCurrentHappening = true;
+        }
+        else if (triggerWildFire) 
+        {
+            WildFire wildFire = new WildFire(effectedPlants, fireParticleEffect);
+            currentHappening = wildFire;
+            HasCurrentHappening = true;
+            triggerWildFire = false;
+        }
+        else if (triggerDrought) 
+        {
+            Drought drought = new Drought(plantsWithDrought, droughtEffect);
+            currentHappening = drought;
+            HasCurrentHappening = true;
+            triggerDrought = false;
+        }
     }
 
     void ClockCycle() 
@@ -68,9 +124,8 @@ public class HappeningManager : SingletonManager<SoundManager>
         else 
         {
             currentHappening.Update();
-            currentHappening.Stop(HasCurrentHappening);
+            currentHappening.Stop(ref HasCurrentHappening);
         }
-
     }
 
     void SetNewHappening() 
@@ -105,7 +160,7 @@ public class HappeningManager : SingletonManager<SoundManager>
     {
         BirdAttack birdAttack = new BirdAttack(birdPrefab, birdAmount);
         FogOfWar fogOfWar = new FogOfWar(particleEffect, intensity, leangth);
-        EarthQuake earthQuake = new EarthQuake(amountEffectedTiles);
+        EarthQuake earthQuake = new EarthQuake(amountEffectedTiles, tileManager);
         WildFire wildFire = new WildFire(effectedPlants, fireParticleEffect);
         Drought drought = new Drought(plantsWithDrought, droughtEffect);
         list.Add(birdAttack);
@@ -117,13 +172,13 @@ public class HappeningManager : SingletonManager<SoundManager>
 }
 
 //All possible happenings classes
-public abstract class Happening : MonoBehaviour
+public abstract class Happening
 {
     //Updates the logic of the happening
     public abstract void Update();
 
     //Sees if the logic is done and then reset so the happening is marked as complete
-    public abstract void Stop(bool reset);
+    public abstract void Stop(ref bool reset);
 }
 
 //Fogs the screen for harder vision
@@ -149,7 +204,7 @@ public class FogOfWar : Happening
         if (!HasInstatiatedEffect) 
         { 
             Camera cam = Camera.main;
-            GameObject effect = Instantiate(particleEffect, cam.transform);
+            GameObject effect = UnityEngine.Object.Instantiate(particleEffect, cam.transform);
             effect.transform.SetParent(cam.transform, false);
             HasInstatiatedEffect=true;
         }
@@ -162,11 +217,11 @@ public class FogOfWar : Happening
             }
         }
     }
-    public override void Stop(bool reset)
+    public override void Stop(ref bool reset)
     {
         if (Done) 
         {
-            Destroy(instantiatedObj.gameObject);
+            UnityEngine.Object.Destroy(instantiatedObj.gameObject);
             reset = false;
         }
     }
@@ -177,23 +232,46 @@ public class EarthQuake : Happening
 {
     private int amountEffectedTiles;
     private List<Tile> effectedTiles = new List<Tile>();
-    public EarthQuake(int amountEffectedTiles) 
+    TileManager tilemanager;
+    VFXManager vfx = VFXManager.Instance;
+    public EarthQuake(int amountEffectedTiles, TileManager tileManager) 
     { 
         this.amountEffectedTiles = amountEffectedTiles;
+        this.tilemanager = tileManager;
     }
     public override void Update()
     {
-        TileManager tilemanager = TileManager.Instance;
-        VFXManager vfx = VFXManager.Instance;
+        if(tilemanager == null) 
+        {
+            Debug.LogWarning("Problem");
+        }
         float time = 0.5f;
         float intensity = 1f;
         vfx.ShakeCamera(time, intensity); //Shake the camare to give simulation that the ground shakes
-        StartCoroutine(EarthQuakeModify(tilemanager, effectedTiles)); 
+
+        foreach (Chunk chunk in tilemanager.chunks)
+        {
+            foreach (Tile tile in chunk.Tiles)
+            {
+                if (tile.Type == TileType.Grass)
+                {
+                    System.Random random = new System.Random();
+                    int frequency = random.Next(0, 10);
+                    if (effectedTiles.Count < amountEffectedTiles && frequency >= 7)
+                    {
+                        effectedTiles.Add(tile);
+                        //chunk.Tiles[(int)tile.Position.x, (int)tile.Position.z].Height += UnityEngine.Random.Range(-2, 2);
+                        chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-2f, 2f));
+                    }
+                }
+            }
+        }
+        //StartCoroutine(EarthQuakeModify(tilemanager, effectedTiles)); 
     }
 
     //Enumarator for earthquake to have a little delay between camera shake and modification of tiles
     IEnumerator EarthQuakeModify(TileManager tilemanager,List<Tile> effectedTiles) 
-    { 
+    {
         //The delay should allow the camera shake to start to give feeling that camera shakes first and then followed by ground shift
         yield return new WaitForSeconds(0.3f);
         foreach (Chunk chunk in tilemanager.chunks)
@@ -207,7 +285,8 @@ public class EarthQuake : Happening
                     if (effectedTiles.Count < amountEffectedTiles && frequency > 7)
                     {
                         effectedTiles.Add(tile);
-                        chunk.ModifyTile((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-2, 2));
+                        //chunk.Tiles[(int)tile.Position.x, (int)tile.Position.z].Height += UnityEngine.Random.Range(-2, 2);
+                        chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-2f, 2f));
                     }
                 }
             }
@@ -215,7 +294,7 @@ public class EarthQuake : Happening
     }
 
     //Should stop immediatly after finishing so it will just execute then stop
-    public override void Stop(bool reset)
+    public override void Stop(ref bool reset)
     {
         reset = false;
     }
@@ -242,14 +321,14 @@ public class BirdAttack : Happening
         { 
             for(int i = 0; i < birdAmount; i++) 
             { 
-                GameObject bird = Instantiate(birdPrefab, startPos, Quaternion.identity);
+                GameObject bird = UnityEngine.Object.Instantiate(birdPrefab, startPos, Quaternion.identity);
                 birdList.Add(bird);
             }
             started = true;
         }
     }
 
-    public override void Stop(bool reset)
+    public override void Stop(ref bool reset)
     {
         if(birdList.Count == 0) 
         {
@@ -262,15 +341,15 @@ public class BirdAttack : Happening
 public class WildFire : Happening
 {
     private int effectedPlants;
-    private GameObject fireEffect;
+    private ParticleSystem fireEffect;
     private bool canStart = false; 
     private List<Plant> effectedPlantsList = new List<Plant>();
     //private List<GameObject> effectsList = new List<GameObject>();
-    private Dictionary<Plant, GameObject> EffectsDictonary = new Dictionary<Plant, GameObject>();
+    private Dictionary<Plant, ParticleSystem> EffectsDictonary = new Dictionary<Plant, ParticleSystem>();
     private float currentTime = 0;
     private float deterioationTime = 10;
 
-    public WildFire(int effectedPlants, GameObject fireEffect)
+    public WildFire(int effectedPlants, ParticleSystem fireEffect)
     { 
         this.effectedPlants = effectedPlants;
         this.fireEffect = fireEffect;
@@ -286,14 +365,21 @@ public class WildFire : Happening
                 if (activePlant.CanBeEaten && effectedPlants > effectedPlantsList.Count) 
                 { 
                     effectedPlantsList.Add(activePlant);
+                    Debug.LogWarning(effectedPlantsList.Count);
                 }
+            }
 
-                if (effectedPlantsList.Count > 0) 
+            foreach(Plant activePlant in effectedPlantsList) 
+            {
+                if (effectedPlantsList.Count > 0)
                 {
-                    GameObject effect = Instantiate(fireEffect, activePlant.transform);
+                    ParticleSystem effect = UnityEngine.Object.Instantiate(fireEffect, activePlant.transform.position, Quaternion.identity);
+                    effect.Play();
                     EffectsDictonary.TryAdd(activePlant, effect);
                 }
             }
+
+            canStart = true;
         }
         if (canStart) 
         {
@@ -307,7 +393,7 @@ public class WildFire : Happening
                         EffectsDictonary.TryGetValue(plant, out var obj);
                         if (obj != null) 
                         {
-                            Destroy(obj.gameObject);
+                            UnityEngine.Object.Destroy(obj.gameObject);
                             EffectsDictonary.Remove(plant);
                         }
                         effectedPlantsList.Remove(plant);
@@ -324,20 +410,19 @@ public class WildFire : Happening
         }
 
     }
-    public override void Stop(bool reset)
+    public override void Stop(ref bool reset)
     {
         if(effectedPlantsList.Count == 0) 
         {
             foreach(Plant plant in effectedPlantsList) 
             {
                 EffectsDictonary.TryGetValue(plant, out var obj);
-                Destroy(obj.gameObject);
+                UnityEngine.Object.Destroy(obj.gameObject);
             }
             effectedPlantsList.Clear();
             EffectsDictonary.Clear();
             reset = false;
         }
-        reset = false;
     }
 }
 
@@ -369,7 +454,7 @@ public class Drought : Happening
         currentTimer += Time.deltaTime;
       
     }
-    public override void Stop(bool reset)
+    public override void Stop(ref bool reset)
     {
         if (currentTimer > internalTimerMax)
         {

@@ -5,9 +5,9 @@ public class BirdAi : MonoBehaviour
 {
     //Bird values
     private float health;
-    private float dmg;
-    private float speed;
-    private float attackSpeed;
+    private float dmg = 10;
+    private float speed = 1;
+    private float attackSpeed = 3;
 
     //Updatelogic and attack targets
     private BirdState currentBirdState;
@@ -47,6 +47,8 @@ public class BirdAi : MonoBehaviour
         speed = 1;
         attackSpeed = 3;
         SetRandomTarget();
+        currentBirdState = new BirdIdle();
+        currentBirdState.Enter(this);
     }
 
     void Update()
@@ -77,6 +79,7 @@ public class BirdAi : MonoBehaviour
             int i = Enum.GetNames(typeof(BirdTarget)).Length;
             int target = UnityEngine.Random.Range(1, i);
             targetDemographic = (BirdTarget)target;
+            Debug.LogWarning(targetDemographic.ToString());
             return;
         }
         else if(plant.Plants.Count > 0) 
@@ -127,23 +130,42 @@ public class BirdIdle : BirdState
     public override void Exit(BirdAi ai) 
     {
         AnimalManager animalManager = AnimalManager.Instance;
-        if (animalManager != null) 
-        { 
-            foreach(AnimalAI a in animalManager.Animals) 
-            {
-                if(10 > Vector3.Distance(ai.transform.position, a.transform.position)) 
-                {
-                    ai.AttackAnimal = a;
-                    ai.CurrentBidState = new BirdAttacking();
-                    ai.CurrentBidState.Enter(ai);
-                    return;
-                }
+        PlantManager plantManager = PlantManager.Instance;
 
+        if (animalManager != null && plantManager != null)
+        {
+            if (ai.TargetDemographic == BirdTarget.animal)
+            {
+                foreach (AnimalAI a in animalManager.Animals)
+                {
+                    if (10 > Vector3.Distance(ai.transform.position, a.transform.position))
+                    {
+                        ai.AttackAnimal = a;
+                        ai.CurrentBidState = new BirdAttacking();
+                        ai.CurrentBidState.Enter(ai);
+                        return;
+                    }
+
+                }
             }
-            ai.CurrentBidState = new BirdMove();
-            ai.CurrentBidState.Enter(ai); 
-            return;
+            else if (ai.TargetDemographic == BirdTarget.plant)
+            {
+                foreach (Plant p in plantManager.Plants)
+                {
+                    if (10 > Vector3.Distance(ai.transform.position, p.transform.position))
+                    {
+                        ai.AttackPlant = p;
+                        ai.CurrentBidState = new BirdAttacking();
+                        ai.CurrentBidState.Enter(ai);
+                        return;
+                    }
+                }
+                ai.CurrentBidState = new BirdMove();
+                ai.CurrentBidState.Enter(ai);
+                return;
+            }
         }
+
     }
 }
 
@@ -154,7 +176,7 @@ public class BirdMove : BirdState
     private Vector3 orgin = new Vector3(0,20,0);
     public override void Enter(BirdAi ai)
     {
-        targetPosition = new Vector3(UnityEngine.Random.Range(-20, 20), 20, UnityEngine.Random.Range(-20, 20));
+        targetPosition = new Vector3(UnityEngine.Random.Range(-20, 20), 10, UnityEngine.Random.Range(-20, 20));
     }
 
     public override void Update(BirdAi ai)
