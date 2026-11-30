@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cdbe9e7150d1fbd468c4c1be4276186c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossManager
-  boatPrefab: {fileID: 5364356200355637383, guid: 6a924478ba11a9940b2c912464e74c54, type: 3}
+  boatPrefab: {fileID: 2619492436767295197, guid: bfe217e51e0b7ee4ab5362d0c4f5d43b, type: 3}
   bossPlantPrefab: {fileID: 4697608516722312159, guid: 49d4761d5e9e2914aaa4c980b0a2353e, type: 3}
   bossAnimalPrefab: {fileID: 2492595028626715435, guid: 5576aa7a2ea43484799ad7d7d6c75fa3, type: 3}
   bossTerraformPrefab: {fileID: 3472294412293613891, guid: 908c2a7c9579fb643841b86554d2535d, type: 3}

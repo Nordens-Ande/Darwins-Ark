@@ -20,6 +20,7 @@ public class BossConcreteContainer : Container<Boss>
         }
 
         if (boss.ClosestAttackTilePath == null) return 0f;
+        if (boss.ClosestAttackTilePath.Count < 2) return 0f;
 
         if (tileManager.GetTile(boss.transform.position) == boss.ClosestAttackTilePath[^2] && manager.AttackTileIsLevel) 
         {

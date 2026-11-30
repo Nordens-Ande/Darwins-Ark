@@ -53,8 +53,8 @@ public class BossManager : SingletonManager<BossManager>
     public void SpawnBossWave()
     {
         //debug stuff
-        //SpawnBoss(bossAnimalPrefab);
-        //return;
+        SpawnBoss(bossTerraformPrefab);
+        return;
         //
 
         if (nextWave == null) return;
@@ -83,6 +83,7 @@ public class BossManager : SingletonManager<BossManager>
     {
         GameObject boat = BoatManager.Instance.SpawnBoat(boatPrefab);
 
+        if(boat == null ) return; 
         
         Boat boatScript = boat.GetComponent<Boat>();
         GameObject boss = Instantiate(prefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);

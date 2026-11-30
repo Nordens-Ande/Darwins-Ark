@@ -132,11 +132,11 @@ public class Boat : MonoBehaviour
         {
             if(bPos.x < 0)
             {
-                return TileManager.Instance.GetTile(bPos.x - 1, bPos.z);
+                return TileManager.Instance.GetTile(bPos.x - 2, bPos.z);
             }
             else
             {
-                return TileManager.Instance.GetTile(bPos.x + 1, bPos.z);
+                return TileManager.Instance.GetTile(bPos.x + 2, bPos.z);
             }
             
         }
@@ -144,11 +144,11 @@ public class Boat : MonoBehaviour
         {
             if (bPos.z < 0)
             {
-                return TileManager.Instance.GetTile(bPos.x, bPos.z - 1);
+                return TileManager.Instance.GetTile(bPos.x, bPos.z - 2);
             }
             else
             {
-                return TileManager.Instance.GetTile(bPos.x, bPos.z + 1);
+                return TileManager.Instance.GetTile(bPos.x, bPos.z + 2);
             }
         }
     }

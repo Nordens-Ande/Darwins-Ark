@@ -78,6 +78,7 @@ public class AnimalManager : MonoBehaviour
         if(animalPrefab != null)
         {
             GameObject boat = boatManager.SpawnBoat(boatPrefab);
+            if (boat == null) return;
             Boat boatScript = boat.GetComponent<Boat>();
 
             GameObject spawnedAnimal = Instantiate(animalPrefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);
