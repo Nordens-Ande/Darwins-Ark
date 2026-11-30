@@ -11,7 +11,7 @@ public class AnimalManager : MonoBehaviour
     private BossManager bossManager = BossManager.Instance;
     private BoatManager boatManager = BoatManager.Instance;
     [SerializeField] GameObject animalPrefab;
-    List<AnimalAI> animals;
+    List<AnimalAI> animals = new List<AnimalAI>();
 
     //timer
     float spawnTimer = 10000;
@@ -110,7 +110,7 @@ public class AnimalManager : MonoBehaviour
         spawnTimer += Time.deltaTime;
         if (spawnTimer >= spawnTimerThreshold)
         {
-            for(int i = 0; i < 1; i++) // for debugging boat
+            for(int i = 0; i < 2; i++) // for debugging boat
             {
                 SpawnAnimal();
             }

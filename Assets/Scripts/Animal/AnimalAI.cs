@@ -129,6 +129,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     System.Action sleepAction;
 
     //Leave 
+    private bool isLeaving = false;
     private bool hasSetExit;
     private Vector3 leaveVec;
 
@@ -244,6 +245,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     { 
         get => isMutated;
         set => isMutated = value;
+    }
+
+    public bool IsLeaving
+    {
+        get => isLeaving;
     }
 
     public GameObject AnimalObj 

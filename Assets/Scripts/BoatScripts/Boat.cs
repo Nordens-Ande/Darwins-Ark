@@ -1,9 +1,10 @@
+using Assets.Scripts.Environment;
+using NUnit.Framework.Constraints;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Net;
-using Assets.Scripts.Environment;
-using NUnit.Framework.Constraints;
 using UnityEngine;
+using static Plant;
 
 public interface IBoatSpawning
 {
@@ -16,6 +17,16 @@ public interface IBoatSpawning
 public class Boat : MonoBehaviour
 {
     PathFinding pathFinding;
+
+    [SerializeField] BoatModel currentBoatModel = BoatModel.Animal;
+    [SerializeField] GameObject animalBoatModel;
+    [SerializeField] GameObject bossBoatModel;
+
+    public enum BoatModel
+    {
+        Animal,
+        Boss
+    }
 
     enum BoatSequence // what step of the journey we are at
     {
@@ -79,7 +90,25 @@ public class Boat : MonoBehaviour
 
         initialRotation = Quaternion.LookRotation(nextTile.Position - currentTile.Position);
         transform.rotation = initialRotation;
+
+        ApplyBoatModel();
     }
+
+    public void SetBoatModel(BoatModel model)
+    {
+        currentBoatModel = model;
+        ApplyBoatModel();
+    }
+
+    void ApplyBoatModel()
+    {
+        animalBoatModel.SetActive(currentBoatModel == BoatModel.Animal);
+        bossBoatModel.SetActive(currentBoatModel == BoatModel.Boss);
+    }
+
+
+
+
 
     void SetNextTile(Tile nextTile)
     {
@@ -175,7 +204,7 @@ public class Boat : MonoBehaviour
     {
         List<Tile> path = new List<Tile>();
         
-        path = pathFinding.GetPathDijkstra(startTile, rotationTile, IsBoatTraversable, 1);
+        path = pathFinding.GetPathAStar(startTile, rotationTile, IsBoatTraversable, 10, 0);
 
         for (int i = path.Count - 1; i >= 0; i--) // remove all tiles except every 10th to make path more fluent
         {
@@ -235,7 +264,10 @@ public class Boat : MonoBehaviour
         }
         else if (currentTile == targetTile && step == BoatSequence.MoveTowardsTargetTile)
         {
-            loadObject.Transform.SetParent(null);
+            if(loadObject != null)
+            {
+                loadObject.Transform.SetParent(null);
+            }
             step = BoatSequence.AtTargetTile;
         }
         else if (currentTile == rotationTile && step == BoatSequence.LeavingTowardsRotationTile)
@@ -382,6 +414,7 @@ public class Boat : MonoBehaviour
 
     void BoatUnload()
     {
+        if (loadObject == null) UpdateStepFromUnload();
         if(loadObject.Unload(beachTile))
         {
             UpdateStepFromUnload();
