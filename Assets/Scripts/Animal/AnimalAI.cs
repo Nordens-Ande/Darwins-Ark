@@ -81,6 +81,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     private GameManager gameManager;
     private LightningDeityManager lightningDeityManager;
     private BiomeManager biomeManger;
+    private HappeningManager happeningsManager;
 
     //Boat Spawning
     private bool unloaded = false;
@@ -288,6 +289,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         bossManager = BossManager.Instance;
         gameManager = GameManager.Instance;
         lightningDeityManager = LightningDeityManager.Instance;
+        happeningsManager = HappeningManager.Instance;
         biomeManger = BiomeManager.Instance;
         activeBosses = new List<Boss>();
         //maxAttackTime = 2;
@@ -302,6 +304,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         tileManager.ChunksCleaned += IslandIsTerraformed;
         lightningDeityManager.OnLightningTriggered += HitByLightning; //Added as subscriber to lightning
         biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
+        happeningsManager.OnEarthQuake += IslandIsTerraformed;
 
         InstantiateUtilityBrain();
     }

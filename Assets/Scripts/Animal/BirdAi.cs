@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class BirdAi : MonoBehaviour
 {
@@ -14,6 +15,8 @@ public class BirdAi : MonoBehaviour
     private AnimalAI attackAnimal;
     private Plant attackPlant;
     private BirdTarget targetDemographic;
+    
+    private VFXManager vFXManager;
 
     //Public variables for FSM
     public float Speed => speed;
@@ -42,6 +45,7 @@ public class BirdAi : MonoBehaviour
 
     void Start()
     {
+        vFXManager = VFXManager.Instance;
         health = 1;
         dmg = 10;
         speed = 1;
@@ -61,7 +65,8 @@ public class BirdAi : MonoBehaviour
     { 
         health -= dmg;
         if (health < 0) 
-        { 
+        {
+            vFXManager.GetSetAndDestroyVFX(VFXenum.happening_birdDmg, transform.position);
             Destroy(gameObject);
         }
     }
@@ -79,7 +84,6 @@ public class BirdAi : MonoBehaviour
             int i = Enum.GetNames(typeof(BirdTarget)).Length;
             int target = UnityEngine.Random.Range(1, i);
             targetDemographic = (BirdTarget)target;
-            Debug.LogWarning(targetDemographic.ToString());
             return;
         }
         else if(plant.Plants.Count > 0) 
