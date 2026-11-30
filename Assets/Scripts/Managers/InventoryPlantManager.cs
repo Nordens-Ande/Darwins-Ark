@@ -160,6 +160,12 @@ public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
             return;
         }
 
+        if (targetTile.IsConcrete || targetTile.IsWater || targetTile.IsBeach)
+        {
+            Debug.Log("Cannot plant on concrete, water, or beach.");
+            return;
+        }
+
         // we try to plant on the tile
         bool success = inventoryManager.TryPlantFromSlot(selectedInventorySlotIndex, targetTile);
 

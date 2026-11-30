@@ -70,6 +70,8 @@ namespace Assets.Scripts.Environment
         public bool IsWater => type == TileType.River || type == TileType.Lake || type == TileType.Ocean;
         public bool IsSweetWater => type == TileType.River || type == TileType.Lake;
         public bool IsSaltWater => type == TileType.Ocean;
+        public bool IsConcrete => type == TileType.Concrete;
+        public bool IsBeach => type == TileType.Beach;
 
         public Plant CurrentPlant => currentPlant;
 
