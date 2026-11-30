@@ -53,6 +53,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Boss
   bossType: 2
   currentState: {fileID: 0}
+  sightDistanceToAnimals: 0
+  sightDistanceToTiles: 0
+  attackTime: 0
 --- !u!114 &-3056380986867366638
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65,7 +68,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5944fbf669e3f141b50c3700ef4a92a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHealth
-  maxHealth: 0
+  maxHealth: 300
 --- !u!114 &-4781315099954413786
 MonoBehaviour:
   m_ObjectHideFlags: 0

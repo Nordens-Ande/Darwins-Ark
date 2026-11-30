@@ -51,8 +51,8 @@ public class BossManager : SingletonManager<BossManager>
     public void SpawnBossWave()
     {
         //debug stuff
-        SpawnBoss(bossTerraformPrefab);
-        return;
+        //SpawnBoss(bossAnimalPrefab);
+        //return;
         //
 
         if (nextWave == null) return;
@@ -106,6 +106,7 @@ public class BossManager : SingletonManager<BossManager>
 
     private List<BossTypes> DecideNextBossWave()
     {
+        const int highAnimalCount = 12; //what is considered a large amount of animals.
         int animalCount = animalManager.Animals.Count;
         int plantCount = plantManager.Plants.Count;
 
@@ -122,20 +123,25 @@ public class BossManager : SingletonManager<BossManager>
             playableTiles += riverTiles;
             playableTiles += chunk.GetTiles(TileType.Lake).Count;
         }
-
-        float animalsPerTile = (float)animalCount / playableTiles;
+        
+        float animalsPercentage = (float)animalCount / highAnimalCount;
         float plantsPerTile = (float)plantCount / playableTiles;
         float concreteTilesPercentage = (float)concreteTiles / playableTiles;
-        //float riverTilesPercentage = (float)riverTiles / playableTiles;
 
-        float playerProgressEval = Mathf.Clamp01(animalsPerTile + plantsPerTile);
+        float playerProgressEval = Mathf.Clamp01(animalsPercentage);
+        Debug.Log("Player Progress Evaluation: " + playerProgressEval + "(BossManager:136)");
         int amountOfBosses = Mathf.RoundToInt(Mathf.Lerp(minBossesPerWave, maxBossesPerWave, playerProgressEval));
+
+        //balancing
+        float animalsWeight = 1;
+        float plantsWeight = 4f; //having plants on every fourth tile = 1
+        float concreteWeight = 4f; 
 
         Dictionary<BossTypes, float> bossProbability = new Dictionary<BossTypes, float>();
         //maybe add additional weights here for balancing later
-        bossProbability[BossTypes.PlantAttacker] = plantsPerTile; // * weight?
-        bossProbability[BossTypes.ConcreteMaker] = 1 - concreteTilesPercentage;// * some other weight?
-        bossProbability[BossTypes.AnimalAttacker] = animalsPerTile * 2;// * perhaps another weight?
+        bossProbability[BossTypes.PlantAttacker] = plantsPerTile * plantsWeight; 
+        bossProbability[BossTypes.ConcreteMaker] = 1 - concreteTilesPercentage * concreteWeight; // weigth?
+        bossProbability[BossTypes.AnimalAttacker] = animalsPercentage * animalsWeight;
 
         float totalWeight = 0;
         foreach(float prob in bossProbability.Values)

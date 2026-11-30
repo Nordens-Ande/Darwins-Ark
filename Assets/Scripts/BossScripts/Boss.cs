@@ -54,7 +54,7 @@ public class Boss : MonoBehaviour, IBoatSpawning
     }
 
 
-    public bool DebugScores => true;
+    public bool DebugScores => false;
 
 
 

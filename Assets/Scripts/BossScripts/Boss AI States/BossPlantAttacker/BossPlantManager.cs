@@ -71,6 +71,7 @@ public class BossPlantManager : BossTypeManager
         List<AnimalAI> closestAnimals = new List<AnimalAI>();
         for (int i = 0; i < orderedList.Count; i++)
         {
+            if (orderedList[i].IsLeaving) continue;
             float distance = Vector3.Distance(transform.position, orderedList[i].transform.position);
             if (distance > boss.SightDistanceToAnimals) continue;
 

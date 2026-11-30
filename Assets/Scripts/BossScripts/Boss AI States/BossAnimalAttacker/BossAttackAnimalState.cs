@@ -8,7 +8,7 @@ public class BossAttackAnimalState : BossAIState
 
     private Tile animalTile;
     private AnimalAI animalAI;
-    private bool atAnimalTile;//?
+    private bool canAttack;//?
 
     private float attackTimer;
     
@@ -39,9 +39,11 @@ public class BossAttackAnimalState : BossAIState
 
     public override void Tick()
     {
-        if(attackTimer >= boss.AttackTime)
+        canBeInterupted = false;
+        if(Vector3.Distance(transform.position, animalAI.transform.position) <= bossAnimalManager.AttackReach && canAttack)
         {
-            if (Vector3.Distance(transform.position, animalAI.transform.position) <= bossAnimalManager.AttackReach)
+            boss.transform.rotation = Quaternion.LookRotation(new Vector3(animalAI.transform.position.x, 0, animalAI.transform.position.z) - new Vector3(transform.position.x, 0, transform.position.z));
+            if (attackTimer >= boss.AttackTime)
             {
                 animalAI.TakeDMG(bossAnimalManager.Damage);
                 attackTimer = 0;
@@ -50,15 +52,17 @@ public class BossAttackAnimalState : BossAIState
         }
         else
         {
-            attackTimer += Time.deltaTime;
+            canAttack = false;
+            (bool reachedTarget, bool reachedNext) = boss.MovementScript.BossMove();
+            if (reachedNext)
+            {
+                canAttack = true;
+                canBeInterupted = true;
+                taskCompleted = true;
+            }
         }
-
-        (bool reachedTarget, bool reachedNext) = boss.MovementScript.BossMove();
-        if(reachedNext)
-        {
-            canBeInterupted = true;
-            taskCompleted = true;
-        }
+        attackTimer += Time.deltaTime;
+        
     }
 
     public override void OnExitState()
