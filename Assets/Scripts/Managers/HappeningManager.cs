@@ -56,6 +56,12 @@ public class HappeningManager : SingletonManager<HappeningManager>
     [SerializeField] private bool triggerWildFire = false;
     [SerializeField] private bool triggerDrought = false;
 
+    private ParticleSystem fireEffect;
+    private ParticleSystem fogOfWarEffect;
+    VFXManager vfx;
+
+
+    private bool hasPopulatedList = false;
     //Managers
     TileManager tileManager;
 
@@ -69,10 +75,13 @@ public class HappeningManager : SingletonManager<HappeningManager>
 
     void Start()
     {
+        vfx = VFXManager.Instance;
+        //fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
+        //fogOfWarEffect = vfx.GetParticleSystem(VFXenum.happening_FogOfWar);
         possibleHappinings = new List<Happening>();
         tileManager = TileManager.Instance;
         currentClockCycle = 0;
-        PopulateHappenings();
+        //PopulateHappenings();
         HasCurrentHappening = false;
         ActivateCurrentHappening = false;
         internalClockCycle = setIntervalSpeed * 60;
@@ -81,6 +90,13 @@ public class HappeningManager : SingletonManager<HappeningManager>
     // Update is called once per frame
     void Update()
     {
+        if (!hasPopulatedList)
+        {
+            fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
+            fogOfWarEffect = vfx.GetParticleSystem(VFXenum.happening_FogOfWar);
+            PopulateHappenings();
+            hasPopulatedList = true;
+        }
         //ClockCycle();
         if (DebugModeActive)
         {
@@ -100,6 +116,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
 
     void DebugCheck() 
     {
+
         if (HasCurrentHappening) 
         {
             currentHappening.Update();
@@ -114,7 +131,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
         }
         else if (triggerFogOfWar) 
         {
-            FogOfWar fogOfWar = new FogOfWar(intensity, leangth);
+            FogOfWar fogOfWar = new FogOfWar(intensity, leangth, fogOfWarEffect);
             currentHappening = fogOfWar;
             HasCurrentHappening = true;
             triggerFogOfWar = false;
@@ -128,7 +145,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
         }
         else if (triggerWildFire) 
         {
-            WildFire wildFire = new WildFire(effectedPlants);
+            WildFire wildFire = new WildFire(effectedPlants, fireEffect);
             currentHappening = wildFire;
             HasCurrentHappening = true;
             triggerWildFire = false;
@@ -194,9 +211,9 @@ public class HappeningManager : SingletonManager<HappeningManager>
     void PopulateHappenings() 
     {
         BirdAttack birdAttack = new BirdAttack(birdPrefab, birdAmount, birdlist);
-        FogOfWar fogOfWar = new FogOfWar(intensity, leangth);
+        FogOfWar fogOfWar = new FogOfWar(intensity, leangth, fogOfWarEffect);
         EarthQuake earthQuake = new EarthQuake(amountEffectedTiles, tileManager);
-        WildFire wildFire = new WildFire(effectedPlants);
+        WildFire wildFire = new WildFire(effectedPlants,fireEffect);
         Drought drought = new Drought(plantsWithDrought, droughtEffect);
         currentHappening = earthQuake;
         possibleHappinings.Add(birdAttack);
@@ -275,14 +292,14 @@ public class FogOfWar : Happening
     private float currentTime = 0;
     private bool Done;
     private ParticleSystem instantiatedObj = null;
-    VFXManager vfxManager = VFXManager.Instance;
+    //VFXManager vfxManager = VFXManager.Instance;
     ParticleSystem particleEffect;
 
-    public FogOfWar(float intensity, float leangth)
+    public FogOfWar(float intensity, float leangth, ParticleSystem effect)
     {
         this.intensity = intensity;
         this.leangth = leangth;
-        particleEffect = vfxManager.GetParticleSystem(VFXenum.happening_FogOfWar);
+        this.particleEffect = effect;
     }
 
     public override void Update()
@@ -420,7 +437,7 @@ public class BirdAttack : Happening
             for(int i = 0; i < birdAmount; i++) 
             {
                 Vector3 randomPos = new Vector3(startPos.x + UnityEngine.Random.Range(-5, 5), startPos.y, startPos.z + UnityEngine.Random.Range(-5, 5));
-                GameObject bird = UnityEngine.Object.Instantiate(birdPrefab, startPos, Quaternion.identity);
+                GameObject bird = UnityEngine.Object.Instantiate(birdPrefab, randomPos, Quaternion.identity);
                 birdList.Add(bird);
             }
             started = true;
@@ -452,10 +469,10 @@ public class WildFire : Happening
     private float deterioationTime = 10;
     private VFXManager vfx = VFXManager.Instance;
 
-    public WildFire(int effectedPlants)
+    public WildFire(int effectedPlants, ParticleSystem fireEffect)
     { 
         this.effectedPlants = effectedPlants;
-        fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
+        this.fireEffect = fireEffect;
         
     }
 

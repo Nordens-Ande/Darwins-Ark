@@ -104,7 +104,7 @@ public class VFXManager : SingletonManager<VFXManager>
     BiomeManager biomeManager;
     Camera cam;
 
-    private void Start()
+    public void Start()
     {
         if (originalLight != null)
         {

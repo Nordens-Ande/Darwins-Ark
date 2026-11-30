@@ -123,12 +123,12 @@ public class BirdMoveToPos : BirdState
     Vector3 startPos;
     public override void Enter(BirdAi ai)
     {
-        startPos = new Vector3(startPos.x + UnityEngine.Random.Range(-5, 5), startPos.y, startPos.z + UnityEngine.Random.Range(-5, 5));
+        startPos = new Vector3(startPos.x + UnityEngine.Random.Range(-0.5f, 0.5f), startPos.y, startPos.z + UnityEngine.Random.Range(-0.5f, 0.5f));
     }
 
     public override void Update(BirdAi ai)
     {
-        ai.transform.position = Vector3.MoveTowards(ai.transform.position, startPos, ai.Speed);
+        ai.transform.position = Vector3.MoveTowards(ai.transform.position, startPos, ai.Speed * Time.deltaTime);
         Exit(ai);
     }
 

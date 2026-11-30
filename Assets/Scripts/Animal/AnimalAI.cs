@@ -416,7 +416,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         if(currentMutationValue > MutationMax) 
         { 
             mutationManager.MutateAnimal_RandomMutation(this);
-            vfxManager.GetSetAndDestroyVFX(VFXenum.anima_Mutation, transform.position);
+            vfxManager.GetSetAndDestroyVFX(VFXenum.anima_Mutation, this.gameObject.transform.position);
             soundManager.PlaySoundEffectAtVec3(transform.position, soundManager.GetAudioClipFromIndex(AudioType.mutation), 1, 100, 0.1f);
             isMutated = true;
         }
