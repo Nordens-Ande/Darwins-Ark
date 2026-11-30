@@ -39,6 +39,7 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
 
     [SerializeField] public bool triggerRain = false; // for testing
 
+    public int BaseCost => baseCost;
     public string GetCostString => baseCost.ToString(); //for ui?
 
     private List<Rain> rainInstances = new List<Rain>();
@@ -149,9 +150,9 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
 
     public void TriggerRain(Tile tile, List<Tile> affectedTiles) // on button press
     {
-        
+
         //uncomment this later after testing
-        //if (!currencyManager.SpendDeityPoints(baseCost)) return;
+        if (!currencyManager.SpendDeityPoints(baseCost)) return;
 
 
         rainInstances.Add(new Rain(rainRadius, tile, affectedTiles));

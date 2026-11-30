@@ -17,6 +17,8 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
         SelectTile
     }
 
+    private int baseCost;
+
     private bool isActive = false;
     private LightningCreationState state = LightningCreationState.None;
 
@@ -27,6 +29,7 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
     private GameManager gameManager;
     private MousePositionManager mousePositionManager;
     private TileManager tileManager;
+    private CurrencyManager currencyManager;
 
     private float lightningEffectRadius = 2.5f;
 
@@ -36,11 +39,16 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
     private Vector2Int highlightedTilePrev;
     private HashSet<Vector2Int> highlights = new HashSet<Vector2Int>();
 
+    public int BaseCost => baseCost;
+
     void Start()
     {
         gameManager = GameManager.Instance;
         mousePositionManager = MousePositionManager.Instance;
         tileManager = TileManager.Instance;
+        currencyManager = CurrencyManager.Instance;
+
+        baseCost = 10;
 
         state = LightningCreationState.None;
         gameManager.OnGameModeChanged += HandleModeChanged;
@@ -81,6 +89,7 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
 
     private void TriggerLightning(List<Tile> affectedTiles, Tile tile)
     {
+        if (!currencyManager.SpendDeityPoints(baseCost)) return;
         Lightning lightning = new Lightning(material, transform, tile, affectedTiles);
         lightnings.Add(lightning);
 

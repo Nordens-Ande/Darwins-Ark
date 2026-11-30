@@ -22,6 +22,7 @@ public class WindDeityManager : SingletonManager<WindDeityManager>
 
     [SerializeField] public bool triggerWind = false;
 
+    public int BaseCost => baseCost;
     public float MaxWindStrength => maxWindStrength;
 
     private void Start()
@@ -40,8 +41,8 @@ public class WindDeityManager : SingletonManager<WindDeityManager>
 
     public void TriggerWind(Tile anchorPoint, Vector3 direction)
     {
-        //if (!currencyManager.SpendDeityPoints(baseCost)) return;
-        if(anchorPoint == null) return;
+        if (!currencyManager.SpendDeityPoints(baseCost)) return;
+        if (anchorPoint == null) return;
         direction.y = 0;
         Vector2 vec2Dir = new Vector2(direction.x, direction.z);
 

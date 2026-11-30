@@ -17,6 +17,8 @@ public class BossManager : SingletonManager<BossManager>
     private AnimalManager animalManager;
     private TileManager tileManager;
 
+    [SerializeField] GameObject boatPrefab;
+
     [SerializeField] GameObject bossPlantPrefab;
     [SerializeField] GameObject bossAnimalPrefab;
     [SerializeField] GameObject bossTerraformPrefab;
@@ -79,7 +81,7 @@ public class BossManager : SingletonManager<BossManager>
 
     private void SpawnBoss(GameObject prefab)
     {
-        GameObject boat = BoatManager.Instance.SpawnBoat(Boat.BoatModel.Boss);
+        GameObject boat = BoatManager.Instance.SpawnBoat(boatPrefab);
 
         
         Boat boatScript = boat.GetComponent<Boat>();
@@ -130,7 +132,7 @@ public class BossManager : SingletonManager<BossManager>
         float concreteTilesPercentage = (float)concreteTiles / playableTiles;
 
         float playerProgressEval = Mathf.Clamp01(animalsPercentage);
-        Debug.Log("Player Progress Evaluation: " + playerProgressEval + "(BossManager:136)");
+        //Debug.Log("Player Progress Evaluation: " + playerProgressEval + "(BossManager:136)");
         int amountOfBosses = Mathf.RoundToInt(Mathf.Lerp(minBossesPerWave, maxBossesPerWave, playerProgressEval));
 
         //balancing

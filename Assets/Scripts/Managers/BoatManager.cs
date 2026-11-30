@@ -7,7 +7,7 @@ public class BoatManager : SingletonManager<BoatManager>
     private TileManager tileManager;
     private IslandNoise islandNoise;
 
-    [SerializeField] GameObject BoatPrefab;
+    //[SerializeField] GameObject BoatPrefab;
 
     List<Boat> boats = new List<Boat>();
 
@@ -69,7 +69,7 @@ public class BoatManager : SingletonManager<BoatManager>
         return null;
     }
 
-    public GameObject SpawnBoat(Boat.BoatModel model = Boat.BoatModel.Animal)
+    public GameObject SpawnBoat(GameObject boatPrefab)
     {
         Tile spawnTile = GetSpawnTile();
         Tile beachTile = GetBeachTile();
@@ -77,13 +77,13 @@ public class BoatManager : SingletonManager<BoatManager>
         Vector3 spawnPosition = spawnTile.Position;
         spawnPosition.y = 0.5f;
 
-        GameObject boat = Instantiate(BoatPrefab, spawnPosition, Quaternion.identity);
+        GameObject boat = Instantiate(boatPrefab, spawnPosition, Quaternion.identity);
         if(boat != null)
         {
             Boat boatScript = boat.GetComponent<Boat>();
             if(boatScript != null)
             {
-                boatScript.SetBoatModel(model);
+                //boatScript.SetBoatModel(model);
                 boatScript.Initialize(beachTile, spawnTile);
                 boats.Add(boatScript);
             }

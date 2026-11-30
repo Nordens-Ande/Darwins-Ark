@@ -7,6 +7,8 @@ public class AnimalManager : MonoBehaviour
     //singleton
     public static AnimalManager Instance;
 
+    [SerializeField] GameObject boatPrefab;
+
     //fields
     private BossManager bossManager = BossManager.Instance;
     private BoatManager boatManager = BoatManager.Instance;
@@ -75,7 +77,7 @@ public class AnimalManager : MonoBehaviour
     {
         if(animalPrefab != null)
         {
-            GameObject boat = boatManager.SpawnBoat();
+            GameObject boat = boatManager.SpawnBoat(boatPrefab);
             Boat boatScript = boat.GetComponent<Boat>();
 
             GameObject spawnedAnimal = Instantiate(animalPrefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);
