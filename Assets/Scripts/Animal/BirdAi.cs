@@ -16,7 +16,12 @@ public class BirdAi : MonoBehaviour
     private Plant attackPlant;
     private BirdTarget targetDemographic;
     
+    private HappeningManager happeningManager;
     private VFXManager vFXManager;
+
+    private Vector3 startPos = new Vector3(40, 15, 0);
+
+    public Vector3 StartPos { get { return startPos; } }
 
     //Public variables for FSM
     public float Speed => speed;
@@ -45,13 +50,14 @@ public class BirdAi : MonoBehaviour
 
     void Start()
     {
+        happeningManager = HappeningManager.Instance;
         vFXManager = VFXManager.Instance;
         health = 1;
         dmg = 10;
         speed = 1;
         attackSpeed = 3;
         SetRandomTarget();
-        currentBirdState = new BirdIdle();
+        currentBirdState = new BirdMoveToPos();
         currentBirdState.Enter(this);
     }
 
@@ -67,6 +73,7 @@ public class BirdAi : MonoBehaviour
         if (health < 0) 
         {
             vFXManager.GetSetAndDestroyVFX(VFXenum.happening_birdDmg, transform.position);
+            happeningManager.BirdAiList.Remove(this.gameObject);
             Destroy(gameObject);
         }
     }
@@ -109,6 +116,30 @@ public abstract class BirdState
     public abstract void Enter(BirdAi ai);
     public abstract void Update(BirdAi ai);
     public abstract void Exit(BirdAi ai);
+}
+
+public class BirdMoveToPos : BirdState 
+{
+    Vector3 startPos;
+    public override void Enter(BirdAi ai)
+    {
+        startPos = new Vector3(startPos.x + UnityEngine.Random.Range(-5, 5), startPos.y, startPos.z + UnityEngine.Random.Range(-5, 5));
+    }
+
+    public override void Update(BirdAi ai)
+    {
+        ai.transform.position = Vector3.MoveTowards(ai.transform.position, startPos, ai.Speed);
+        Exit(ai);
+    }
+
+    public override void Exit(BirdAi ai)
+    {
+        if (Vector3.Distance(ai.transform.position, ai.StartPos) < 1) 
+        {
+            ai.CurrentBidState = new BirdIdle();
+            ai.CurrentBidState.Enter(ai);
+        }
+    }
 }
 
 //Idle logic
@@ -169,7 +200,6 @@ public class BirdIdle : BirdState
                 return;
             }
         }
-
     }
 }
 

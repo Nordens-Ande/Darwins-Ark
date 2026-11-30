@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Xml.Serialization;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.VFX;
@@ -21,13 +22,15 @@ public class HappeningManager : SingletonManager<HappeningManager>
     [Header("Set interval between happenings in minutes")]
     [SerializeField] private int setIntervalSpeed = 1; //Will be used instead of random intervals 
     [Header("Randomness in timer interval in minutes")]
-    [SerializeField] private bool RandomHappeningInterval; //If random interval is true then there is a ranom minute interval between happenings
+    [SerializeField] private bool RandomHappeningInterval = false; //If random interval is true then there is a ranom minute interval between happenings
     [SerializeField] private int minRandomInterval;
     [SerializeField] private int maxRandomInterval;
     private bool HasCurrentHappening = false;
+    private bool ActivateCurrentHappening = false;
     [Header("Bird attack")]
     [SerializeField] private GameObject birdPrefab;
     [SerializeField] private int birdAmount;
+    private List<GameObject> birdlist = new List<GameObject>();
     [Header("Fog of war")]
     [SerializeField] private float intensity;
     [SerializeField] private float leangth;
@@ -39,7 +42,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
     [SerializeField] private int plantsWithDrought;
     [SerializeField] private float droughtEffect;
     private List<Happening> possibleHappinings = new List<Happening>();
-    private Happening currentHappening = null;
+    private Happening currentHappening;
     [Header("UI info")]
     [SerializeField] private GameObject happeningInfo;
     [SerializeField] private Canvas activeCanvas;
@@ -58,13 +61,21 @@ public class HappeningManager : SingletonManager<HappeningManager>
 
     public event System.Action<Chunk[]> OnEarthQuake;
 
+    public List<GameObject> BirdAiList 
+    {
+        get => birdlist;
+        set => birdlist = value;
+    }
+
     void Start()
     {
+        possibleHappinings = new List<Happening>();
         tileManager = TileManager.Instance;
-        PopulateHappenings(ref possibleHappinings);
+        currentClockCycle = 0;
+        PopulateHappenings();
         HasCurrentHappening = false;
-        internalClockCycle = setIntervalSpeed * 60; // every five minutes
-
+        ActivateCurrentHappening = false;
+        internalClockCycle = setIntervalSpeed * 60;
     }
 
     // Update is called once per frame
@@ -96,7 +107,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
         }
         else if (triggerBirdAttack) 
         {
-            BirdAttack birdAttack = new BirdAttack(birdPrefab, birdAmount);
+            BirdAttack birdAttack = new BirdAttack(birdPrefab, birdAmount,birdlist);
             currentHappening = birdAttack;
             HasCurrentHappening = true;
             triggerBirdAttack = false;
@@ -138,11 +149,11 @@ public class HappeningManager : SingletonManager<HappeningManager>
             currentClockCycle += clockSpeed * Time.deltaTime;
             if (currentClockCycle > internalClockCycle)
             {
-                SetNewHappening();
                 currentClockCycle = 0;
+                SetNewHappening();
             }
         }
-        else 
+        else if(ActivateCurrentHappening)
         {
             currentHappening.Update();
             currentHappening.Stop(ref HasCurrentHappening);
@@ -153,93 +164,98 @@ public class HappeningManager : SingletonManager<HappeningManager>
     {
         if (RandomHappeningInterval)
         {
-            HasCurrentHappening = true;
-            TriggerHappening();
             currentClockCycle = 0;
             int newClockCycleMax = UnityEngine.Random.Range(minRandomInterval * 60, maxRandomInterval * 60); // between 3min and 5min a happening will accure 
             internalClockCycle = newClockCycleMax;
+            HasCurrentHappening = true;
+            TriggerHappening();
         }
         else
         {
             HasCurrentHappening = true;
-            TriggerHappening();
             currentClockCycle = 0;
+            TriggerHappening();
         }
+
     }
 
     void TriggerHappening() 
     {
-        if (possibleHappinings.Count > 0 && HasCurrentHappening)
+        if (possibleHappinings.Count > 0)
         {
             int randomHappening = UnityEngine.Random.Range(0, possibleHappinings.Count);
             currentHappening = possibleHappinings[randomHappening];
-            ShowHappeningUI(currentHappening);
-            //HasCurrentHappening = true;
-            StartCoroutine(DelayHappening());
+            GUIHappeningInfo(currentHappening.Name);
+            Debug.LogWarning(currentHappening.ToString());
+            return;
         }
     }
 
-    void PopulateHappenings(ref List<Happening> list) 
+    void PopulateHappenings() 
     {
-        BirdAttack birdAttack = new BirdAttack(birdPrefab, birdAmount);
+        BirdAttack birdAttack = new BirdAttack(birdPrefab, birdAmount, birdlist);
         FogOfWar fogOfWar = new FogOfWar(intensity, leangth);
         EarthQuake earthQuake = new EarthQuake(amountEffectedTiles, tileManager);
         WildFire wildFire = new WildFire(effectedPlants);
         Drought drought = new Drought(plantsWithDrought, droughtEffect);
-        list.Add(birdAttack);
-        list.Add(fogOfWar);
-        list.Add(earthQuake);
-        list.Add(wildFire);
-        list.Add(drought);
+        currentHappening = earthQuake;
+        possibleHappinings.Add(birdAttack);
+        possibleHappinings.Add(fogOfWar);
+        possibleHappinings.Add(earthQuake);
+        possibleHappinings.Add(wildFire);
+        possibleHappinings.Add(drought);
     }
 
     void GUIHappeningInfo(string name) 
     {
         GameObject info = Instantiate(happeningInfo);
         info.transform.SetParent(activeCanvas.transform, false);
-        TextMeshProUGUI text = happeningInfo.GetComponentInChildren<TextMeshProUGUI>();       
+        TextMeshProUGUI text = info.GetComponentInChildren<TextMeshProUGUI>();       
         text.text = name;
+        ActivateCurrentHappening = false;
         StartCoroutine(DestroyInfo(info));
     }
 
     IEnumerator DestroyInfo(GameObject info) 
     {
         yield return new WaitForSeconds(4);
+        ActivateCurrentHappening = true;
         Destroy(info.gameObject);
     }
-    IEnumerator DelayHappening() 
-    { 
-        yield return new WaitForSeconds(5);
-        HasCurrentHappening = true;
-    }
+    //IEnumerator DelayHappening() 
+    //{ 
+    //    yield return new WaitForSeconds(5);
+    //    ActivateCurrentHappening = true;
+    //}
 
-    void ShowHappeningUI(Happening happening) 
-    {
-        switch (happening) 
-        {
-            case EarthQuake:
-                GUIHappeningInfo("New event happening: EarthQuake");
-                break;
-            case WildFire:
-                GUIHappeningInfo("New event happening: Wildfire");
-                break;
-            case BirdAttack:
-                GUIHappeningInfo("New event happening: Birdattack");
-                break;
-            case FogOfWar:
-                GUIHappeningInfo("New event happening: Fog of war");
-                break;
-            case Drought:
-                GUIHappeningInfo("New event happening: Drought");
-                break;
-        }
-    }
+    //void ShowHappeningUI(Happening happening) 
+    //{
+    //    switch (happening) 
+    //    {
+    //        case EarthQuake earthQuake:
+    //            GUIHappeningInfo("New event happening: EarthQuake");
+    //            break;
+    //        case WildFire wildFire:
+    //            GUIHappeningInfo("New event happening: Wildfire");
+    //            break;
+    //        case BirdAttack birdAttack:
+    //            GUIHappeningInfo("New event happening: Birdattack");
+    //            break;
+    //        case FogOfWar fogOfWar:
+    //            GUIHappeningInfo("New event happening: Fog of war");
+    //            break;
+    //        case Drought drought:
+    //            GUIHappeningInfo("New event happening: Drought");
+    //            break;
+    //    }
+    //}
 
 }
 
 //All possible happenings classes
 public abstract class Happening
 {
+    public abstract string Name{ get; set; }
     //Updates the logic of the happening
     public abstract void Update();
 
@@ -250,6 +266,9 @@ public abstract class Happening
 //Fogs the screen for harder vision
 public class FogOfWar : Happening
 {
+    public override string Name { get => name; set => name = value; }
+
+    private string name = "New happening: Fog of war";
     private float intensity;
     private float leangth;
     private bool HasInstatiatedEffect = false;
@@ -292,6 +311,7 @@ public class FogOfWar : Happening
         if (Done) 
         {
             UnityEngine.Object.Destroy(instantiatedObj);
+            HasInstatiatedEffect = false;
             reset = false;
         }
     }
@@ -300,6 +320,8 @@ public class FogOfWar : Happening
 //Changes the tiles height
 public class EarthQuake : Happening
 {
+    public override string Name { get => name; set => name = value; }
+    private string name = "New happening: EarthQuake";
     private int amountEffectedTiles;
     private List<Tile> effectedTiles = new List<Tile>();
     TileManager tilemanager;
@@ -376,16 +398,19 @@ public class EarthQuake : Happening
 //Instantiates birds with logic to steal plants and hurt animals
 public class BirdAttack : Happening
 {
+    public override string Name { get => name; set => name = value; }
+    private string name = "New happening: BirdAttack";
     private GameObject birdPrefab;
     private int birdAmount;
     private bool started = false;
-    private Vector3 startPos;
+    private Vector3 startPos = new Vector3(40, 15, 0);
     private List<GameObject> birdList = new List<GameObject>();
 
-    public BirdAttack(GameObject birdPrefab, int birdAmount)
+    public BirdAttack(GameObject birdPrefab, int birdAmount, List<GameObject> birdList)
     {
         this.birdPrefab = birdPrefab;
         this.birdAmount = birdAmount;
+        this.birdList = birdList;
     }
 
     public override void Update()
@@ -393,7 +418,8 @@ public class BirdAttack : Happening
         if (!started) 
         { 
             for(int i = 0; i < birdAmount; i++) 
-            { 
+            {
+                Vector3 randomPos = new Vector3(startPos.x + UnityEngine.Random.Range(-5, 5), startPos.y, startPos.z + UnityEngine.Random.Range(-5, 5));
                 GameObject bird = UnityEngine.Object.Instantiate(birdPrefab, startPos, Quaternion.identity);
                 birdList.Add(bird);
             }
@@ -405,6 +431,7 @@ public class BirdAttack : Happening
     {
         if(birdList.Count == 0) 
         {
+            started = false;
             reset = false;
         }
     }
@@ -413,6 +440,8 @@ public class BirdAttack : Happening
 //Effects the plants and damages them over time if there isnet rain on them
 public class WildFire : Happening
 {
+    public override string Name { get => name; set => name = value; }
+    private string name = "New happening: WildFire";
     private int effectedPlants;
     private ParticleSystem fireEffect;
     private bool canStart = false; 
@@ -495,6 +524,7 @@ public class WildFire : Happening
             }
             effectedPlantsList.Clear();
             EffectsDictonary.Clear();
+            canStart = false;
             reset = false;
         }
     }
@@ -503,10 +533,12 @@ public class WildFire : Happening
 //Effects plants so you need more water for each plant
 public class Drought : Happening
 {
+    public override string Name { get => name; set => name = value; }
+    private string name = "New happening: Drought";
     private int plantsWithDrought;
     private float droughtEffect;
     private bool start = false;
-    private float internalTimerMax = 240; //4 minutes
+    private float internalTimerMax = 10; //10 seconds
     private float currentTimer = 0; 
 
     public Drought(int plantWithDrought, float droughtEffect)
@@ -537,6 +569,7 @@ public class Drought : Happening
             {
                 p.IsCloseToWaterRange = p.InitialValues.IsCloseToWaterRange;
             }
+            start = false;
             reset = false;
         }
     }
