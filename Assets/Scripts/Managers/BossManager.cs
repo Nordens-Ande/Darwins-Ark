@@ -62,7 +62,8 @@ public class BossManager : SingletonManager<BossManager>
 
     private void SpawnBoss(GameObject prefab)
     {
-        GameObject boat = BoatManager.Instance.SpawnBoat();
+        GameObject boat = BoatManager.Instance.SpawnBoat(Boat.BoatModel.Boss);
+
         
         Boat boatScript = boat.GetComponent<Boat>();
         GameObject boss = Instantiate(bossPrefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);

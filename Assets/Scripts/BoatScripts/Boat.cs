@@ -1,9 +1,10 @@
+using Assets.Scripts.Environment;
+using NUnit.Framework.Constraints;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Net;
-using Assets.Scripts.Environment;
-using NUnit.Framework.Constraints;
 using UnityEngine;
+using static Plant;
 
 public interface IBoatSpawning
 {
@@ -16,6 +17,16 @@ public interface IBoatSpawning
 public class Boat : MonoBehaviour
 {
     PathFinding pathFinding;
+
+    [SerializeField] BoatModel currentBoatModel = BoatModel.Animal;
+    [SerializeField] GameObject animalBoatModel;
+    [SerializeField] GameObject bossBoatModel;
+
+    public enum BoatModel
+    {
+        Animal,
+        Boss
+    }
 
     enum BoatSequence // what step of the journey we are at
     {
@@ -79,7 +90,25 @@ public class Boat : MonoBehaviour
 
         initialRotation = Quaternion.LookRotation(nextTile.Position - currentTile.Position);
         transform.rotation = initialRotation;
+
+        ApplyBoatModel();
     }
+
+    public void SetBoatModel(BoatModel model)
+    {
+        currentBoatModel = model;
+        ApplyBoatModel();
+    }
+
+    void ApplyBoatModel()
+    {
+        animalBoatModel.SetActive(currentBoatModel == BoatModel.Animal);
+        bossBoatModel.SetActive(currentBoatModel == BoatModel.Boss);
+    }
+
+
+
+
 
     void SetNextTile(Tile nextTile)
     {

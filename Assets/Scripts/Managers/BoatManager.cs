@@ -69,7 +69,7 @@ public class BoatManager : SingletonManager<BoatManager>
         return null;
     }
 
-    public GameObject SpawnBoat()
+    public GameObject SpawnBoat(Boat.BoatModel model = Boat.BoatModel.Animal)
     {
         Tile spawnTile = GetSpawnTile();
         Tile beachTile = GetBeachTile();
@@ -83,6 +83,7 @@ public class BoatManager : SingletonManager<BoatManager>
             Boat boatScript = boat.GetComponent<Boat>();
             if(boatScript != null)
             {
+                boatScript.SetBoatModel(model);
                 boatScript.Initialize(beachTile, spawnTile);
                 boats.Add(boatScript);
             }
