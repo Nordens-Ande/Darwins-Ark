@@ -215,6 +215,11 @@ namespace Assets.Scripts.Environment
                         tileColor = Color.white;
                     }
 
+                    if(tiles[x, z].Type == TileType.Concrete)
+                    {
+                        tileColor = Color.gray8;
+                    }
+
                     //Top face
                     AddFace(
                         new Vector3(-0.5f, 0, 0.5f) + tilePos,  // top-left

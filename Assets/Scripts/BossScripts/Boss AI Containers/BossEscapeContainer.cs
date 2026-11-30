@@ -7,6 +7,8 @@ public class BossEscapeContainer : Container<Boss>
 {
     public override float Evaluate(Boss boss)
     {
+        BossPlantManager bossPlantManager = boss.BossTypeManager as BossPlantManager;
+
         float distanceTile = 0f;
         float distanceAnimal = 1f;
         float health = 0f;
@@ -35,7 +37,7 @@ public class BossEscapeContainer : Container<Boss>
 
         health = 1 - boss.HealthScript.Health / boss.HealthScript.MaxHealth;
 
-        List<AnimalAI> animal = boss.FindClosestAnimals(1);
+        List<AnimalAI> animal = bossPlantManager.FindClosestAnimals(1);
         if (animal.Count == 0)
         {
             distanceAnimal = 0f;
