@@ -89,7 +89,11 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
 
     private void TriggerLightning(List<Tile> affectedTiles, Tile tile)
     {
-        if (!currencyManager.SpendDeityPoints(baseCost)) return;
+        if(currencyManager != null)
+        {
+            if (!currencyManager.SpendDeityPoints(baseCost)) return;
+        }
+        
         Lightning lightning = new Lightning(material, transform, tile, affectedTiles);
         lightnings.Add(lightning);
 

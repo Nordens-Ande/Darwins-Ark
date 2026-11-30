@@ -85,7 +85,11 @@ public class UIStateManager : MonoBehaviour
 
     public void EnterWindMode()
     {
-        if (currencyManager.DeityPoints < windDeityManager.BaseCost) return;
+        if (currencyManager != null)
+        {
+            if (currencyManager.DeityPoints < windDeityManager.BaseCost) return;
+        }
+            
         //set to wind ui
         normalUI.SetActive(false);
         gameManager.ChangeMode(gameObject, GameMode.Wind);
@@ -98,7 +102,11 @@ public class UIStateManager : MonoBehaviour
 
     public void EnterLightningMode()
     {
-        if (currencyManager.DeityPoints < lightningDeityManager.BaseCost) return;
+        if (currencyManager != null)
+        {
+            if (currencyManager.DeityPoints < lightningDeityManager.BaseCost) return;
+        }
+            
         //set to Lightning ui
         normalUI.SetActive(false);
         gameManager.ChangeMode(gameObject, GameMode.Lightning);
@@ -111,7 +119,11 @@ public class UIStateManager : MonoBehaviour
 
     public void EnterRainMode()
     {
-        if (currencyManager.DeityPoints < rainDeityManager.BaseCost) return;
+        if(currencyManager != null)
+        {
+            if (currencyManager.DeityPoints < rainDeityManager.BaseCost) return;
+        }
+        
         //set to rain ui
         normalUI.SetActive(false);
         gameManager.ChangeMode(gameObject, GameMode.Rain);

@@ -152,7 +152,10 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
     {
 
         //uncomment this later after testing
-        if (!currencyManager.SpendDeityPoints(baseCost)) return;
+        if (currencyManager != null)
+        {
+            if (!currencyManager.SpendDeityPoints(baseCost)) return;
+        }
 
 
         rainInstances.Add(new Rain(rainRadius, tile, affectedTiles));

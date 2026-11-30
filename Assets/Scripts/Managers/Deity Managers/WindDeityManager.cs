@@ -41,7 +41,10 @@ public class WindDeityManager : SingletonManager<WindDeityManager>
 
     public void TriggerWind(Tile anchorPoint, Vector3 direction)
     {
-        if (!currencyManager.SpendDeityPoints(baseCost)) return;
+        if (currencyManager != null)
+        {
+            if (!currencyManager.SpendDeityPoints(baseCost)) return;
+        }
         if (anchorPoint == null) return;
         direction.y = 0;
         Vector2 vec2Dir = new Vector2(direction.x, direction.z);
