@@ -8,13 +8,12 @@ using UnityEngine.UI;
 
 public class InventoryDropdown : Dropdown
 {
-    private InventoryManager inventoryManager;
-
+   
     protected override void Start()
     {
-        inventoryManager = InventoryManager.Instance;
+        //inventoryManager = InventoryManager.Instance;
 
-        base.Start();
+        //base.Start();
 
 
     }
