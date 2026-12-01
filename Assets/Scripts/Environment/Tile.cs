@@ -6,6 +6,8 @@ namespace Assets.Scripts.Environment
 {
     public class Tile
     {
+        public TileManager tileManager;
+
         private readonly Chunk owner = null;
         private readonly Vector2Int index;
 
@@ -25,11 +27,15 @@ namespace Assets.Scripts.Environment
         private bool isWetFromRain;
 
         private float wetTimer;
-        private float wetDuration;
+        private const float wetDuration = 60; //1 minute
 
         //wind
         private float windStrength;
         private Vector3 windDirection;
+
+        //concrete
+        private float concreteTimer;
+        private const float concreteDuration = 240; // 4 minutes
 
         public Vector3 Position => position;
         public Vector3 LocalPosition => localPosition;
@@ -94,6 +100,8 @@ namespace Assets.Scripts.Environment
 
         public Tile(Chunk owner, Vector2Int index, Vector3 position, Vector3 localPosition, TileType type)
         {
+            tileManager = TileManager.Instance;
+
             this.owner = owner;
             this.index = index;
             this.position = position;
@@ -102,10 +110,11 @@ namespace Assets.Scripts.Environment
 
             isWetFromRain = false;
             wetTimer = 0;
-            wetDuration = 60; // 1 minute
 
             windStrength = 0;
             windDirection = Vector3.zero;
+
+            concreteTimer = 0;
         }
         public Tile(Chunk owner, Vector2Int index, Vector3 position, Vector3 localPosition, float lakeWaterHeight)
         {
@@ -118,7 +127,6 @@ namespace Assets.Scripts.Environment
 
             isWetFromRain = false;
             wetTimer = 0;
-            wetDuration = 60; // 1 minute
 
             windStrength = 0;
             windDirection = Vector3.zero;
@@ -205,12 +213,35 @@ namespace Assets.Scripts.Environment
                     wetTimer += dt;
                 }
             }
-            if (windStrength <= 0) return; // dont return if we add stuff below later
-            windStrength -= 2 * Time.deltaTime;
-            if(windStrength <= 0)
+            if (windStrength <= 0)
             {
-                windStrength = 0;
-                windDirection = Vector3.zero;
+                windStrength -= 2 * Time.deltaTime;
+                if (windStrength <= 0)
+                {
+                    windStrength = 0;
+                    windDirection = Vector3.zero;
+                }
+            }
+            
+            if(type == TileType.Concrete)
+            {
+                Vector2Int[] directions = { Vector2Int.up, Vector2Int.down, Vector2Int.right, Vector2Int.left };
+                foreach(Vector2Int direction in directions)
+                {
+                    Tile tile = tileManager.GetTile(GridPosition + direction);
+                    if (tile == null) continue;
+                    if (tile.type == TileType.Concrete || tile.type == TileType.Beach || tile.type == TileType.Ocean) continue;
+
+                    if(concreteTimer >= concreteDuration)
+                    {
+                        SetType(TileType.Grass);
+                        concreteTimer = 0;
+                    }
+                    else
+                    {
+                        concreteTimer += dt;
+                    }
+                }
             }
         }
 

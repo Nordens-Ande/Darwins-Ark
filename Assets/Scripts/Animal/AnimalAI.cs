@@ -81,6 +81,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     private GameManager gameManager;
     private LightningDeityManager lightningDeityManager;
     private BiomeManager biomeManger;
+    private HappeningManager happeningsManager;
 
     //Boat Spawning
     private bool unloaded = false;
@@ -294,6 +295,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         bossManager = BossManager.Instance;
         gameManager = GameManager.Instance;
         lightningDeityManager = LightningDeityManager.Instance;
+        happeningsManager = HappeningManager.Instance;
         biomeManger = BiomeManager.Instance;
         activeBosses = new List<Boss>();
         //maxAttackTime = 2;
@@ -308,6 +310,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         tileManager.ChunksCleaned += IslandIsTerraformed;
         lightningDeityManager.OnLightningTriggered += HitByLightning; //Added as subscriber to lightning
         biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
+        if(happeningsManager != null)
+            happeningsManager.OnEarthQuake += IslandIsTerraformed;
 
         InstantiateUtilityBrain();
     }
@@ -341,6 +345,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
         if (gameManager.CurrentState == GameState.Playing && gameManager.CurrentMode != GameMode.Terraform) 
         {
+            if (utilityBrain == null)
+            {
+                Debug.LogError("UtilityBrain == null : AnimalAI(line 349)");
+                return;
+            }
             utilityBrain.DecisionProcess();
             ClockCycleDeteriation();
         }
@@ -413,7 +422,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         if(currentMutationValue > MutationMax) 
         { 
             mutationManager.MutateAnimal_RandomMutation(this);
-            vfxManager.GetSetAndDestroyVFX(VFXenum.anima_Mutation, transform.position);
+            vfxManager.GetSetAndDestroyVFX(VFXenum.anima_Mutation, this.gameObject.transform.position);
             soundManager.PlaySoundEffectAtVec3(transform.position, soundManager.GetAudioClipFromIndex(AudioType.mutation), 1, 100, 0.1f);
             isMutated = true;
         }
@@ -864,12 +873,15 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //DeityLogic
     void HitByLightning(LightningEventData tile) 
     {
-        if (tileManager.GetTile(transform.position) == tile.Tile && lightningHitCount >= 1)
+        if (!unloaded) return;
+          
+        Tile animalTile = tileManager.GetTile(transform.position);
+        if (animalTile == tile.Tile && lightningHitCount >= 1)
         {
             Debug.LogWarning("Happiness should be zero");
             Happiness = 0;
         }
-        else if (tileManager.GetTile(transform.position) == tile.Tile && lightningHitCount < 1) 
+        else if (animalTile == tile.Tile && lightningHitCount < 1) 
         {
             lightningHitCount++;
             Debug.LogWarning(lightningHitCount);
@@ -880,9 +892,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         //Needs work
         else //All animals scared of lightning
         {
+            if (!tile.MainLightning) return;
+
             currentIdleTime = maxIdleTime;
             Vector3 walkAwayFromLightning = (transform.position.normalized - tile.Tile.Position.normalized);
-            Vector3 walkpoint = new Vector3((int)walkAwayFromLightning.x * 50, transform.position.y, (int)walkAwayFromLightning.z * 50);
+            Vector3 walkpoint = new Vector3((int)walkAwayFromLightning.x * 15, transform.position.y, (int)walkAwayFromLightning.z * 15);
             Vector3 temp = walkpoint;
             activePath = PathfindingMovement(temp);
 

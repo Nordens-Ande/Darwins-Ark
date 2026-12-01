@@ -30,6 +30,8 @@ public class Lightning
 
     private bool lightningComplete = false;
 
+    public Tile middleTile => tile;
+
     public Lightning(Material material, Transform transform, Tile tile, List<Tile> affectedTiles)
     {
         Debug.Log("lightning class created");

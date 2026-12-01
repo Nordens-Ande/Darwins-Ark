@@ -4,11 +4,21 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "newPlantMutation", menuName = "Mutation/newPlantMutationData", order = 1)]
 public class SO_PlantMutations : ScriptableObject
 {
+    [Header("Display")]
+    [SerializeField] private string mutationName;
+
+    [Header("Mutation Values")]
     [SerializeField] private Color color;
     [SerializeField] private float growthSpeed;
     [SerializeField] private float health;
     [SerializeField] private float plantSmellRadiusValue;
     [SerializeField] private float isCloseToWaterRange;
+
+    public string MutationName
+    {
+        get => mutationName;
+        set => mutationName = value;
+    }
 
     public Color Color 
     { 

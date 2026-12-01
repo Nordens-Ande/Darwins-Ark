@@ -55,6 +55,9 @@ public class CameraMovement : MonoBehaviour
 
     private bool isLerpingToTarget = false; // Flag to indicate if the camera is currently lerping to a target position
 
+    public float MaxZoom => maxZoom;
+    public float MinZoom => minZoom;
+    public float TargetZoom => targetZoom;
 
     private void Awake()
     {   

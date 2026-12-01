@@ -39,7 +39,7 @@ public class BossTerraformState : BossAIState
         return true;
     }
 
-    public override void Tick() // add timer
+    public override void Tick()
     {
         if(!atStopTile)
         {

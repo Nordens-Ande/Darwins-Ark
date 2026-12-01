@@ -18,16 +18,6 @@ public class Boat : MonoBehaviour
 {
     PathFinding pathFinding;
 
-    [SerializeField] BoatModel currentBoatModel = BoatModel.Animal;
-    [SerializeField] GameObject animalBoatModel;
-    [SerializeField] GameObject bossBoatModel;
-
-    public enum BoatModel
-    {
-        Animal,
-        Boss
-    }
-
     enum BoatSequence // what step of the journey we are at
     {
         MoveTowardsRotationTile,
@@ -91,20 +81,20 @@ public class Boat : MonoBehaviour
         initialRotation = Quaternion.LookRotation(nextTile.Position - currentTile.Position);
         transform.rotation = initialRotation;
 
-        ApplyBoatModel();
+        //ApplyBoatModel();
     }
 
-    public void SetBoatModel(BoatModel model)
-    {
-        currentBoatModel = model;
-        ApplyBoatModel();
-    }
+    //public void SetBoatModel(BoatModel model)
+    //{
+    //    currentBoatModel = model;
+    //    ApplyBoatModel();
+    //}
 
-    void ApplyBoatModel()
-    {
-        animalBoatModel.SetActive(currentBoatModel == BoatModel.Animal);
-        bossBoatModel.SetActive(currentBoatModel == BoatModel.Boss);
-    }
+    //void ApplyBoatModel()
+    //{
+    //    animalBoatModel.SetActive(currentBoatModel == BoatModel.Animal);
+    //    bossBoatModel.SetActive(currentBoatModel == BoatModel.Boss);
+    //}
 
 
 
@@ -142,11 +132,11 @@ public class Boat : MonoBehaviour
         {
             if(bPos.x < 0)
             {
-                return TileManager.Instance.GetTile(bPos.x - 1, bPos.z);
+                return TileManager.Instance.GetTile(bPos.x - 2, bPos.z);
             }
             else
             {
-                return TileManager.Instance.GetTile(bPos.x + 1, bPos.z);
+                return TileManager.Instance.GetTile(bPos.x + 2, bPos.z);
             }
             
         }
@@ -154,11 +144,11 @@ public class Boat : MonoBehaviour
         {
             if (bPos.z < 0)
             {
-                return TileManager.Instance.GetTile(bPos.x, bPos.z - 1);
+                return TileManager.Instance.GetTile(bPos.x, bPos.z - 2);
             }
             else
             {
-                return TileManager.Instance.GetTile(bPos.x, bPos.z + 1);
+                return TileManager.Instance.GetTile(bPos.x, bPos.z + 2);
             }
         }
     }

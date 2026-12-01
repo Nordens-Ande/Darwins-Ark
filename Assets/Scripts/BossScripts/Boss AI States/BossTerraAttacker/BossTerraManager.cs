@@ -15,7 +15,7 @@ public class BossTerraManager : BossTypeManager
 
     private const float heightDelta = 0.2f; //how much each "attack" changes the height
 
-    private const float areaRadius = 6;
+    private const float areaRadius = 2;
     //private const float areaRadiusVariety = 1; if time
     private List<Tile> attackArea;
 
@@ -217,6 +217,7 @@ public class BossTerraManager : BossTypeManager
         for(int i = 0; i < orderedList.Count; i++)
         {
             Tile tile = orderedList[i];
+            if(tile.Type == TileType.Concrete) continue; //lake?
             boss.ClosestAttackTilePath = boss.MovementScript.PathFinder.GetPathAStar(bossTile, tile, boss.MovementScript.IsBossTraversableBeach, boss.MovementScript.MaxHeightDifference, 0);
             if (boss.ClosestAttackTilePath != null)
             {
@@ -224,6 +225,7 @@ public class BossTerraManager : BossTypeManager
                 return tile;
             }
         }
+        Debug.LogWarning("failed to find attackTile : BossTerraManager:227");
         SetAttackArea(bossTile);//if no tiles are reachable. set the area to the current boss area
         Tile setTile = FindAttackTile(bossTile);
         return setTile;

@@ -17,6 +17,8 @@ public class BossManager : SingletonManager<BossManager>
     private AnimalManager animalManager;
     private TileManager tileManager;
 
+    [SerializeField] GameObject boatPrefab;
+
     [SerializeField] GameObject bossPlantPrefab;
     [SerializeField] GameObject bossAnimalPrefab;
     [SerializeField] GameObject bossTerraformPrefab;
@@ -24,7 +26,7 @@ public class BossManager : SingletonManager<BossManager>
     private List<Boss> bossList;
 
     private float reevaluateNextWaveTimer;
-    private int reevaluateNextWaveTimerThreshold = 60; // 1 minutes
+    private int reevaluateNextWaveTimerThreshold = 30; // 30 seconds
     private List<BossTypes> nextWave;
     private int minBossesPerWave = 1;
     private int maxBossesPerWave = 6;
@@ -51,7 +53,7 @@ public class BossManager : SingletonManager<BossManager>
     public void SpawnBossWave()
     {
         //debug stuff
-        //SpawnBoss(bossAnimalPrefab);
+        //SpawnBoss(bossTerraformPrefab);
         //return;
         //
 
@@ -79,8 +81,9 @@ public class BossManager : SingletonManager<BossManager>
 
     private void SpawnBoss(GameObject prefab)
     {
-        GameObject boat = BoatManager.Instance.SpawnBoat(Boat.BoatModel.Boss);
+        GameObject boat = BoatManager.Instance.SpawnBoat(boatPrefab);
 
+        if(boat == null ) return; 
         
         Boat boatScript = boat.GetComponent<Boat>();
         GameObject boss = Instantiate(prefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);
@@ -130,7 +133,7 @@ public class BossManager : SingletonManager<BossManager>
         float concreteTilesPercentage = (float)concreteTiles / playableTiles;
 
         float playerProgressEval = Mathf.Clamp01(animalsPercentage);
-        Debug.Log("Player Progress Evaluation: " + playerProgressEval + "(BossManager:136)");
+        //Debug.Log("Player Progress Evaluation: " + playerProgressEval + "(BossManager:136)");
         int amountOfBosses = Mathf.RoundToInt(Mathf.Lerp(minBossesPerWave, maxBossesPerWave, playerProgressEval));
 
         //balancing
