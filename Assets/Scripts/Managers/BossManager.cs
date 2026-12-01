@@ -53,8 +53,8 @@ public class BossManager : SingletonManager<BossManager>
     public void SpawnBossWave()
     {
         //debug stuff
-        SpawnBoss(bossTerraformPrefab);
-        return;
+        //SpawnBoss(bossTerraformPrefab);
+        //return;
         //
 
         if (nextWave == null) return;
