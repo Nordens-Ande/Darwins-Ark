@@ -22,6 +22,7 @@ public class CurrencyManager : SingletonManager<CurrencyManager>
     public void BossSpawned(BossSpawnedEventData data)
     {
         BossHealth bossHealth = data.Boss.HealthScript;
+
         if(bossHealth != null)
         {
             bossHealth.OnBossDeath += BossDied;
@@ -42,7 +43,6 @@ public class CurrencyManager : SingletonManager<CurrencyManager>
     {
         if (deityPoints < amount)
         {
-            Debug.Log("You don't enough Deity points.");
             return false;
         }
             

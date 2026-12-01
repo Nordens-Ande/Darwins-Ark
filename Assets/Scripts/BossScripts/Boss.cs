@@ -54,16 +54,18 @@ public class Boss : MonoBehaviour, IBoatSpawning
     }
 
 
-    public bool DebugScores => true;
+    public bool DebugScores => false;
 
-
+    void Awake()
+    {
+        healthScript = gameObject.GetComponent<BossHealth>();
+        movementScript = gameObject.GetComponent<BossMovement>();
+    }
 
     void Start()
     {
         transform.localPosition = Vector3.zero;
         pathFinder = new PathFinding();
-        healthScript = gameObject.GetComponent<BossHealth>();
-        movementScript = gameObject.GetComponent<BossMovement>();
         movementScript.PathFinder = pathFinder;
         unloaded = false;
         sightDistanceToAnimals = 10;

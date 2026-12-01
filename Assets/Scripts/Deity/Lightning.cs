@@ -34,7 +34,7 @@ public class Lightning
 
     public Lightning(Material material, Transform transform, Tile tile, List<Tile> affectedTiles)
     {
-        Debug.Log("lightning class created");
+        //Debug.Log("lightning class created");
         tileDistanceDictionary = new Dictionary<float, List<Tile>>();
         distances = new List<float>();
         
@@ -46,7 +46,7 @@ public class Lightning
         tileDistanceDictionary[0f] = new List<Tile> { tile };
         PopulateDictionary();
         distances.Sort();
-        Debug.Log("distances" + distances.Count);
+        //Debug.Log("distances" + distances.Count);
     }
 
     public void PopulateDictionary()
@@ -70,7 +70,7 @@ public class Lightning
     private LineRenderer CreateLightning(Tile tile)
     {
         float displacement = 1f;
-        float width = 0.4f;
+        float width = 0.7f;
         Color color = Color.lightBlue;
 
         Vector3 tilePos = tile.Position;
@@ -116,7 +116,7 @@ public class Lightning
         Vector3 tilePos = tile.Position;
         Vector3 randPos = tilePos + new Vector3(Random.Range(-0.5f, 0.5f), 0.1f, Random.Range(-0.5f, 0.5f));
         float displacement = 0.3f;
-        float width = 0.1f;
+        float width = 0.3f;
         Color color = Color.lightBlue;
 
         GameObject smallLightning = new GameObject("smallLightning");
