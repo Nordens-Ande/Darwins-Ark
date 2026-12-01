@@ -150,21 +150,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac8b2779c2ca28c41af8301e6cad299b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraMovement
-  moveSpeed: 15
+  moveSpeed: 25
   acceleration: 12
-  maxSpeed: 40
+  maxSpeed: 60
   zoomModifer: 3
   cameraBoundsMargin: -5
   camerBoundsOffset: {x: -15, y: -15}
-  zoomSpeed: 40
+  zoomSpeed: 60
   minZoom: 4
   maxZoom: 15
-  zoomLerpSpeed: 7
+  zoomLerpSpeed: 10
   minZoomXRotation: 27
   maxZoomXRotation: 35
   allowAngleChange: 1
-  angleSpeed: 40
-  rotationLerpSpeed: 12
+  angleSpeed: 50
+  rotationLerpSpeed: 20
   inputActionsAsset: {fileID: -944628639613478452, guid: 5e85ea705d4f7a9418425642b2bf6270, type: 3}
   actionMapName: Camera
   movementAction:
