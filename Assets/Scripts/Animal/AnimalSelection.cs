@@ -69,6 +69,7 @@ public class AnimalSelection : MonoBehaviour
     { 
         AnimalAI isAnimal = hit.transform.GetComponent<AnimalAI>();
         Popup_customButton isButton = hit.transform.GetComponent<Popup_customButton>();
+        BirdAi isBird = hit.transform.GetComponent<BirdAi>();
         if (isAnimal != null) 
         { 
             isAnimal.InstantiatePopUp();
@@ -77,9 +78,9 @@ public class AnimalSelection : MonoBehaviour
         {
             isButton.Onclick();
         }
-        else 
+        else if(isBird != null) 
         {
-            Debug.Log("Hit nothing");
+            isBird.BirdTakeDMG(1);
         }
     }
 }

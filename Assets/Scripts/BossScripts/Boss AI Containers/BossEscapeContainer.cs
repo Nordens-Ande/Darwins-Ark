@@ -7,6 +7,8 @@ public class BossEscapeContainer : Container<Boss>
 {
     public override float Evaluate(Boss boss)
     {
+        BossPlantManager bossPlantManager = boss.BossTypeManager as BossPlantManager;
+
         float distanceTile = 0f;
         float distanceAnimal = 1f;
         float health = 0f;
@@ -35,7 +37,7 @@ public class BossEscapeContainer : Container<Boss>
 
         health = 1 - boss.HealthScript.Health / boss.HealthScript.MaxHealth;
 
-        List<AnimalAI> animal = boss.FindClosestAnimals(1);
+        List<AnimalAI> animal = bossPlantManager.FindClosestAnimals(1);
         if (animal.Count == 0)
         {
             distanceAnimal = 0f;
@@ -46,8 +48,8 @@ public class BossEscapeContainer : Container<Boss>
             distanceAnimal = Mathf.Clamp01(1 - distance / boss.SightDistanceToAnimals);
         }
         if (boss.DebugScores)
-            Debug.Log("Boss escape score: " + Mathf.Clamp01(0.2f * distanceTile + 0.8f * health + 0.7f * distanceAnimal));
+            Debug.Log("Boss escape score: " + Mathf.Clamp01(0.2f * distanceTile + 0.3f * health + 0.5f * distanceAnimal));
 
-        return Mathf.Clamp01(0.2f * distanceTile + 0.8f * health + 0.7f * distanceAnimal);
+        return Mathf.Clamp01(0.2f * distanceTile + 0.3f * health + 0.5f * distanceAnimal);
     }
 }

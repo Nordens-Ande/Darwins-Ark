@@ -44,4 +44,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 072c10d7401457448bdf85964754332f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimalManager
+  boatPrefab: {fileID: 7263724461376879758, guid: 06c4ad58d5a4d0c448af6077b34976f8, type: 3}
   animalPrefab: {fileID: 2488961226690007087, guid: 057009c85e41927418c08b9f1e2e8ad5, type: 3}

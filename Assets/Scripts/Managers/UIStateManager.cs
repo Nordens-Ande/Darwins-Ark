@@ -1,12 +1,18 @@
 
 using Assets.Enums.GameTransitions;
 using Assets.Scripts.Environment;
+using Assets.Scripts.Events.Data;
 using Assets.Scripts.Managers;
+using System.Net;
 using UnityEngine;
 
 public class UIStateManager : MonoBehaviour
 {
     private GameManager gameManager;
+    private CurrencyManager currencyManager;
+    private WindDeityManager windDeityManager;
+    private RainDeityManager rainDeityManager;
+    private LightningDeityManager lightningDeityManager;
 
     [SerializeField] private GameObject normalUI;
     [SerializeField] private GameObject terraformUI;
@@ -17,9 +23,25 @@ public class UIStateManager : MonoBehaviour
     private void Start()
     {
         gameManager = GameManager.Instance;
+        currencyManager = CurrencyManager.Instance;
+        windDeityManager = WindDeityManager.Instance;
+        rainDeityManager = RainDeityManager.Instance;
+        lightningDeityManager = LightningDeityManager.Instance;
 
         normalUI.SetActive(true);
         terraformUI.SetActive(false);
+
+        gameManager.OnGameModeChanged += HandleModeChanged;
+    }
+
+    private void HandleModeChanged(GameModeChangedData data)
+    {
+        if(data.NewValue == GameMode.Game)
+        {
+            normalUI.SetActive(true);
+            terraformUI.SetActive(false);
+            //disable other ui
+        }
     }
 
     public void EnterTerraformMode()
@@ -47,8 +69,8 @@ public class UIStateManager : MonoBehaviour
         // TileSelectionManager-------------------
         //tileSelectionManager.ClearSelection();
 
-        normalUI.SetActive(true);
-        terraformUI.SetActive(false);
+        //normalUI.SetActive(true);      // now handled by HandleModeChanged() above
+        //terraformUI.SetActive(false);
 
         //TileManager.Instance.SetChunkGridVisible(false);
         //TileManager.Instance.SetTileGridVisible(false);
@@ -59,6 +81,57 @@ public class UIStateManager : MonoBehaviour
         gameManager.ChangeMode(gameObject, GameMode.Game);
 
         Debug.Log("Exited Terraform Mode");
+    }
+
+    public void EnterWindMode()
+    {
+        if (currencyManager != null)
+        {
+            if (currencyManager.DeityPoints < windDeityManager.BaseCost) return;
+        }
+            
+        //set to wind ui
+        normalUI.SetActive(false);
+        gameManager.ChangeMode(gameObject, GameMode.Wind);
+    }
+
+    public void ExitWindMode()// for exit button maybe?
+    {
+        gameManager.ChangeMode(gameObject, GameMode.Game);
+    }
+
+    public void EnterLightningMode()
+    {
+        if (currencyManager != null)
+        {
+            if (currencyManager.DeityPoints < lightningDeityManager.BaseCost) return;
+        }
+            
+        //set to Lightning ui
+        normalUI.SetActive(false);
+        gameManager.ChangeMode(gameObject, GameMode.Lightning);
+    }
+
+    public void ExitLightningMode()// for exit button maybe?
+    {
+        gameManager.ChangeMode(gameObject, GameMode.Game);
+    }
+
+    public void EnterRainMode()
+    {
+        if(currencyManager != null)
+        {
+            if (currencyManager.DeityPoints < rainDeityManager.BaseCost) return;
+        }
+        
+        //set to rain ui
+        normalUI.SetActive(false);
+        gameManager.ChangeMode(gameObject, GameMode.Rain);
+    }
+
+    public void ExitRainMode() // for exit button maybe?
+    {
+        gameManager.ChangeMode(gameObject, GameMode.Game);
     }
 
     public bool IsTerraforming()

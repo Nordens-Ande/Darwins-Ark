@@ -8,6 +8,7 @@ using System.Linq;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem.EnhancedTouch;
 //using UnityEngine.Tilemaps;
 
 public class AnimalAI : MonoBehaviour, IBoatSpawning
@@ -44,23 +45,19 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //InternalTimer
     [SerializeField] private float maxIdleTime = 5f;
     [SerializeField, ReadOnly] private float currentIdleTime = 0;
-
     [SerializeField] private float maxAttackTime = 2;
     [SerializeField, ReadOnly] private float currentAttackTime = 0;
-
     [SerializeField] private float clockCycleTime = 10; //How long before points deteriate
     [SerializeField, ReadOnly] private float clockCycleTimeCurrent;
-
     [SerializeField] private float sleepTimeMax = 10;
     [SerializeField, ReadOnly] private float currentSleepTime = 0;
-
     private float standStillTimerMax = 0;
     private float standstillTimerCurrent = 0;
 
     [Header("Boss")]
     [Space]
     //bossFight
-    [SerializeField] private float attackDistance = 1;
+    [SerializeField] private float attackDistance = 0.5f;
     private float seeBossRange = 10;
 
     //Seeds that animal can spawn
@@ -83,6 +80,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     private BossManager bossManager;
     private GameManager gameManager;
     private LightningDeityManager lightningDeityManager;
+    private BiomeManager biomeManger;
+    private HappeningManager happeningsManager;
 
     //Boat Spawning
     private bool unloaded = false;
@@ -106,6 +105,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //Mutations
     private bool hasMutated = false;
     private bool isMutated = false;
+    private BiomeType elementType = BiomeType.Normal;
+    private AnimalGUIInfo initialValues;
+    private AnimalGUIInfo currentValues;
 
     //MatingSeason
     private bool hasMate = false;
@@ -127,6 +129,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     System.Action sleepAction;
 
     //Leave 
+    private bool isLeaving = false;
     private bool hasSetExit;
     private Vector3 leaveVec;
 
@@ -140,6 +143,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     [Header("Popup bubble")]
     [SerializeField] private GameObject popUpBubble;
     private bool HasPopupBubble = false;
+    private GameObject currentPopUpBubble = null;
+    private Canvas canvas;
+    private List<GameObject> popupBubbles = new List<GameObject>();
 
     //Deity
     private int lightningHitCount = 0;
@@ -241,14 +247,37 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         set => isMutated = value;
     }
 
+    public bool IsLeaving
+    {
+        get => isLeaving;
+    }
+
     public GameObject AnimalObj 
     {
         get => animalObj;
         set => animalObj = value;
     }
 
+    public BiomeType ElementType 
+    {
+        get => elementType; 
+        set => elementType = value;
+    }
+
+    public  AnimalGUIInfo InitialValues 
+    { 
+        get => initialValues;
+        set => initialValues = value;
+    }
+    public AnimalGUIInfo CurrentValues 
+    { 
+        get => currentValues;
+        set => currentValues = value;
+    }
+
     void Start()
     {
+        canvas = FindAnyObjectByType<Canvas>();
         MutationRate = 10;
         walkSpeed = 0.75f;
         runSpeed = 1.3f;
@@ -256,6 +285,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         hungerDeteration = 10;
         lightningHitCount = 0;
         transform.localPosition = Vector3.zero;
+        initialValues = new AnimalGUIInfo(walkSpeed, runSpeed, damage, health, hungerDeteration, MutationRate, hunger, bossThreat, Happiness, matingSeason, tired);
+        currentValues = initialValues;
         tileManager = TileManager.Instance;
         mutationManager = MutationManager.Instance;
         animalManager = AnimalManager.Instance;
@@ -264,6 +295,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         bossManager = BossManager.Instance;
         gameManager = GameManager.Instance;
         lightningDeityManager = LightningDeityManager.Instance;
+        happeningsManager = HappeningManager.Instance;
+        biomeManger = BiomeManager.Instance;
         activeBosses = new List<Boss>();
         //maxAttackTime = 2;
         tileCheckSize = 1;
@@ -276,6 +309,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
         tileManager.ChunksCleaned += IslandIsTerraformed;
         lightningDeityManager.OnLightningTriggered += HitByLightning; //Added as subscriber to lightning
+        biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
+        if(happeningsManager != null)
+            happeningsManager.OnEarthQuake += IslandIsTerraformed;
 
         InstantiateUtilityBrain();
     }
@@ -309,6 +345,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
         if (gameManager.CurrentState == GameState.Playing && gameManager.CurrentMode != GameMode.Terraform) 
         {
+            if (utilityBrain == null)
+            {
+                Debug.LogError("UtilityBrain == null : AnimalAI(line 349)");
+                return;
+            }
             utilityBrain.DecisionProcess();
             ClockCycleDeteriation();
         }
@@ -348,11 +389,15 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             tired += 2;
             matingSeason += 1;
 
-            Happiness = Happiness - hunger / 10;
+            
+            if(hunger > 70) 
+            {
+                Happiness -= 10;
+            }
 
             clockCycleTimeCurrent = 0;
 
-            if(hunger > 60) 
+            if(hunger < 60 && Happiness < 100) 
             {
                 Happiness++;
             }
@@ -377,7 +422,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         if(currentMutationValue > MutationMax) 
         { 
             mutationManager.MutateAnimal_RandomMutation(this);
-            vfxManager.GetSetAndDestroyVFX(VFXenum.animal_mate, transform.position);
+            vfxManager.GetSetAndDestroyVFX(VFXenum.anima_Mutation, this.gameObject.transform.position);
             soundManager.PlaySoundEffectAtVec3(transform.position, soundManager.GetAudioClipFromIndex(AudioType.mutation), 1, 100, 0.1f);
             isMutated = true;
         }
@@ -446,7 +491,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     {
         Tile currentPos = tileManager.GetTile(transform.position);
         Tile targetPos = tileManager.GetTile(target);
-        float maxHeightDifference = 4;
+        float maxHeightDifference = 1;
         int iterations = 0;
         List<Tile> path = new List<Tile>();
         path = pathFinder.GetPathAStar(currentPos, targetPos, TravesableTile, maxHeightDifference, iterations);
@@ -464,6 +509,14 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 pathStage = 0;
                 activePathTarget = activePath[pathStage].Position;
                 PathfindingWalk();
+            }
+            else 
+            {
+                hasSetPath = false;
+                isIdle = true;
+                pathStage = 0;
+                Idle();
+                return;
             }
         }
     }
@@ -488,6 +541,14 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                     pathStage = 0;
                     activePathTarget = activePath[pathStage].Position;
                     hasSetPath = true;
+                }
+                else 
+                {
+                    hasSetPath = false;
+                    isIdle = true;
+                    pathStage = 0;
+                    Idle();
+                    return;
                 }
             }
             //Checks distance between position and target in the list
@@ -812,17 +873,48 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //DeityLogic
     void HitByLightning(LightningEventData tile) 
     {
-        if (tileManager.GetTile(transform.position) == tile.Tile && lightningHitCount >= 1)
+        if (!unloaded) return;
+          
+        Tile animalTile = tileManager.GetTile(transform.position);
+        if (animalTile == tile.Tile && lightningHitCount >= 1)
         {
             Debug.LogWarning("Happiness should be zero");
             Happiness = 0;
         }
-        else if (tileManager.GetTile(transform.position) == tile.Tile && lightningHitCount < 1) 
+        else if (animalTile == tile.Tile && lightningHitCount < 1) 
         {
             lightningHitCount++;
             Debug.LogWarning(lightningHitCount);
             tired = 100;
             lightningHitCount++;
+        }
+
+        //Needs work
+        else //All animals scared of lightning
+        {
+            if (!tile.MainLightning) return;
+
+            currentIdleTime = maxIdleTime;
+            Vector3 walkAwayFromLightning = (transform.position.normalized - tile.Tile.Position.normalized);
+            Vector3 walkpoint = new Vector3((int)walkAwayFromLightning.x * 15, transform.position.y, (int)walkAwayFromLightning.z * 15);
+            Vector3 temp = walkpoint;
+            activePath = PathfindingMovement(temp);
+
+            if (activePath != null)
+            {
+                pathStage = 0;
+                activePathTarget = activePath[pathStage].Position;
+                hasSetPath = true;
+            }
+            else
+            {
+                hasSetPath = false;
+                isIdle = true;
+                pathStage = 0;
+                Idle();
+                return;
+            }
+
         }
     }
 
@@ -979,13 +1071,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     public void AnimalWalkMoveTowards(Vector3 point, float speed) 
     {
         transform.LookAt(new Vector3(point.x, transform.position.y, point.z));
-        //transform.LookAt(point);
 
         //Makes sure the animal stays at the tileheight its on
-        //Vector2 currentPostion = new Vector2((int)transform.position.x,(int) transform.position.z);
         Vector2 currentPostion = new Vector2(transform.position.x, transform.position.z);
         Tile currentTile = tileManager.GetTile(currentPostion);
-        //Vector3 newPoint = new Vector3(point.x, currentTile.position.y + transform.localScale.y / 2, point.z);
         Vector3 newPoint = new Vector3(point.x, currentTile.GetHeight() + transform.localScale.y / 2, point.z);
 
         //Test speed
@@ -1049,52 +1138,44 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         return info;
     }
 
-
-    //Started making the popup logic
-    public void InstantiatePopUp() 
-    { 
+    //Improved popuplogic where popup is on canvas
+    public void InstantiatePopUp()
+    {
         AnimalGUIInfo displayInfo = GetAnimalGUIInformation();
-        if(popUpBubble != null && !HasPopupBubble) 
-        { 
-            GameObject bubble = Instantiate(popUpBubble, transform);
-            bubble.transform.position = new Vector3(transform.position.x - 2, transform.position.y + 3, transform.position.z);
-            bubble.transform.SetParent(transform, false);
-            //GetSetChildrenTMP(bubble, displayInfo);
-            PopupScript bubblePopup = bubble.GetComponent<PopupScript>();
-            if (bubblePopup != null)
+        if (popUpBubble != null && !HasPopupBubble)
+        {
+            PopupScript popScript = popUpBubble.GetComponent<PopupScript>();
+            if (popScript != null)
             {
-                bubblePopup.SetPopupValues(displayInfo);
+                GameObject bubble = Instantiate(popUpBubble, canvas.transform);
+                bubble.transform.SetAsFirstSibling();
+                PopupScript bubblePopup = bubble.GetComponent<PopupScript>();
+                if (bubblePopup != null)
+                {
+                    bubblePopup.Target = this.gameObject.transform;
+                    bubblePopup.AddAnimalToButton(this.gameObject);
+                    bubblePopup.SetPopupValues(displayInfo);
+                }
+                HasPopupBubble = true;
+                currentPopUpBubble = bubble;
+                popupBubbles.Add(bubble);
+                StartCoroutine(PopRemove(bubble));
             }
-            HasPopupBubble = true;
-            bubble.transform.LookAt(Camera.main.transform);
-            StartCoroutine(PopRemove(bubble));
+        }
+        else if (HasPopupBubble)
+        {
+            foreach(var bubble in popupBubbles) 
+            { 
+                Destroy(bubble);
+            }
+            HasPopupBubble= false;
         }
     }
-
-    //void GetSetChildrenTMP(GameObject popup, AnimalGUIInfo info) 
-    //{
-    //    TextMeshPro Title = transform.Find("Background/ForeGroundBackground/Title_TMP").GetComponent<TextMeshPro>();
-    //    TextMeshPro happiness = transform.Find("Background/ForeGroundBackground/Happiness_TMP").GetComponent<TextMeshPro>();
-    //    TextMeshPro hunger = transform.Find("Background/ForeGroundBackground/Hunger_TMP").GetComponent<TextMeshPro>();
-    //    TextMeshPro sleepy = transform.Find("Background/ForeGroundBackground/Sleepy_TMP").GetComponent<TextMeshPro>();
-    //    TextMeshPro tired = transform.Find("Background/ForeGroundBackground/Tired_TMP").GetComponent<TextMeshPro>();
-    //    TextMeshPro mating = transform.Find("Background/ForeGroundBackground/Mating_TMP").GetComponent<TextMeshPro>();
-
-    //    if (Title == null || happiness == null || hunger == null || sleepy ==null || tired == null || mating == null) 
-    //    {
-    //        Debug.Log("GetSetChildrenTMP; didnet get the textmeshpro to values");
-    //        return;
-    //    }
-    //    Title.text = "Animal";
-    //    hunger.text += info.Hunger.ToString();
-    //    sleepy.text += info.Tired.ToString();
-    //    tired.text += info.Tired.ToString();
-    //    mating.text += info.MatingSeason.ToString();
-    //}
 
     IEnumerator PopRemove(GameObject bubble) 
     {
         yield return new WaitForSeconds(10);
+        currentPopUpBubble = null;
         HasPopupBubble = false;
         DestroyPopUp(bubble);
         
@@ -1125,5 +1206,22 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     public void InvokeStandStill(float time) 
     {
         StandStill();
+    }
+
+    public void InvokeMutation() 
+    { 
+        hasMutated = true;
+    }
+
+    public void NewInitialValue(float walkSpeed, float runSpeed, float damage, float health, float 
+        hungerDeteration, float MutationRate, float hunger, float bossThreat, float Happiness, float matingSeason, float tired) 
+    {
+        initialValues = new AnimalGUIInfo(walkSpeed, runSpeed, damage, health, hungerDeteration, MutationRate, hunger, bossThreat, Happiness, matingSeason, tired);
+    }
+
+    void ResetValuesOnBiomeChange(BiomeType type) 
+    { 
+        float changeValue = biomeManger.BiomeEffect.GetValueChange(type, elementType);
+        biomeManger.BiomeEffect.ResetAnimalValue(changeValue, this);
     }
 }

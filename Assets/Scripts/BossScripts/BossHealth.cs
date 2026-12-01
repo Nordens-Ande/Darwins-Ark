@@ -1,13 +1,19 @@
+using Assets.Scripts.Environment;
 using System;
 using UnityEngine;
 
 public class BossHealth : MonoBehaviour
 {
+    private LightningDeityManager lightningDeityManager;
+    private TileManager tileManager;
+
     private int deityPoints; //how much deity points will be rewarded on kill.
 
     [SerializeField] float maxHealth;
     private float health;
     private bool isAlive;
+
+    private float damageFromLightning = 75;
 
     public event Action<BossDeathEventData> OnBossDeath;
 
@@ -22,8 +28,24 @@ public class BossHealth : MonoBehaviour
 
     private void Start()
     {
-        maxHealth = 100;
+        lightningDeityManager = LightningDeityManager.Instance;
+        if(lightningDeityManager != null )
+        {
+            lightningDeityManager.OnLightningTriggered += TakeLightningDamage;
+        }
+
+        tileManager = TileManager.Instance;
+
         health = maxHealth;
+    }
+
+    public void TakeLightningDamage(LightningEventData data)
+    {
+        if (tileManager == null) return;
+        if(tileManager.GetTile(transform.position) == data.Tile)
+        {
+            TakeDamage(damageFromLightning);
+        }
     }
 
     public void TakeDamage(float damage)
@@ -33,6 +55,10 @@ public class BossHealth : MonoBehaviour
         if (health < 0)
         {
             OnBossDeath?.Invoke(new BossDeathEventData(this, deityPoints));
+            if(lightningDeityManager != null)
+            {
+                lightningDeityManager.OnLightningTriggered -= TakeLightningDamage;
+            }
         }
     }
 }

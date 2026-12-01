@@ -1,14 +1,35 @@
 using Assets.Scripts.Environment;
 using UnityEngine;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 
 public class BossManager : SingletonManager<BossManager>
 {
-    [SerializeField] GameObject bossPrefab;
-    List<Boss> bossList;
+    private enum BossTypes
+    {
+        PlantAttacker,
+        ConcreteMaker,
+        AnimalAttacker
+    }
 
-    bool spawnedBoss = false;
+    private PlantManager plantManager;
+    private AnimalManager animalManager;
+    private TileManager tileManager;
+
+    [SerializeField] GameObject boatPrefab;
+
+    [SerializeField] GameObject bossPlantPrefab;
+    [SerializeField] GameObject bossAnimalPrefab;
+    [SerializeField] GameObject bossTerraformPrefab;
+
+    private List<Boss> bossList;
+
+    private float reevaluateNextWaveTimer;
+    private int reevaluateNextWaveTimerThreshold = 30; // 30 seconds
+    private List<BossTypes> nextWave;
+    private int minBossesPerWave = 1;
+    private int maxBossesPerWave = 6;
 
     public event Action<BossSpawnedEventData> OnBossSpawned;
 
@@ -16,15 +37,56 @@ public class BossManager : SingletonManager<BossManager>
 
     void Start()
     {
+        plantManager = PlantManager.Instance;
+        animalManager = AnimalManager.Instance;
+        tileManager = TileManager.Instance;
         bossList = new List<Boss>();
+        StartCoroutine(InitialBossWave());
     }
 
-    public void SpawnBoss()
+    private IEnumerator InitialBossWave()
     {
-        GameObject boat = BoatManager.Instance.SpawnBoat();
+        yield return new WaitForSeconds(1);
+        nextWave = DecideNextBossWave();
+    }
+
+    public void SpawnBossWave()
+    {
+        //debug stuff
+        //SpawnBoss(bossTerraformPrefab);
+        //return;
+        //
+
+        if (nextWave == null) return;
+        if (nextWave.Count <= 0) return;
+
+        foreach(BossTypes bossType in nextWave)
+        {
+            switch(bossType)
+            {
+                case BossTypes.PlantAttacker:
+                    SpawnBoss(bossPlantPrefab);
+                    break;
+                case BossTypes.AnimalAttacker:
+                    SpawnBoss(bossAnimalPrefab);
+                    break;
+                case BossTypes.ConcreteMaker: 
+                    SpawnBoss(bossTerraformPrefab);
+                    break;
+            }
+        }
+        nextWave = DecideNextBossWave();
+        reevaluateNextWaveTimer = 0;
+    }
+
+    private void SpawnBoss(GameObject prefab)
+    {
+        GameObject boat = BoatManager.Instance.SpawnBoat(boatPrefab);
+
+        if(boat == null ) return; 
         
         Boat boatScript = boat.GetComponent<Boat>();
-        GameObject boss = Instantiate(bossPrefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);
+        GameObject boss = Instantiate(prefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);
         if (boss == null) return;
 
         BossHealth bossHealth = boss.GetComponent<BossHealth>();
@@ -32,7 +94,7 @@ public class BossManager : SingletonManager<BossManager>
         if (bossHealth != null)
         {
             bossHealth.OnBossDeath += BossDied;
-            bossHealth.DeityPoints = 10; //////// randomize later?
+            bossHealth.DeityPoints = 10; // randomize later?
         }
 
         OnBossSpawned?.Invoke(new BossSpawnedEventData(bossScript));
@@ -46,12 +108,81 @@ public class BossManager : SingletonManager<BossManager>
         Destroy(data.Boss.gameObject);
     }
 
+    private List<BossTypes> DecideNextBossWave()
+    {
+        const int highAnimalCount = 12; //what is considered a large amount of animals.
+        int animalCount = animalManager.Animals.Count;
+        int plantCount = plantManager.Plants.Count;
+
+        int playableTiles = 0;
+        int concreteTiles = 0;
+        int riverTiles = 0;
+
+        foreach (Chunk chunk in tileManager.chunks)
+        {
+            playableTiles += chunk.GetTiles(TileType.Grass).Count;
+            concreteTiles += chunk.GetTiles(TileType.Concrete).Count;
+            playableTiles += concreteTiles;
+            riverTiles += chunk.GetTiles(TileType.River).Count;
+            playableTiles += riverTiles;
+            playableTiles += chunk.GetTiles(TileType.Lake).Count;
+        }
+        
+        float animalsPercentage = (float)animalCount / highAnimalCount;
+        float plantsPerTile = (float)plantCount / playableTiles;
+        float concreteTilesPercentage = (float)concreteTiles / playableTiles;
+
+        float playerProgressEval = Mathf.Clamp01(animalsPercentage);
+        //Debug.Log("Player Progress Evaluation: " + playerProgressEval + "(BossManager:136)");
+        int amountOfBosses = Mathf.RoundToInt(Mathf.Lerp(minBossesPerWave, maxBossesPerWave, playerProgressEval));
+
+        //balancing
+        float animalsWeight = 1;
+        float plantsWeight = 4f; //having plants on every fourth tile = 1
+        float concreteWeight = 4f; 
+
+        Dictionary<BossTypes, float> bossProbability = new Dictionary<BossTypes, float>();
+        //maybe add additional weights here for balancing later
+        bossProbability[BossTypes.PlantAttacker] = plantsPerTile * plantsWeight; 
+        bossProbability[BossTypes.ConcreteMaker] = 1 - concreteTilesPercentage * concreteWeight; // weigth?
+        bossProbability[BossTypes.AnimalAttacker] = animalsPercentage * animalsWeight;
+
+        float totalWeight = 0;
+        foreach(float prob in bossProbability.Values)
+        {
+            totalWeight += prob;
+        }
+
+        List<BossTypes> bossTypesToSpawn = new List<BossTypes>();
+        for(int i = 0; i < amountOfBosses; i++)
+        {
+            float randomValue = UnityEngine.Random.Range(0, totalWeight);
+            BossTypes bossType = BossTypes.PlantAttacker;
+            foreach(var boss in bossProbability)
+            {
+                randomValue -= boss.Value;
+                if(randomValue <= 0)
+                {
+                    bossType = boss.Key;
+                    break;
+                }
+            }
+            bossTypesToSpawn.Add(bossType);
+        }
+
+        return bossTypesToSpawn;
+    }
+
     void Update()
     {
-        //if (!spawnedBoss)
-        //{
-        //    SpawnBoss();
-        //    spawnedBoss = true;
-        //}
+        if(reevaluateNextWaveTimer >= reevaluateNextWaveTimerThreshold)
+        {
+            nextWave = DecideNextBossWave();
+            reevaluateNextWaveTimer = 0;
+        }
+        else
+        {
+            reevaluateNextWaveTimer += Time.deltaTime;
+        }
     }
 }

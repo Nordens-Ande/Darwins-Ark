@@ -7,11 +7,13 @@ public class AnimalManager : MonoBehaviour
     //singleton
     public static AnimalManager Instance;
 
+    [SerializeField] GameObject boatPrefab;
+
     //fields
     private BossManager bossManager = BossManager.Instance;
     private BoatManager boatManager = BoatManager.Instance;
     [SerializeField] GameObject animalPrefab;
-    List<AnimalAI> animals;
+    List<AnimalAI> animals = new List<AnimalAI>();
 
     //timer
     float spawnTimer = 10000;
@@ -75,7 +77,8 @@ public class AnimalManager : MonoBehaviour
     {
         if(animalPrefab != null)
         {
-            GameObject boat = boatManager.SpawnBoat();
+            GameObject boat = boatManager.SpawnBoat(boatPrefab);
+            if (boat == null) return;
             Boat boatScript = boat.GetComponent<Boat>();
 
             GameObject spawnedAnimal = Instantiate(animalPrefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);
@@ -110,7 +113,7 @@ public class AnimalManager : MonoBehaviour
         spawnTimer += Time.deltaTime;
         if (spawnTimer >= spawnTimerThreshold)
         {
-            for(int i = 0; i < 1; i++) // for debugging boat
+            for(int i = 0; i < 2; i++) // for debugging boat
             {
                 SpawnAnimal();
             }
