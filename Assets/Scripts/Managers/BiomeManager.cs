@@ -266,10 +266,8 @@ namespace Assets.Scripts.Environment
             }
 
             Tile tile = chunk.GetTile(gridPos.x, gridPos.y);
-            if (tile == null || tile.Type != TileType.Grass)
-            {
-                return false;
-            }
+            if (tile == null) return false;
+            if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach) return false;
 
             if (GetBiome(gridPos) == biome)
             {
@@ -369,10 +367,8 @@ namespace Assets.Scripts.Environment
         private bool CanConvert(Vector2Int gridPos, BiomeType biome, BiomeType source)
         {
             Tile tile = GetTileAt(gridPos);
-            if (tile == null || tile.Type != TileType.Grass)
-            {
-                return false;
-            }
+            if (tile == null) return false;
+            if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach) return false;
 
             return GetBiome(gridPos) == source;
         }
@@ -383,7 +379,7 @@ namespace Assets.Scripts.Environment
             foreach (Vector2Int dir in Directions4)
             {
                 Tile tile = GetTileAt(gridPos + dir);
-                if (tile == null || tile.Type != TileType.Grass)
+                if (tile == null || (tile.Type != TileType.Grass && tile.Type != TileType.Concrete && tile.Type != TileType.River && tile.Type != TileType.Lake))
                 {
                     return true;
                 }

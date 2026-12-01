@@ -836,7 +836,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             return closestBoss;
     }
 
-    void BossFigth() // commented out because BossManager now supports multiple bosses, the CurrentBoss property no longer exists.
+    void BossFigth() 
     {
 
         if (health > 25)

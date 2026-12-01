@@ -36,6 +36,7 @@ public class CameraShake
         {
             if(updateInterval <= updateIntervalTimer)
             {
+                cam.transform.localPosition = orginTransform;
                 float xOffset = UnityEngine.Random.Range(-0.5f, 0.5f);
                 float yOffset = UnityEngine.Random.Range(-0.5f, 0.5f);
                 cam.transform.localPosition += new Vector3(xOffset * power, yOffset * power, 0);
