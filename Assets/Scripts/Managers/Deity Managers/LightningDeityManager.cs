@@ -86,6 +86,7 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
 
         Tile tile = tileManager.GetTile(worldMousePos);
         if(tile == null) return;
+        if (tile.Type != TileType.Grass && tile.Type != TileType.Lake && tile.Type != TileType.River && tile.Type != TileType.Concrete && tile.Type != TileType.Beach) return;
 
         if (context.performed)
         {

@@ -26,7 +26,7 @@ public class BossManager : SingletonManager<BossManager>
     private List<Boss> bossList;
 
     private float reevaluateNextWaveTimer;
-    private int reevaluateNextWaveTimerThreshold = 60; // 1 minutes
+    private int reevaluateNextWaveTimerThreshold = 30; // 30 seconds
     private List<BossTypes> nextWave;
     private int minBossesPerWave = 1;
     private int maxBossesPerWave = 6;
