@@ -25,6 +25,7 @@ public class VFXManager : SingletonManager<VFXManager>
     [SerializeField] private List<CamVFX> camEffectList = new List<CamVFX>();
     private Dictionary<BiomeType, ParticleSystem> camVfxDictonary = new Dictionary<BiomeType, ParticleSystem>();
     [SerializeField] private bool ScreenEffect = false;
+    private CameraShake cameraShake;
 
     //List for particlesystems that should play indenfinently
     //All gameobjects that subscribes will have particleeffects play untill they unsubscribe
@@ -118,6 +119,8 @@ public class VFXManager : SingletonManager<VFXManager>
             biomeManager.OnBiomeChange += SetBiomeCameraVFX;
         }
 
+        cameraShake = new CameraShake(cam);
+
         if (contentList != null && contentList.Count != 0)
         {
             foreach (var content in contentList)
@@ -189,10 +192,11 @@ public class VFXManager : SingletonManager<VFXManager>
 
     IEnumerator DestroyParticleSystem(ParticleSystem particle)
     {
-        while (particle.isPlaying || particle.IsAlive())
+        while (particle.IsAlive(true))
         {
-            yield return new WaitForSeconds(particle.totalTime);
+            yield return null;
         }
+
         Destroy(particle.gameObject);
     }
 
@@ -225,24 +229,25 @@ public class VFXManager : SingletonManager<VFXManager>
 
     public void ShakeCamera(float time, float power) 
     {
-        StartCoroutine(CamShake(time, power));
+        cameraShake.CreateCameraShake(time, power);
+        //StartCoroutine(CamShake(time, power));
     }
 
-    IEnumerator CamShake(float time, float power) 
-    {
-        float currentTime = 0;
-        Camera cam = Camera.main;
-        Vector3 orginTransform = cam.transform.localPosition;
-        while (currentTime < time) 
-        {
-            float xOffset = UnityEngine.Random.Range(-0.5f, 0.5f);
-            float yOffset = UnityEngine.Random.Range(-0.5f, 0.5f);
-            cam.transform.localPosition += new Vector3(xOffset * power, yOffset * power, 0);
-            currentTime += Time.deltaTime;
-            yield return null;
-        }
-        cam.transform.localPosition = orginTransform;
-    }
+    //IEnumerator CamShake(float time, float power) 
+    //{
+    //    float currentTime = 0;
+    //    Camera cam = Camera.main;
+    //    Vector3 orginTransform = cam.transform.localPosition;
+    //    while (currentTime < time) 
+    //    {
+    //        float xOffset = UnityEngine.Random.Range(-0.5f, 0.5f);
+    //        float yOffset = UnityEngine.Random.Range(-0.5f, 0.5f);
+    //        cam.transform.localPosition += new Vector3(xOffset * power, yOffset * power, 0);
+    //        currentTime += Time.deltaTime;
+    //        yield return null;
+    //    }
+    //    cam.transform.localPosition = orginTransform;
+    //}
 
     public void SetBiomeCameraVFX(BiomeType type) 
     { 
@@ -308,6 +313,7 @@ public class VFXManager : SingletonManager<VFXManager>
 
     private void Update()
     {
+        cameraShake.Update(Time.deltaTime);
         if (debugShake) 
         {
             ShakeCamera(time, power);

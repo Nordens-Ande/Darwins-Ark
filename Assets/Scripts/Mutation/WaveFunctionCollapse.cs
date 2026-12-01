@@ -62,7 +62,7 @@ public class WFCcell
 }
 
 
-public class WaveFunctionCollapse : MonoBehaviour
+public class WaveFunctionCollapse
 {
     private int textureSize = 64;
     Texture2D fatherTexture;
