@@ -10,34 +10,39 @@ using UnityEngine;
 public class InventorySlot
 {
     public Seed seed;
+    public SO_PlantMutations mutation;
     public int count;
 
-    public InventorySlot(Seed seed, int count)
+    public InventorySlot(
+        Seed seed,
+        int count,
+        SO_PlantMutations mutation = null)
     {
         this.seed = seed;
         this.count = count;
+        this.mutation = mutation;
     }
 
     public bool IsEmpty
     {
         get
         {
-            if (seed == null || count <= 0)
-            {
-                return true;
-            }
-            else
-            {
-                return false;
-            }
+            return seed == null || count <= 0;
         }
     }
 
-
+    public bool IsMutated
+    {
+        get
+        {
+            return mutation != null;
+        }
+    }
 
     public void Clear()
     {
         seed = null;
+        mutation = null;
         count = 0;
     }
 }

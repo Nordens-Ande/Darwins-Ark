@@ -8,6 +8,9 @@ using UnityEngine.UI;
 
 public class InventoryDropdown : Dropdown
 {
+    [Header("Main Seed Icon")]
+    [SerializeField] private Image seedIcon;
+
     private InventoryManager inventoryManager;
 
     protected override void Start()
