@@ -476,7 +476,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             Vector3 point = new Vector3(choosenTile.Position.x, choosenTile.Position.y + transform.localScale.y / 2, choosenTile.Position.z);
             return point;
         }
-        else 
+        else
         {
             return new Vector3(0, 0, 0);
         }
@@ -538,6 +538,15 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             if (!hasSetPath)
             {
                 Vector3 temp = FindWalkPoint();
+                if(temp == Vector3.zero) 
+                {
+                    hasSetPath = false;
+                    isIdle = true;
+                    pathStage = 0;
+                    Idle();
+                    return;
+
+                }
                 activePath = PathfindingMovement(temp);
                 if (activePath != null)
                 {
@@ -1075,7 +1084,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //Can be called to make animals have a set point
     public void AnimalWalkMoveTowards(Vector3 point, float speed) 
     {
-        transform.LookAt(new Vector3(point.x, point.y, point.z));
+        transform.LookAt(new Vector3(point.x, transform.position.y /*point.y*/, point.z));
 
         //Makes sure the animal stays at the tileheight its on
         Vector2 currentPostion = new Vector2(transform.position.x, transform.position.z);
@@ -1211,6 +1220,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         if(health < 0) 
         {
             Happiness = 0;
+            isLeaving = true;
         }
     }
 
