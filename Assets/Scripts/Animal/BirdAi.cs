@@ -19,9 +19,9 @@ public class BirdAi : MonoBehaviour
     private HappeningManager happeningManager;
     private VFXManager vFXManager;
 
-    private Vector3 startPos = new Vector3(40, 15, 0);
+    //private Vector3 startPos = new Vector3(40, 15, 0);
 
-    public Vector3 StartPos { get { return startPos; } }
+    //public Vector3 StartPos { get { return startPos; } }
 
     //Public variables for FSM
     public float Speed => speed;
@@ -89,7 +89,7 @@ public class BirdAi : MonoBehaviour
         if (plant.Plants.Count > 0 && animal.Animals.Count > 0)
         {
             int i = Enum.GetNames(typeof(BirdTarget)).Length;
-            int target = UnityEngine.Random.Range(1, i);
+            int target = UnityEngine.Random.Range(0, i);
             targetDemographic = (BirdTarget)target;
             return;
         }
@@ -120,21 +120,21 @@ public abstract class BirdState
 
 public class BirdMoveToPos : BirdState 
 {
-    Vector3 startPos;
+    Vector3 destination = new Vector3(0,20,0);
     public override void Enter(BirdAi ai)
     {
-        startPos = new Vector3(startPos.x + UnityEngine.Random.Range(-0.5f, 0.5f), startPos.y, startPos.z + UnityEngine.Random.Range(-0.5f, 0.5f));
+        destination = new Vector3(destination.x + UnityEngine.Random.Range(-0.5f, 0.5f), destination.y, destination.z + UnityEngine.Random.Range(-0.5f, 0.5f));
     }
 
     public override void Update(BirdAi ai)
     {
-        ai.transform.position = Vector3.MoveTowards(ai.transform.position, startPos, ai.Speed * Time.deltaTime);
+        ai.transform.position = Vector3.MoveTowards(ai.transform.position, destination, ai.Speed * Time.deltaTime);
         Exit(ai);
     }
 
     public override void Exit(BirdAi ai)
     {
-        if (Vector3.Distance(ai.transform.position, ai.StartPos) < 1) 
+        if (Vector3.Distance(ai.transform.position, destination) < 1) 
         {
             ai.CurrentBidState = new BirdIdle();
             ai.CurrentBidState.Enter(ai);
@@ -169,11 +169,22 @@ public class BirdIdle : BirdState
 
         if (animalManager != null && plantManager != null)
         {
+            if(animalManager.Animals.Count == 0 && ai.TargetDemographic == BirdTarget.animal) 
+            {
+                ai.BirdTakeDMG(2);
+                return;
+            }
+            if(plantManager.Plants.Count == 0 && ai.TargetDemographic == BirdTarget.plant) 
+            {
+                ai.BirdTakeDMG(2);
+                return;
+            }
+
             if (ai.TargetDemographic == BirdTarget.animal)
             {
                 foreach (AnimalAI a in animalManager.Animals)
                 {
-                    if (10 > Vector3.Distance(ai.transform.position, a.transform.position))
+                    if (20 > Vector3.Distance(ai.transform.position, a.transform.position))
                     {
                         ai.AttackAnimal = a;
                         ai.CurrentBidState = new BirdAttacking();
@@ -187,7 +198,7 @@ public class BirdIdle : BirdState
             {
                 foreach (Plant p in plantManager.Plants)
                 {
-                    if (10 > Vector3.Distance(ai.transform.position, p.transform.position))
+                    if (20 > Vector3.Distance(ai.transform.position, p.transform.position))
                     {
                         ai.AttackPlant = p;
                         ai.CurrentBidState = new BirdAttacking();

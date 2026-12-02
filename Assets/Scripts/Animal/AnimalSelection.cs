@@ -1,36 +1,48 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+//public class AnimalSelection : MonoBehaviour
 public class AnimalSelection : MonoBehaviour
 {
     [SerializeField] private InputActionAsset inputActions;
     private string actionMapPath = "Selecting";
     private InputAction rightclick;
 
-    private void Awake()
+    public event Action OnSelectionClick;
+    public static AnimalSelection instance;
+
+    private void Awake() //Changed from awake to start
     {
+        if(instance == null) 
+        {
+            instance = this;
+        }
+        else 
+        {
+            Destroy(this);
+        }
         if (inputActions != null)
         {
             InputActionMap actionMap = inputActions.FindActionMap(actionMapPath);
             if (actionMap != null)
             {
                 rightclick = actionMap.FindAction("Selecting");
-                if (rightclick == null) 
+                if (rightclick == null)
                 {
                     Debug.Log("AnimalSelection: No actions found for rightclick");
                 }
             }
-            else 
+            else
             {
                 Debug.Log("AnimalSelection: No actionMap");
             }
         }
-        else 
+        else
         {
             Debug.Log("AnimalSelection: No inputactions");
         }
     }
-
     private void OnEnable()
     {
         if (inputActions != null)
@@ -66,7 +78,9 @@ public class AnimalSelection : MonoBehaviour
     }
 
     private void WhatWasHit(RaycastHit hit) 
-    { 
+    {
+        OnSelectionClick?.Invoke();
+
         AnimalAI isAnimal = hit.transform.GetComponent<AnimalAI>();
         Popup_customButton isButton = hit.transform.GetComponent<Popup_customButton>();
         BirdAi isBird = hit.transform.GetComponent<BirdAi>();

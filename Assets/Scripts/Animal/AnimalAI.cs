@@ -82,6 +82,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     private LightningDeityManager lightningDeityManager;
     private BiomeManager biomeManger;
     private HappeningManager happeningsManager;
+    private AnimalSelection selectionManager;
 
     //Boat Spawning
     private bool unloaded = false;
@@ -297,6 +298,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         lightningDeityManager = LightningDeityManager.Instance;
         happeningsManager = HappeningManager.Instance;
         biomeManger = BiomeManager.Instance;
+        selectionManager = AnimalSelection.instance;
         activeBosses = new List<Boss>();
         //maxAttackTime = 2;
         tileCheckSize = 1;
@@ -312,6 +314,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
         if(happeningsManager != null)
             happeningsManager.OnEarthQuake += IslandIsTerraformed;
+        //selectionManager.OnSelectionClick += DestroyCurrentPopUp;
 
         InstantiateUtilityBrain();
     }
@@ -491,7 +494,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     {
         Tile currentPos = tileManager.GetTile(transform.position);
         Tile targetPos = tileManager.GetTile(target);
-        float maxHeightDifference = 1;
+        float maxHeightDifference = 0.5f;
         int iterations = 0;
         List<Tile> path = new List<Tile>();
         path = pathFinder.GetPathAStar(currentPos, targetPos, TravesableTile, maxHeightDifference, iterations);
@@ -522,8 +525,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     }
 
     //Upgraded walk method, with pathfinding 
-    void PathfindingWalk() 
-    {
+    void PathfindingWalk()
+    { 
         //If animal is idle then idle and return
         if (isIdle)
         {
@@ -569,7 +572,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 else
                 {
                     pathStage++;
-                    Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight() + transform.localScale.y / 2, activePath[pathStage].Position.z);
+                    Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight() + transform.localScale.y / 2.5f, activePath[pathStage].Position.z);
                     activePathTarget = updatepath;
                 }
             }
@@ -596,10 +599,12 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             }
             else 
             {
+                ////float seperationPower = 0.2f;
+                float seperationPower = 0.2f;
                 //Needs improvement but works
                 Vector3 seperationDir = (transform.position - hit.transform.position).normalized;
-                transform.position += (transform.right * 0.2f + seperationDir) * Time.deltaTime;
-                hit.transform.position += (-hit.transform.right * 0.2f - seperationDir) * Time.deltaTime;
+                transform.position += (transform.right * seperationPower + seperationDir) * Time.deltaTime;
+                hit.transform.position += (-hit.transform.right * seperationPower - seperationDir) * Time.deltaTime;
 
                 return true;
             }
@@ -686,7 +691,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
             float distance = Vector3.Distance(transform.position, plant.transform.position);
 
-            if (plant.PlantSmellRadiusValue > distance)
+            if (plant.GetSmellStrengthAtTile(tileManager.GetTile(plant.transform.position)) > distance)
             {
                 currentPlantChoices.Add(plant);
             }
@@ -1070,12 +1075,12 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //Can be called to make animals have a set point
     public void AnimalWalkMoveTowards(Vector3 point, float speed) 
     {
-        transform.LookAt(new Vector3(point.x, transform.position.y, point.z));
+        transform.LookAt(new Vector3(point.x, point.y, point.z));
 
         //Makes sure the animal stays at the tileheight its on
         Vector2 currentPostion = new Vector2(transform.position.x, transform.position.z);
         Tile currentTile = tileManager.GetTile(currentPostion);
-        Vector3 newPoint = new Vector3(point.x, currentTile.GetHeight() + transform.localScale.y / 2, point.z);
+        Vector3 newPoint = new Vector3(point.x, currentTile.GetHeight() + transform.localScale.y / 2.5f, point.z);
 
         //Test speed
         float activeSpeed = ActiveSpeed(currentTile);
@@ -1084,11 +1089,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
         //Makes sure the animal moves fast enough to the top of the tile, otherwise it will move through the tile
 
-        if (transform.position.y < currentTile.GetHeight() + transform.localScale.y / 2)
+        if (transform.position.y < currentTile.GetHeight() + transform.localScale.y / 2.5f)
         {
             transform.position += new Vector3(0, 0.5f, 0) * Time.deltaTime;
         }
-        else if (transform.position.y > currentTile.GetHeight() + transform.localScale.y / 2)
+        else if (transform.position.y > currentTile.GetHeight() + transform.localScale.y / 2.5f)
         {
             transform.position -= new Vector3(0, 0.5f, 0) * Time.deltaTime;
         }
@@ -1169,6 +1174,19 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 Destroy(bubble);
             }
             HasPopupBubble= false;
+        }
+    }
+
+    public void DestroyCurrentPopUp() 
+    {
+        if (!HasPopupBubble) return;
+        if (HasPopupBubble)
+        {
+            foreach (var bubble in popupBubbles)
+            {
+                Destroy(bubble);
+            }
+            HasPopupBubble = false;
         }
     }
 
