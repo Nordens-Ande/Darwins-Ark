@@ -31,7 +31,9 @@ public class CurrencyManager : SingletonManager<CurrencyManager>
 
     void BossDied(BossDeathEventData data)
     {
+        
         AddDeityPoints(data.DeityPoints);
+        
     }
 
     public void AddDeityPoints(int amount)

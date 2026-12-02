@@ -16,7 +16,7 @@ public class AnimalManager : SingletonManager<AnimalManager>
     List<AnimalAI> animals = new List<AnimalAI>();
 
     private int minAnimalsToSpawn = 2;
-    private int maxAnimalsToSpawn = 4;
+    private int maxAnimalsToSpawn = 3;
 
     public List<AnimalAI> Animals => animals;
 
@@ -88,16 +88,14 @@ public class AnimalManager : SingletonManager<AnimalManager>
 
     void Update()
     {
-        //spawnTimer += Time.deltaTime;
-        //if (spawnTimer >= spawnTimerThreshold)
-        //{
-        //    for(int i = 0; i < 2; i++) // for debugging boat
-        //    {
-        //        SpawnAnimal();
-        //    }
-            
-            
-        //    spawnTimer = 0;
-        //}
+        for(int i = animals.Count - 1;  i >= 0; i--)
+        {
+            if (animals[i] == null) continue;
+            if (animals[i].ShouldBeDestroyed)
+            {
+                Destroy(animals[i].gameObject);
+                animals.RemoveAt(i);
+            }
+        }
     }
 }

@@ -91,6 +91,12 @@ public class BossPlantManager : BossTypeManager
         FindClosestPlantTile();
     }
 
+    public override bool CheckToLeave()
+    {
+        if (FindAllTilesWithPlants().Count > 0) return false;
+        return true;
+    }
+
     void Update()
     {
         

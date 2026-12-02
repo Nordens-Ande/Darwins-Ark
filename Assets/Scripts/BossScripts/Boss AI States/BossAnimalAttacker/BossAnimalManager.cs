@@ -11,7 +11,7 @@ public class BossAnimalManager : BossTypeManager
     private AnimalAI closestAnimal;
 
     private const float attackReach = 2f;
-    private const float damage = 40f;
+    private const float damage = 25f;//40
 
     public AnimalAI ClosestAnimal => closestAnimal;
     public float AttackReach => attackReach;
@@ -44,6 +44,18 @@ public class BossAnimalManager : BossTypeManager
             }
         }
         return null;
+    }
+
+    public override bool CheckToLeave()
+    {
+        foreach(AnimalAI animal in animalManager.Animals)
+        {
+            if (!animal.IsLeaving)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     public override void OnTick()

@@ -57,6 +57,12 @@ public class BossManager : SingletonManager<BossManager>
         //return;
         //
 
+        foreach (Boss boss in bossList) // if there are any bosses left, that arent actively leaving. Dont allow new boss wave to spawn.
+        {
+            if (boss == null) continue;
+            if (!boss.IsLeaving) return;
+        }
+
         if (nextWave == null) return;
         if (nextWave.Count <= 0) return;
 
@@ -87,10 +93,12 @@ public class BossManager : SingletonManager<BossManager>
         
         Boat boatScript = boat.GetComponent<Boat>();
         GameObject boss = Instantiate(prefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);
+        
         if (boss == null) return;
 
         BossHealth bossHealth = boss.GetComponent<BossHealth>();
-        Boss bossScript = boss.GetComponent<Boss>(); 
+        Boss bossScript = boss.GetComponent<Boss>();
+        bossList.Add(bossScript);
         if (bossHealth != null)
         {
             bossHealth.OnBossDeath += BossDied;

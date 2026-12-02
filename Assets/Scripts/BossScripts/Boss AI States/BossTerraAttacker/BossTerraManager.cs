@@ -15,7 +15,7 @@ public class BossTerraManager : BossTypeManager
 
     private const float heightDelta = 0.2f; //how much each "attack" changes the height
 
-    private const float areaRadius = 2;
+    private const float areaRadius = 3;
     //private const float areaRadiusVariety = 1; if time
     private List<Tile> attackArea;
 
@@ -124,8 +124,8 @@ public class BossTerraManager : BossTypeManager
         {
             beachTiles.AddRange(chunk.GetTiles(TileType.Beach));
         }
-
-        foreach (Vector2Int vec2 in beachTiles)
+        List<Vector2Int> shuffledBeachTiles = beachTiles.OrderBy(x => Random.value).ToList();
+        foreach (Vector2Int vec2 in shuffledBeachTiles)
         {
             foreach(Vector2Int dir in directions)
             {
@@ -140,12 +140,13 @@ public class BossTerraManager : BossTypeManager
                     for (int z = -radInt; z <= radInt; z++)
                     {
                         if (x * x + z * z > radSquared) continue;
-                        Tile otherTile = tileManager.GetTile(tile.Position.x + x, tile.Position.y + z);
+                        Tile otherTile = tileManager.GetTile(tile.Position.x + x, tile.Position.z + z);
                         if (otherTile == null) continue;
                         if (otherTile.Type == TileType.Concrete || otherTile.Type == TileType.Beach || otherTile.Type == TileType.Ocean) continue; //lake???
                         tiles.Add(otherTile);
                     }
                 }
+                return tiles;
             }
         }
         return tiles;
@@ -270,6 +271,19 @@ public class BossTerraManager : BossTypeManager
         //}
         //Debug.LogWarning("no attack tile was found for bossTerraManager");
         //return null;
+    }
+
+    public override bool CheckToLeave()
+    {
+        foreach(Tile tile in attackArea)
+        {
+            if (tile.Type == TileType.Lake) continue;
+            if(tile.Type != TileType.Concrete)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     void Update()

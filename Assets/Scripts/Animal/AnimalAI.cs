@@ -133,6 +133,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     private bool isLeaving = false;
     private bool hasSetExit;
     private Vector3 leaveVec;
+    private bool shouldBeDestroyed = false;
 
     //PathFinding
     private PathFinding pathFinder;
@@ -251,6 +252,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     public bool IsLeaving
     {
         get => isLeaving;
+    }
+
+    public bool ShouldBeDestroyed
+    {
+        get => shouldBeDestroyed;
     }
 
     public GameObject AnimalObj 
@@ -798,13 +804,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         }
         AnimalWalkInDirection(leaveVec.normalized);
         if (tileManager.GetTile(transform.position) == null) //When outside tilemap it will destroy
-        { 
-            //Need to set animal list
-            Destroy(gameObject);
+        {
+            shouldBeDestroyed = true;
         }
-
-
-
     }
     //Prototype can only handle one enemy in the sceen, can be changed later
 
@@ -862,6 +864,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 PathfindingWalk(); //If nothing the animal should walk around
                 return;
             }
+            if(nearestBoss.IsLeaving)
+            {
+                PathfindingWalk();
+                return;
+            }
             Vector3 bossposition = nearestBoss.transform.position;
             Vector3 directionToBoss = Vector3.Normalize(bossposition - transform.position);
 
@@ -876,7 +883,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                     BossHealth bossHealth = nearestBoss.GetComponent<BossHealth>();
                     if (bossHealth != null)
                     {
-                        bossHealth.TakeDamage(damage);
+                        bossHealth.TakeDamage(damage, true);
                         currentAttackTime = 0;
                     }
                 }
