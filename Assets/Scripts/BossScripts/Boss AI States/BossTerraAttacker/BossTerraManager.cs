@@ -15,7 +15,7 @@ public class BossTerraManager : BossTypeManager
 
     private const float heightDelta = 0.2f; //how much each "attack" changes the height
 
-    private const float areaRadius = 3;
+    private const float areaRadius = 4;
     //private const float areaRadiusVariety = 1; if time
     private List<Tile> attackArea;
 

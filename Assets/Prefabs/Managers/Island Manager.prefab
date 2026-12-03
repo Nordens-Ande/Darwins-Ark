@@ -47,6 +47,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc539b4fedab2774287f702e3f7c58f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Environment.TileManager
+  meshMaterial: {fileID: -876546973899608171, guid: b62575c681062534a9f779f4d4168660, type: 3}
+  gridMaterial: {fileID: 2100000, guid: bcc9cd91fc90fe04db0dcf1a03ca49de, type: 2}
   chunkObjects: []
   chunkSize: 8
   chunkGridSize: {x: 18, y: 18}

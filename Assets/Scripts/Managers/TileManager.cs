@@ -47,11 +47,6 @@ namespace Assets.Scripts.Environment
 
         void Start()
         {
-            
-            Debug.Log($"IslandNoise exists: {IslandNoise.Instance != null}");
-            Debug.Log($"LakeGenerator exists: {LakeGenerator.Instance != null}");
-            Debug.Log($"BiomeManager exists: {BiomeManager.Instance != null}");
-
             IslandNoise.Instance.Initialize();
             LakeGenerator.Instance.Initialize();
 
@@ -65,8 +60,6 @@ namespace Assets.Scripts.Environment
                     chunks.Add(new Chunk(new Vector2(x * chunkSize, z * chunkSize), chunkSize));
                 }
             }
-
-            Debug.Log($"2. Chunks created: {chunks.Count}");
 
             for (int i = 0; i < chunks.Count; i++)
             {
@@ -89,8 +82,6 @@ namespace Assets.Scripts.Environment
                 $"Triangles: {chunk.triangles.Count}");
             }
 
-            Debug.Log("4. All terrain meshes generated");
-
             for (int i = 0; i < chunks.Count; i++)
             {
                 GenerateGrid(chunkObjects[i].transform, 0.001f, chunkGridName, Color.white, chunks[i][TileType.Grass]);
@@ -100,11 +91,8 @@ namespace Assets.Scripts.Environment
 
             SetChunkGridVisible(false);
 
-            Debug.Log("5. Grids generated");
-
             GenerateSaltWater();
 
-            Debug.Log("6. Salt water generated");
             // Temp water creation
             //Tile[] sourceWaters = new Tile[] { GetTile(new Vector2Int(0, 0)), GetTile(new Vector2Int(1, 0)), GetTile(new Vector2Int(-1, 0)), GetTile(new Vector2Int(0, 1)), GetTile(new Vector2Int(0, -1)) };
             //foreach (Tile sourceWater in sourceWaters)
@@ -115,8 +103,6 @@ namespace Assets.Scripts.Environment
             //}
 
             GenerateSweetWater();
-
-            Debug.Log("7. Sweet water generated");
         }
 
 
