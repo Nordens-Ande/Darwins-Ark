@@ -209,7 +209,6 @@ Transform:
   - {fileID: 1340999684}
   - {fileID: 1175883894}
   - {fileID: 345438431}
-  - {fileID: 906424419826848621}
   - {fileID: 1225263739}
   - {fileID: 631922140}
   - {fileID: 386020339}
@@ -430,6 +429,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 189979611}
     m_Modifications:
+    - target: {fileID: 1585283368217137284, guid: 49bf9852b5669f5439855a75ef9f512b, type: 3}
+      propertyPath: gridMaterial
+      value: 
+      objectReference: {fileID: 10302, guid: 0000000000000000f000000000000000, type: 0}
+    - target: {fileID: 1585283368217137284, guid: 49bf9852b5669f5439855a75ef9f512b, type: 3}
+      propertyPath: meshMaterial
+      value: 
+      objectReference: {fileID: -876546973899608171, guid: b62575c681062534a9f779f4d4168660, type: 3}
     - target: {fileID: 4831986897734357128, guid: 49bf9852b5669f5439855a75ef9f512b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1368,6 +1375,10 @@ PrefabInstance:
     - target: {fileID: 2276551989686499329, guid: 8c045d0b0ac16054fadac69a8c1f14a1, type: 3}
       propertyPath: m_Name
       value: HappeningsManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 2276551989686499329, guid: 8c045d0b0ac16054fadac69a8c1f14a1, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6607589851295797748, guid: 8c045d0b0ac16054fadac69a8c1f14a1, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2369,7 +2380,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 189979611}
+    m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 438269834736414730, guid: 2565242d8bd73cd41960085dc0193dd4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2420,11 +2431,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2565242d8bd73cd41960085dc0193dd4, type: 3}
---- !u!4 &906424419826848621 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 438269834736414730, guid: 2565242d8bd73cd41960085dc0193dd4, type: 3}
-  m_PrefabInstance: {fileID: 906424419826848620}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2376537313519821774
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2727,5 +2733,6 @@ SceneRoots:
   m_Roots:
   - {fileID: 2029357347}
   - {fileID: 696510952}
+  - {fileID: 906424419826848620}
   - {fileID: 189979611}
   - {fileID: 2144296029}

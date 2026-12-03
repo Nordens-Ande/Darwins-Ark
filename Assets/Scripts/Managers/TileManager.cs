@@ -11,7 +11,8 @@ namespace Assets.Scripts.Environment
 {
     public class TileManager : SingletonManager<TileManager>
     {
-        private RainDeityManager rainDeityManager;
+        [SerializeField] private Material meshMaterial;
+        [SerializeField] private Material gridMaterial;
 
         [HideInInspector] public List<Chunk> chunks;
         [HideInInspector] public List<GameObject> chunkObjects;
@@ -46,7 +47,13 @@ namespace Assets.Scripts.Environment
 
         void Start()
         {
-            rainDeityManager = RainDeityManager.Instance;
+            
+            Debug.Log($"IslandNoise exists: {IslandNoise.Instance != null}");
+            Debug.Log($"LakeGenerator exists: {LakeGenerator.Instance != null}");
+            Debug.Log($"BiomeManager exists: {BiomeManager.Instance != null}");
+
+            IslandNoise.Instance.Initialize();
+            LakeGenerator.Instance.Initialize();
 
             chunks = new List<Chunk>();
             chunkObjects = new List<GameObject>();
@@ -58,6 +65,8 @@ namespace Assets.Scripts.Environment
                     chunks.Add(new Chunk(new Vector2(x * chunkSize, z * chunkSize), chunkSize));
                 }
             }
+
+            Debug.Log($"2. Chunks created: {chunks.Count}");
 
             for (int i = 0; i < chunks.Count; i++)
             {
@@ -74,7 +83,13 @@ namespace Assets.Scripts.Environment
                 
                 // Generate mesh for chunk
                 GenerateMesh(chunk, chunkObject);
+                Debug.Log(
+                $"3. Generated chunk {i}: " +
+                $"Vertices: {chunk.vertices.Count}, " +
+                $"Triangles: {chunk.triangles.Count}");
             }
+
+            Debug.Log("4. All terrain meshes generated");
 
             for (int i = 0; i < chunks.Count; i++)
             {
@@ -83,10 +98,13 @@ namespace Assets.Scripts.Environment
             GenerateGrid(transform, 0.002f, selectionGridName, Color.red);
             GenerateGrid(transform, 0.003f, heighlightGridName, Color.blue);
 
-            //SetChunkGridVisible(false);
+            SetChunkGridVisible(false);
+
+            Debug.Log("5. Grids generated");
 
             GenerateSaltWater();
 
+            Debug.Log("6. Salt water generated");
             // Temp water creation
             //Tile[] sourceWaters = new Tile[] { GetTile(new Vector2Int(0, 0)), GetTile(new Vector2Int(1, 0)), GetTile(new Vector2Int(-1, 0)), GetTile(new Vector2Int(0, 1)), GetTile(new Vector2Int(0, -1)) };
             //foreach (Tile sourceWater in sourceWaters)
@@ -97,6 +115,8 @@ namespace Assets.Scripts.Environment
             //}
 
             GenerateSweetWater();
+
+            Debug.Log("7. Sweet water generated");
         }
 
 
@@ -215,7 +235,8 @@ namespace Assets.Scripts.Environment
         private void GenerateMesh(Chunk chunk, GameObject chunkObject)
         {
             chunk.GenerateMeshData();
-            chunkObject.GetComponent<MeshRenderer>().material = new Material(Shader.Find("Shader Graphs/Lit Color"));
+            chunkObject.GetComponent<MeshRenderer>().material = meshMaterial;
+            //chunkObject.GetComponent<MeshRenderer>().material = new Material(Shader.Find("Shader Graphs/Lit Color"));
 
             Mesh mesh = new Mesh() 
             { 
@@ -244,7 +265,8 @@ namespace Assets.Scripts.Environment
             chunkGridObject.transform.SetParent(parent, false);
 
             MeshRenderer meshRenderer = chunkGridObject.GetComponent<MeshRenderer>();
-            meshRenderer.material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            meshRenderer.material = gridMaterial;
+            //meshRenderer.material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
             meshRenderer.material.color = color;
 
             GridMesh gridMesh = chunkGridObject.GetComponent<GridMesh>();
