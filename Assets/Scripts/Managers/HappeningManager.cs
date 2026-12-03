@@ -61,6 +61,8 @@ public class HappeningManager : SingletonManager<HappeningManager>
     private ParticleSystem fogOfWarEffect;
     VFXManager vfx;
 
+    private bool isFogOfWarActive = false;
+
 
     private bool hasPopulatedList = false;
     //Managers
@@ -72,6 +74,11 @@ public class HappeningManager : SingletonManager<HappeningManager>
     {
         get => birdlist;
         set => birdlist = value;
+    }
+    public bool IsFoWActive 
+    { 
+        get=> isFogOfWarActive;
+        set => isFogOfWarActive = value;
     }
 
     void Start()
@@ -300,6 +307,7 @@ public class FogOfWar : Happening
     //private ParticleSystem instantiatedObj = null;
     VFXManager vfxManager = VFXManager.Instance;
     ParticleSystem particleEffect;
+    HappeningManager h = HappeningManager.Instance;
 
     public FogOfWar(float intensity, float leangth, ParticleSystem effect)
     {
@@ -333,6 +341,7 @@ public class FogOfWar : Happening
         }
         if (HasInstatiatedEffect) 
         {
+            h.IsFoWActive = true;
             currentTime += Time.deltaTime;
             if (currentTime > leangth) 
             { 
@@ -352,6 +361,7 @@ public class FogOfWar : Happening
             HasInstatiatedEffect = false;
             currentTime = 0;
             Done = false;
+            h.IsFoWActive = false;
             reset = false;
         }
     }

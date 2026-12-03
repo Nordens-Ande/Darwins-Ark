@@ -11,6 +11,7 @@ public class AnimalSelection : MonoBehaviour
 
     public event Action OnSelectionClick;
     public static AnimalSelection instance;
+    private HappeningManager happeningManager;
 
     private void Awake() //Changed from awake to start
     {
@@ -61,6 +62,10 @@ public class AnimalSelection : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        happeningManager = HappeningManager.Instance;
+    }
 
     private void Select(InputAction.CallbackContext context)
     {
@@ -84,7 +89,7 @@ public class AnimalSelection : MonoBehaviour
         AnimalAI isAnimal = hit.transform.GetComponent<AnimalAI>();
         Popup_customButton isButton = hit.transform.GetComponent<Popup_customButton>();
         BirdAi isBird = hit.transform.GetComponent<BirdAi>();
-        if (isAnimal != null) 
+        if (isAnimal != null && !happeningManager.IsFoWActive) 
         { 
             isAnimal.InstantiatePopUp();
         }

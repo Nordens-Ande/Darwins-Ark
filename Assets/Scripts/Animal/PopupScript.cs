@@ -77,6 +77,8 @@ public class PopupScript : MonoBehaviour
         AnimalAI animal = obj.GetComponent<AnimalAI>();
         mutateButton.onClick.AddListener(animal.InvokeMutation);
         mutateButton.onClick.AddListener(ButtonClickSound);
+        closeButton.onClick.AddListener(animal.DestroyCurrentPopUp);
+        closeButton.onClick.AddListener(ButtonClickSound);
     }
 
     void ButtonClickSound() 

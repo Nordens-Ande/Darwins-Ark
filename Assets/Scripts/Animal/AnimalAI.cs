@@ -323,6 +323,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             happeningsManager.OnEarthQuake += IslandIsTerraformed;
         //selectionManager.OnSelectionClick += DestroyCurrentPopUp;
 
+        if(biomeManger != null) 
+        {
+            ResetValuesOnBiomeChange(biomeManger.BiomeEffect.CurrentBiome);
+        }
+
         InstantiateUtilityBrain();
     }
 
@@ -487,6 +492,28 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         {
             return new Vector3(0, 0, 0);
         }
+    }
+
+    Vector3 FindEdgeWalkPoint() 
+    {
+        if (tileManager.chunks.Count > 0)
+        {
+            //New solution that takes in all possible grasspaths, instead of having to rekursion find another walkpoint
+            //Now the issue seems to be fixed 
+            //Might be better to have this as a standalone method that updates everytime the island does, right now this updates every time the animal chooses a new path
+            List<Vector2Int> tileList = new List<Vector2Int>();
+            tileList = GetAllTileOfType(TileType.Beach);
+            int randomPos = Random.Range(0, tileList.Count);
+            Vector2Int choosenPosition = tileList[randomPos];
+            Tile choosenTile = tileManager.GetTile(choosenPosition);
+            Vector3 point = new Vector3(choosenTile.Position.x, choosenTile.Position.y + transform.localScale.y / 2, choosenTile.Position.z);
+            return point;
+        }
+        else
+        {
+            return new Vector3(0, 0, 0);
+        }
+
     }
 
     //Method to decide which tile is traversable, used in pathfinding
@@ -795,20 +822,89 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
 
     //Will walk to corner and die if unhappy
-    void LeaveIsland() 
+    //New with pathfinding
+    void LeaveIsland()
     {
-        if (!hasSetExit) 
+        if (!hasSetPath && !hasSetExit)
         {
             vfxManager.UnSubscribe_StopContiniousPlay(this.gameObject);
-            leaveVec = new Vector3(0.1f + Random.Range(-1, 1), 0, 0.1f + Random.Range(-1, 1));
-            hasSetExit = true;
+            Vector3 temp = FindEdgeWalkPoint();
+            if (temp == Vector3.zero)
+            {
+                hasSetPath = false;
+                isIdle = true;
+                pathStage = 0;
+                Idle();
+                return;
+
+            }
+            activePath = PathfindingMovement(temp);
+            if (activePath != null)
+            {
+                pathStage = 0;
+                activePathTarget = activePath[pathStage].Position;
+                hasSetPath = true;
+            }
+            else
+            {
+                hasSetPath = false;
+                isIdle = true;
+                pathStage = 0;
+                Idle();
+                return;
+            }
         }
-        AnimalWalkInDirection(leaveVec.normalized);
-        if (tileManager.GetTile(transform.position) == null) //When outside tilemap it will destroy
+        float distance = Vector3.Distance(tileManager.GetTile(transform.position).Position, activePath[pathStage].Position);
+
+        if (distance < 1 && !hasSetExit)
         {
-            shouldBeDestroyed = true;
+            if (pathStage + 1 == activePath.Count)
+            {
+                hasSetExit = true;
+            }
+            else
+            {
+                pathStage++;
+                Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight() + transform.localScale.y / 2.5f, activePath[pathStage].Position.z);
+                activePathTarget = updatepath;
+            }
         }
+        else if (hasSetExit) 
+        {
+            AnimalWalkInDirection(transform.forward);
+
+            if (tileManager.GetTile(transform.position) == null)
+            {
+                shouldBeDestroyed = true;
+            }
+
+        }
+        else
+        {
+            if (activePath[pathStage] != null && hasSetPath && !WillCollideWithNeighbour())
+            {
+                AnimalWalkMoveTowards(activePathTarget, walkSpeed);
+            }
+        }
+
+        //Old leave method without pathfinding
+        //if (!hasSetExit)
+        //{
+
+        //    vfxManager.UnSubscribe_StopContiniousPlay(this.gameObject);
+        //    leaveVec = new Vector3(0.1f + Random.Range(-1, 1), 0, 0.1f + Random.Range(-1, 1));
+        //    hasSetExit = true;
+        //}
+
+        //AnimalWalkInDirection(leaveVec.normalized);
+        //if (tileManager.GetTile(transform.position) == null) //When outside tilemap it will destroy
+        //{
+        //    shouldBeDestroyed = true;
+        //}
     }
+
+
+
     //Prototype can only handle one enemy in the sceen, can be changed later
 
     Boss GetNearestEnemy(List<Boss> bossList) 
@@ -1217,7 +1313,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     IEnumerator PopRemove(GameObject bubble) 
     {
         yield return new WaitForSeconds(10);
-        if (HasPopupBubble)
+        if (HasPopupBubble && bubble != null)
         {
             currentPopUpBubble = null;
             HasPopupBubble = false;
