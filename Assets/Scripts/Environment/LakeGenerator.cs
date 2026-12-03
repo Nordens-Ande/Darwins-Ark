@@ -99,7 +99,17 @@ namespace Assets.Scripts.Environment
         //        ResolveLakes();
         //}
 
-        private void Start()
+
+        //private void Start()
+        //{
+        //    noise = IslandNoise.Instance;
+
+        //    GenerateLakes();
+
+        //    if (resolveLakeAmount)
+        //        ResolveLakes();
+        //}
+        public void Initialize()
         {
             noise = IslandNoise.Instance;
 
@@ -108,7 +118,6 @@ namespace Assets.Scripts.Environment
             if (resolveLakeAmount)
                 ResolveLakes();
         }
-
 
         public bool IsLake(int x, int z, Space space = Space.World)
         {
