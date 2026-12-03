@@ -16,6 +16,7 @@ public class BossManager : SingletonManager<BossManager>
     private PlantManager plantManager;
     private AnimalManager animalManager;
     private TileManager tileManager;
+    private UIStateManager uiStateManager;
 
     [SerializeField] GameObject boatPrefab;
 
@@ -40,6 +41,7 @@ public class BossManager : SingletonManager<BossManager>
         plantManager = PlantManager.Instance;
         animalManager = AnimalManager.Instance;
         tileManager = TileManager.Instance;
+        uiStateManager = UIStateManager.Instance;
         bossList = new List<Boss>();
         StartCoroutine(InitialBossWave());
     }
@@ -83,6 +85,7 @@ public class BossManager : SingletonManager<BossManager>
         }
         nextWave = DecideNextBossWave();
         reevaluateNextWaveTimer = 0;
+        uiStateManager.SetTerraformButton(false);
     }
 
     private void SpawnBoss(GameObject prefab)
@@ -114,6 +117,10 @@ public class BossManager : SingletonManager<BossManager>
         data.Boss.OnBossDeath -= BossDied;
         bossList.Remove(data.Boss.gameObject.GetComponent<Boss>());
         Destroy(data.Boss.gameObject);
+        if(bossList.Count <= 0)
+        {
+            uiStateManager.SetTerraformButton(true);
+        }
     }
 
     private List<BossTypes> DecideNextBossWave()
@@ -152,7 +159,7 @@ public class BossManager : SingletonManager<BossManager>
         Dictionary<BossTypes, float> bossProbability = new Dictionary<BossTypes, float>();
         //maybe add additional weights here for balancing later
         bossProbability[BossTypes.PlantAttacker] = plantsPerTile * plantsWeight; 
-        bossProbability[BossTypes.ConcreteMaker] = 1 - concreteTilesPercentage * concreteWeight; // weigth?
+        bossProbability[BossTypes.ConcreteMaker] = Mathf.Min(1 - concreteTilesPercentage * concreteWeight, 0); // weigth?
         bossProbability[BossTypes.AnimalAttacker] = animalsPercentage * animalsWeight;
 
         float totalWeight = 0;

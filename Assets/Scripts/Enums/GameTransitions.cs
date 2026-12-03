@@ -17,6 +17,6 @@ namespace Assets.Enums.GameTransitions
         Planting,
         Wind,
         Lightning,
-        Rain
+        Rain,
     }
 }

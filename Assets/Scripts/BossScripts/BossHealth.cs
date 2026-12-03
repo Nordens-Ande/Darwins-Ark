@@ -10,7 +10,7 @@ public class BossHealth : MonoBehaviour
     private int deityPoints; //how much deity points will be rewarded on kill.
 
     [SerializeField] float maxHealth;
-    private float health;
+    [SerializeField, ReadOnly] private float health;
     private bool isAlive;
 
     private float damageFromLightning = 75;

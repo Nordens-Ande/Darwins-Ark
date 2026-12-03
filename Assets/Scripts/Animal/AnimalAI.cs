@@ -31,7 +31,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     [SerializeField] private float walkSpeed = 0.75f;
     [SerializeField] private float runSpeed = 1.3f;
     [SerializeField] private float waterSpeed = 0.5f;
-    [SerializeField] private float damage = 10;
+    [SerializeField] private float damage = 20;
     [SerializeField] private float health = 100; //0-100
     [SerializeField] private float hungerDeteration = 1;
     [SerializeField] private float MutationRate = 1;
@@ -323,6 +323,15 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         //selectionManager.OnSelectionClick += DestroyCurrentPopUp;
 
         InstantiateUtilityBrain();
+
+        foreach(Boss boss in bossManager.BossList) // if there are active bosses when the animal spawns
+        {
+            if(!activeBosses.Contains(boss))
+            {
+                activeBosses.Add(boss);
+                boss.HealthScript.OnBossDeath += BossDied;
+            }
+        }
     }
 
     public bool Unload(Tile beachTile)
@@ -1228,6 +1237,20 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         {
             Happiness = 0;
             isLeaving = true;
+        }
+    }
+
+    public void UnSubscribeOnDeath()
+    {
+        tileManager.ChunksCleaned -= IslandIsTerraformed;
+        lightningDeityManager.OnLightningTriggered -= HitByLightning;
+        biomeManger.OnBiomeChange -= ResetValuesOnBiomeChange;
+        if (happeningsManager != null)
+            happeningsManager.OnEarthQuake -= IslandIsTerraformed;
+        bossManager.OnBossSpawned -= BossSpawned;
+        foreach(Boss boss in activeBosses)
+        {
+            boss.HealthScript.OnBossDeath -= BossDied;
         }
     }
 

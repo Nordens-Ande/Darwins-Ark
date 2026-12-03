@@ -130,6 +130,8 @@ namespace Assets.Scripts.Environment
 
             windStrength = 0;
             windDirection = Vector3.zero;
+
+            concreteTimer = 0;
         }
 
         public void SetType(TileType newType)

@@ -76,10 +76,6 @@ namespace Assets.Scripts.Environment
                 
                 // Generate mesh for chunk
                 GenerateMesh(chunk, chunkObject);
-                Debug.Log(
-                $"3. Generated chunk {i}: " +
-                $"Vertices: {chunk.vertices.Count}, " +
-                $"Triangles: {chunk.triangles.Count}");
             }
 
             for (int i = 0; i < chunks.Count; i++)

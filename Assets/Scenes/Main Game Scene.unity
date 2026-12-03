@@ -429,14 +429,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 189979611}
     m_Modifications:
-    - target: {fileID: 1585283368217137284, guid: 49bf9852b5669f5439855a75ef9f512b, type: 3}
-      propertyPath: gridMaterial
-      value: 
-      objectReference: {fileID: 10302, guid: 0000000000000000f000000000000000, type: 0}
-    - target: {fileID: 1585283368217137284, guid: 49bf9852b5669f5439855a75ef9f512b, type: 3}
-      propertyPath: meshMaterial
-      value: 
-      objectReference: {fileID: -876546973899608171, guid: b62575c681062534a9f779f4d4168660, type: 3}
     - target: {fileID: 4831986897734357128, guid: 49bf9852b5669f5439855a75ef9f512b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -789,6 +781,10 @@ PrefabInstance:
       propertyPath: terraformUI
       value: 
       objectReference: {fileID: 1776771523}
+    - target: {fileID: 1623426267153610148, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
+      propertyPath: terraformButton
+      value: 
+      objectReference: {fileID: 665395304}
     - target: {fileID: 2004657513669401252, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -837,10 +833,6 @@ PrefabInstance:
       propertyPath: terraformPanel
       value: 
       objectReference: {fileID: 2037292826}
-    - target: {fileID: 3456323649707270491, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
-      propertyPath: gridParent
-      value: 
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1009,6 +1001,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 5476495299597650437, guid: be9a1870de2ddab44b58f15250f849d0, type: 3}
   m_PrefabInstance: {fileID: 658714554}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &665395304 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 225143892596266585, guid: 2ce8f114b90996d46900a600eeaeb66c, type: 3}
+  m_PrefabInstance: {fileID: 1341982379}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &670173042
 PrefabInstance:
@@ -1378,7 +1375,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2276551989686499329, guid: 8c045d0b0ac16054fadac69a8c1f14a1, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6607589851295797748, guid: 8c045d0b0ac16054fadac69a8c1f14a1, type: 3}
       propertyPath: m_LocalPosition.x

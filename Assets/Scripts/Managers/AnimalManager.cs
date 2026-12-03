@@ -93,6 +93,7 @@ public class AnimalManager : SingletonManager<AnimalManager>
             if (animals[i] == null) continue;
             if (animals[i].ShouldBeDestroyed)
             {
+                animals[i].UnSubscribeOnDeath();
                 Destroy(animals[i].gameObject);
                 animals.RemoveAt(i);
             }
