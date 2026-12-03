@@ -173,10 +173,20 @@ public class SoundManager : SingletonManager<SoundManager>
     //OBS used in PlaySOundEffectAtVec3
     private void InstantiateSoundEffect(GameObject source, AudioClip clip, float volume) 
     { 
-        Instantiate(source);
+        //GameObject obj = Instantiate(source);
         AudioSource audio = source.GetComponent<AudioSource>();
         audio.PlayOneShot(clip);
-        Destroy(source);
+        //Destroy(source.gameObject);
+        StartCoroutine(DestroySoundAfter(source, audio));
+    }
+
+    IEnumerator DestroySoundAfter(GameObject obj, AudioSource source) 
+    {
+        while(source.isPlaying) 
+        {
+            yield return null;
+        }
+        Destroy(obj);
     }
 
     //When eventsystem is implemented this method can subscribe to it 

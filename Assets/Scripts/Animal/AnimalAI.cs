@@ -58,7 +58,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     [Space]
     //bossFight
     [SerializeField] private float attackDistance = 0.5f;
-    private float seeBossRange = 10;
+    //private float seeBossRange = 10;
+    private float seeBossRange = 30;
 
     //Seeds that animal can spawn
     [Header("Seeds that can spawn")]
@@ -872,10 +873,17 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             Vector3 bossposition = nearestBoss.transform.position;
             Vector3 directionToBoss = Vector3.Normalize(bossposition - transform.position);
 
-            transform.LookAt(bossposition);
-            AnimalWalkMoveTowards((bossposition - directionToBoss), runSpeed);
+            //transform.LookAt(new Vector3(bossposition.x, transform.position.y, bossposition.z));
+
             float distanceToBoss = Vector3.Distance(bossposition, transform.position);
 
+            if (distanceToBoss > 1)
+            {
+                AnimalWalkMoveTowards((bossposition), runSpeed);
+            }
+            //AnimalWalkMoveTowards((bossposition), runSpeed);
+
+            //AnimalWalkMoveTowards((bossposition), runSpeed);
             if (distanceToBoss < attackDistance)
             {
                 if (currentAttackTime >= maxAttackTime)
@@ -1183,14 +1191,14 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 StartCoroutine(PopRemove(bubble));
             }
         }
-        else if (HasPopupBubble)
-        {
-            foreach(var bubble in popupBubbles) 
-            { 
-                Destroy(bubble);
-            }
-            HasPopupBubble= false;
-        }
+        //else if (HasPopupBubble)
+        //{
+        //    foreach(var bubble in popupBubbles) 
+        //    { 
+        //        Destroy(bubble);
+        //    }
+        //    HasPopupBubble= false;
+        //}
     }
 
     public void DestroyCurrentPopUp() 
@@ -1209,9 +1217,12 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     IEnumerator PopRemove(GameObject bubble) 
     {
         yield return new WaitForSeconds(10);
-        currentPopUpBubble = null;
-        HasPopupBubble = false;
-        DestroyPopUp(bubble);
+        if (HasPopupBubble)
+        {
+            currentPopUpBubble = null;
+            HasPopupBubble = false;
+            DestroyPopUp(bubble);
+        }
         
     }
 
