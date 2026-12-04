@@ -942,10 +942,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             return null;
         }
         Boss closestBoss = bossList[0];
+        if (closestBoss == null) return null;
         float bestDistance = Vector3.Distance(transform.position, closestBoss.transform.position);
         foreach(Boss boss in bossList) 
         {
-            
+            if (boss == null) continue;
             if(closestBoss == boss) continue;
 
             float distance = Vector3.Distance(transform.position, boss.transform.position);
