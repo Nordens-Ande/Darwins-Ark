@@ -259,50 +259,23 @@ public class Plant : MonoBehaviour
         Vector2Int plantPos = currentTile.GridPosition;
         Vector2Int targetPos = targetTile.GridPosition;
 
-        // Normal smell around the plant
-        float distance =
-            Vector2Int.Distance(plantPos, targetPos);
+        Vector3 directionToTargetTile = new Vector3(targetPos.x, 0, targetPos.y) - new Vector3(plantPos.x, 0, plantPos.y);
+        float distance = Vector2Int.Distance(plantPos, targetPos);
 
-        float normalStrength = 0f;
+        float strength = 0f;
 
         if (distance <= PlantSmellRadius)
         {
-            normalStrength = 
-                1f - (distance / PlantSmellRadius);
+            strength = 1f - (distance / PlantSmellRadius);
         }
 
-        // No wind
-        if (WindDeityManager.Instance == null)
-            return normalStrength;
-
-        Vector3 windDirection =
-            currentTile.WindDirection;
-
-        //int windLength =
-        //    WindDeityManager.Instance.WindLength;
-
-        float windStrength = 0f;
-
-        // Check every tile along the wind path
-
-        //for (int i = 1; i <= windLength; i++)
-        //{
-        //    Vector2Int windTile =
-        //        plantPos + windDirection * i;
-
-        //    if (targetPos == windTile)
-        //    {
-        //        windStrength =
-        //            1f - ((float)i / (windLength + 1));
-
-        //        break;
-        //    }
-        //}
-
-        return Mathf.Max(
-            normalStrength,
-            windStrength
-            );
+        if (currentTile.WindStrength > 0f && distance > 0f)
+        {
+            float alignment = Vector3.Dot(currentTile.WindDirection, directionToTargetTile.normalized);
+            strength += alignment * currentTile.WindStrength;
+        }
+        
+        return Mathf.Max(strength, 0f);
     }
 
     public void OnBiomeChangePlant(BiomeType type) 

@@ -44,6 +44,8 @@ public class VFXManager : SingletonManager<VFXManager>
         get => activeCloudCount; set => activeCloudCount = value;
     }
 
+    public LightEffect OriginalLightValues => originalLightValues;
+
     [Serializable]
     public struct VFX_KeyAndParticle 
     {
@@ -109,7 +111,7 @@ public class VFXManager : SingletonManager<VFXManager>
     {
         if (originalLight != null)
         {
-            SetStartLightValues();
+            SetStartLightValues(originalLight.color, originalLight.intensity, originalLight.bounceIntensity);
         }
 
         cam = Camera.main;
@@ -150,7 +152,7 @@ public class VFXManager : SingletonManager<VFXManager>
             SetBiomeCameraVFX(BiomeType.Normal);
         }
     }
-    void SetStartLightValues() 
+    void SetStartLightValues(Color color, float intensity, float bounceIntensity) 
     {
         originalLightValues.LightColor = originalLight.color;
         originalLightValues.LightIntensity = originalLight.intensity;
@@ -283,9 +285,15 @@ public class VFXManager : SingletonManager<VFXManager>
     public void SetNewLight(VFXLightEnum type) 
     {
         lightEffectDictornry.TryGetValue(type, out LightEffect choosen);
-        originalLight.color = choosen.LightColor;
-        originalLight.intensity= choosen.LightIntensity;
-        originalLight.bounceIntensity= choosen.LightMultiplier;
+
+        SetStartLightValues(choosen.LightColor, choosen.LightIntensity, choosen.LightMultiplier);
+        SetToOriginalLight();
+    }
+
+    public void ApplyLightValues(float intensity, float bounceIntensity)
+    {
+        originalLight.intensity = intensity;
+        originalLight.bounceIntensity = bounceIntensity;
     }
 
     //Clouds

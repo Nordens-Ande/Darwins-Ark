@@ -40,6 +40,8 @@ public class BossAttackAnimalState : BossAIState
     public override void Tick()
     {
         canBeInterupted = false;
+        if (animalAI.IsLeaving) canBeInterupted = true;
+
         if(Vector3.Distance(transform.position, animalAI.transform.position) <= bossAnimalManager.AttackReach && canAttack)
         {
             boss.transform.rotation = Quaternion.LookRotation(new Vector3(animalAI.transform.position.x, 0, animalAI.transform.position.z) - new Vector3(transform.position.x, 0, transform.position.z));

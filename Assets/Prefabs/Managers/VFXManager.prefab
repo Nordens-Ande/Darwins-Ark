@@ -45,7 +45,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VFXManager
   originalLight: {fileID: 0}
-  lightList: []
+  lightList:
+  - key: 0
+    lightEffect:
+      lightColor: {r: 1, g: 0.9610797, b: 0.7971698, a: 0}
+      lightIntensity: 1
+      lightMultiplier: 1
+  - key: 2
+    lightEffect:
+      lightColor: {r: 1, g: 0.9610797, b: 0.7971698, a: 0}
+      lightIntensity: 0.8
+      lightMultiplier: 0.8
+  - key: 3
+    lightEffect:
+      lightColor: {r: 1, g: 0.9610797, b: 0.7971698, a: 0}
+      lightIntensity: 0.8
+      lightMultiplier: 0.8
   contentList:
   - key: 2
     value: {fileID: 6197861600581615566, guid: 0d20b7bcfe66dfe42b3ca832ac2eb93c, type: 3}

@@ -10,7 +10,7 @@ public class BossHealth : MonoBehaviour
     private int deityPoints; //how much deity points will be rewarded on kill.
 
     [SerializeField] float maxHealth;
-    private float health;
+    [SerializeField, ReadOnly] private float health;
     private bool isAlive;
 
     private float damageFromLightning = 75;
@@ -44,17 +44,25 @@ public class BossHealth : MonoBehaviour
         if (tileManager == null) return;
         if(tileManager.GetTile(transform.position) == data.Tile)
         {
-            TakeDamage(damageFromLightning);
+            TakeDamage(damageFromLightning, true);
         }
     }
 
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage, bool awardDeity)
     {
         health -= damage;
 
         if (health < 0)
         {
-            OnBossDeath?.Invoke(new BossDeathEventData(this, deityPoints));
+            if (awardDeity)
+            {
+                OnBossDeath?.Invoke(new BossDeathEventData(this, deityPoints));
+            } 
+            else
+            {
+                OnBossDeath?.Invoke(new BossDeathEventData(this, 0));
+            }
+
             if(lightningDeityManager != null)
             {
                 lightningDeityManager.OnLightningTriggered -= TakeLightningDamage;

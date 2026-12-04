@@ -67,6 +67,17 @@ namespace Assets.Scripts.Environment
         public BiomeEffect BiomeEffect => biomeEffect;
 
 
+
+        // For UI to see how long it is until next change, and if we are in a transition
+        public float TimerSeconds => timerSeconds;
+        public bool IsTransitioning => isTransitioning;
+        public float CurrentIntervalSeconds => (activeBiomes.Count < 2 ? minutesUntilFirstChange : minutesBetweenChanges) * 60f;
+
+        private BiomeType? nextBiome = null;
+        private int nextReplaceIndex = 0;
+        public Color NextBiomeColor => nextBiome.HasValue ? GetBiomeColor(nextBiome.Value, grassColor) : grassColor;
+
+
         // Only tiles that are NOT Normal are stored. Key = world grid position.
         private readonly Dictionary<Vector2Int, BiomeType> tileBiomes = new Dictionary<Vector2Int, BiomeType>();
         private readonly Dictionary<BiomeType, Color> biomeColors = new Dictionary<BiomeType, Color>();
@@ -88,6 +99,7 @@ namespace Assets.Scripts.Environment
         private void Start()
         {
             RebuildColorLookup();
+            PrepareNextBiome();
             biomeEffect = new BiomeEffect();
         }
 
@@ -266,10 +278,8 @@ namespace Assets.Scripts.Environment
             }
 
             Tile tile = chunk.GetTile(gridPos.x, gridPos.y);
-            if (tile == null || tile.Type != TileType.Grass)
-            {
-                return false;
-            }
+            if (tile == null) return false;
+            if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach) return false;
 
             if (GetBiome(gridPos) == biome)
             {
@@ -369,10 +379,8 @@ namespace Assets.Scripts.Environment
         private bool CanConvert(Vector2Int gridPos, BiomeType biome, BiomeType source)
         {
             Tile tile = GetTileAt(gridPos);
-            if (tile == null || tile.Type != TileType.Grass)
-            {
-                return false;
-            }
+            if (tile == null) return false;
+            if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach) return false;
 
             return GetBiome(gridPos) == source;
         }
@@ -383,7 +391,7 @@ namespace Assets.Scripts.Environment
             foreach (Vector2Int dir in Directions4)
             {
                 Tile tile = GetTileAt(gridPos + dir);
-                if (tile == null || tile.Type != TileType.Grass)
+                if (tile == null || (tile.Type != TileType.Grass && tile.Type != TileType.Concrete && tile.Type != TileType.River && tile.Type != TileType.Lake))
                 {
                     return true;
                 }
@@ -521,31 +529,23 @@ namespace Assets.Scripts.Environment
             RegisterGrassTiles();
             timerSeconds = 0f;
 
+            if (!nextBiome.HasValue) PrepareNextBiome();
+            if (!nextBiome.HasValue) return;
+            BiomeType newBiome = nextBiome.Value;
+
             if (activeBiomes.Count < 2)
             {
-                // First change: take exactly half of the grass
                 BiomeType source = activeBiomes[0];
-                BiomeType? newBiome = PickNewBiome(source);
-                if (!newBiome.HasValue) return; 
-
-                int half = CountTiles(source) / 2;
                 int full = CountTiles(source);
                 activeBiomes.Clear();
-                activeBiomes.Add(newBiome.Value);
-                StartCoroutine(BiomeChangeRoutine(newBiome.Value, source, full));
+                activeBiomes.Add(newBiome);
+                StartCoroutine(BiomeChangeRoutine(newBiome, source, full));
             }
             else
             {
-                // Later changes: pick one of the two, replace ALL of it
-                int replaceIndex = Random.Range(0, 2);
-                BiomeType replaced = activeBiomes[replaceIndex];
-                BiomeType survivor = activeBiomes[1 - replaceIndex];
-
-                BiomeType? newBiome = PickNewBiome(replaced, survivor);
-                if (!newBiome.HasValue) return;
-
-                activeBiomes[replaceIndex] = newBiome.Value;
-                StartCoroutine(BiomeChangeRoutine(newBiome.Value, replaced, CountTiles(replaced)));
+                BiomeType replaced = activeBiomes[nextReplaceIndex];
+                activeBiomes[nextReplaceIndex] = newBiome;
+                StartCoroutine(BiomeChangeRoutine(newBiome, replaced, CountTiles(replaced)));
             }
         }
 
@@ -554,8 +554,24 @@ namespace Assets.Scripts.Environment
             isTransitioning = true;
             yield return SpreadBiomeRoutine(newBiome, count, transitionSeconds, source, null);
             isTransitioning = false;
+            PrepareNextBiome();   // pick the next one now
             OnBiomeChange?.Invoke(newBiome);
             timerSeconds = 0f;   // the interval counts from when the swap finishes
+        }
+
+
+        /// picks the next biome to change to, based on the current active biomes, we need to to know what biome will happen before it does so we can show it in the UI
+        private void PrepareNextBiome()
+        {
+            if (activeBiomes.Count < 2)
+            {
+                nextBiome = PickNewBiome(activeBiomes[0]);
+            }
+            else
+            {
+                nextReplaceIndex = Random.Range(0, 2);
+                nextBiome = PickNewBiome(activeBiomes[nextReplaceIndex], activeBiomes[1 - nextReplaceIndex]);
+            }
         }
     }
 }

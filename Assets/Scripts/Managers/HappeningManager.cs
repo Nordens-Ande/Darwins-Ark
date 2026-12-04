@@ -49,6 +49,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
 
     //Debug values
     [Header("Debug values")]
+    [SerializeField] private bool ActivateHappening = true;
     [SerializeField] private bool DebugModeActive = false;
     [SerializeField] private bool triggerBirdAttack = false;
     [SerializeField] private bool triggerFogOfWar = false;
@@ -59,6 +60,8 @@ public class HappeningManager : SingletonManager<HappeningManager>
     private ParticleSystem fireEffect;
     private ParticleSystem fogOfWarEffect;
     VFXManager vfx;
+
+    private bool isFogOfWarActive = false;
 
 
     private bool hasPopulatedList = false;
@@ -71,6 +74,11 @@ public class HappeningManager : SingletonManager<HappeningManager>
     {
         get => birdlist;
         set => birdlist = value;
+    }
+    public bool IsFoWActive 
+    { 
+        get=> isFogOfWarActive;
+        set => isFogOfWarActive = value;
     }
 
     void Start()
@@ -90,21 +98,24 @@ public class HappeningManager : SingletonManager<HappeningManager>
     // Update is called once per frame
     void Update()
     {
-        if (!hasPopulatedList)
+        if (ActivateHappening)
         {
-            fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
-            fogOfWarEffect = vfx.GetParticleSystem(VFXenum.happening_FogOfWar);
-            PopulateHappenings();
-            hasPopulatedList = true;
-        }
-        //ClockCycle();
-        if (DebugModeActive)
-        {
-            DebugCheck();
-        }
-        else 
-        { 
-            ClockCycle();
+            if (!hasPopulatedList)
+            {
+                //fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
+                //fogOfWarEffect = vfx.GetParticleSystem(VFXenum.happening_FogOfWar);
+                PopulateHappenings();
+                hasPopulatedList = true;
+            }
+            //ClockCycle();
+            if (DebugModeActive)
+            {
+                DebugCheck();
+            }
+            else
+            {
+                ClockCycle();
+            }
         }
     }
 
@@ -215,11 +226,12 @@ public class HappeningManager : SingletonManager<HappeningManager>
         EarthQuake earthQuake = new EarthQuake(amountEffectedTiles, tileManager);
         WildFire wildFire = new WildFire(effectedPlants,fireEffect);
         Drought drought = new Drought(plantsWithDrought, droughtEffect);
-        currentHappening = earthQuake;
-        possibleHappinings.Add(birdAttack);
+        currentHappening = fogOfWar;
+        
         possibleHappinings.Add(fogOfWar);
+        //possibleHappinings.Add(wildFire);
+        possibleHappinings.Add(birdAttack);
         possibleHappinings.Add(earthQuake);
-        possibleHappinings.Add(wildFire);
         possibleHappinings.Add(drought);
     }
 
@@ -291,9 +303,11 @@ public class FogOfWar : Happening
     private bool HasInstatiatedEffect = false;
     private float currentTime = 0;
     private bool Done;
-    private ParticleSystem instantiatedObj = null;
-    //VFXManager vfxManager = VFXManager.Instance;
+    List<ParticleSystem> instantiatedOBJ = new List<ParticleSystem>();
+    //private ParticleSystem instantiatedObj = null;
+    VFXManager vfxManager = VFXManager.Instance;
     ParticleSystem particleEffect;
+    HappeningManager h = HappeningManager.Instance;
 
     public FogOfWar(float intensity, float leangth, ParticleSystem effect)
     {
@@ -305,17 +319,29 @@ public class FogOfWar : Happening
     public override void Update()
     {
         if (!HasInstatiatedEffect) 
-        { 
-            Camera cam = Camera.main;
-            ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, cam.transform);
-            effect.transform.SetParent(cam.transform, false);
-            effect.transform.SetAsFirstSibling();
-            HasInstatiatedEffect=true;
-            instantiatedObj = effect;
+        {
+            //particleEffect = vfxManager.GetParticleSystem(VFXenum.happening_FogOfWar);
+            ////Camera cam = Camera.main;
+            //ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, cam.transform);
+            //effect.transform.SetParent(cam.transform, false);
+            //effect.transform.SetAsFirstSibling();
+            //HasInstatiatedEffect=true;
+            //ParticleSystem sys = effect;
+            //instantiatedOBJ.Add(sys);
+            ////instantiatedObj = effect;
+            ///
+
+            particleEffect = vfxManager.GetParticleSystem(VFXenum.happening_FogOfWar);
+            ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, new Vector3(-25,0,-25), Quaternion.identity);
+            HasInstatiatedEffect = true;
+            ParticleSystem sys = effect;
+            instantiatedOBJ.Add(sys);
+
 
         }
         if (HasInstatiatedEffect) 
         {
+            h.IsFoWActive = true;
             currentTime += Time.deltaTime;
             if (currentTime > leangth) 
             { 
@@ -327,8 +353,15 @@ public class FogOfWar : Happening
     {
         if (Done) 
         {
-            UnityEngine.Object.Destroy(instantiatedObj);
+            if (instantiatedOBJ.Count > 0)
+            {
+                UnityEngine.Object.Destroy(instantiatedOBJ[0]);
+            }
+            instantiatedOBJ.Clear();
             HasInstatiatedEffect = false;
+            currentTime = 0;
+            Done = false;
+            h.IsFoWActive = false;
             reset = false;
         }
     }
@@ -340,7 +373,7 @@ public class EarthQuake : Happening
     public override string Name { get => name; set => name = value; }
     private string name = "New happening: EarthQuake";
     private int amountEffectedTiles;
-    private List<Tile> effectedTiles = new List<Tile>();
+    private List<Tile> effectedTiles;
     TileManager tilemanager;
     VFXManager vfx = VFXManager.Instance;
     private HappeningManager happeningManager = HappeningManager.Instance;
@@ -351,6 +384,7 @@ public class EarthQuake : Happening
     }
     public override void Update()
     {
+        effectedTiles = new List<Tile>();
         if(tilemanager == null) 
         {
             Debug.LogWarning("Problem");
@@ -371,7 +405,14 @@ public class EarthQuake : Happening
                     {
                         effectedTiles.Add(tile);
                         //chunk.Tiles[(int)tile.Position.x, (int)tile.Position.z].Height += UnityEngine.Random.Range(-2, 2);
-                        chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-2f, 2f));
+                        if (tilemanager.GetTile(tile.Position.x, tile.Position.z).GetHeight() > -2)
+                        {
+                            chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-2f, 2f));
+                        }
+                        else 
+                        {
+                            chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(0, 2f));
+                        }
                     }
                 }
             }
@@ -463,11 +504,12 @@ public class WildFire : Happening
     private ParticleSystem fireEffect;
     private bool canStart = false; 
     private List<Plant> effectedPlantsList = new List<Plant>();
-    //private List<GameObject> effectsList = new List<GameObject>();
+    private List<GameObject> effectsList = new List<GameObject>();
     private Dictionary<Plant, ParticleSystem> EffectsDictonary = new Dictionary<Plant, ParticleSystem>();
     private float currentTime = 0;
     private float deterioationTime = 10;
     private VFXManager vfx = VFXManager.Instance;
+    private TileManager tileManager = TileManager.Instance;
 
     public WildFire(int effectedPlants, ParticleSystem fireEffect)
     { 
@@ -480,6 +522,7 @@ public class WildFire : Happening
     {
         if (!canStart) 
         {
+            fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
             PlantManager plant = PlantManager.Instance;
             foreach(Plant activePlant in plant.Plants) 
             {
@@ -487,6 +530,10 @@ public class WildFire : Happening
                 { 
                     effectedPlantsList.Add(activePlant);
                 }
+            }
+            if(effectedPlantsList.Count < 1) 
+            {
+                return;
             }
 
             foreach(Plant activePlant in effectedPlantsList) 
@@ -508,31 +555,32 @@ public class WildFire : Happening
             { 
                 foreach(Plant plant in effectedPlantsList) 
                 {
-                    if (plant.IsCloseToWater) //Is this how rain was assured?
+                    if (tileManager.GetTile(plant.transform.position).IsWetFromRain && plant != null) //Is this how rain was assured?
                     {
+                        effectedPlantsList.Remove(plant);
                         EffectsDictonary.TryGetValue(plant, out var obj);
                         if (obj != null) 
                         {
-                            UnityEngine.Object.Destroy(obj.gameObject);
                             EffectsDictonary.Remove(plant);
+                            UnityEngine.Object.Destroy(obj.gameObject);
                         }
-                        effectedPlantsList.Remove(plant);
                     }
-
-                    if(plant == null) 
+                    if (plant != null)
+                    {
+                        plant.DamagePlant(100f);
+                    }
+                    if (plant == null) 
                     { 
                         effectedPlantsList.Remove(plant);
                     }
-                    plant.DamagePlant(10f);
                 }
                 currentTime = 0;
             }
         }
-
     }
     public override void Stop(ref bool reset)
     {
-        if(effectedPlantsList.Count == 0) 
+        if(effectedPlantsList.Count < 1) 
         {
             foreach(Plant plant in effectedPlantsList) 
             {
