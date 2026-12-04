@@ -168,7 +168,7 @@ public class BossManager : SingletonManager<BossManager>
         Dictionary<BossTypes, float> bossProbability = new Dictionary<BossTypes, float>();
         //maybe add additional weights here for balancing later
         bossProbability[BossTypes.PlantAttacker] = plantsPerTile * plantsWeight; 
-        bossProbability[BossTypes.ConcreteMaker] = Mathf.Min(1 - concreteTilesPercentage * concreteWeight, 0); // weigth?
+        bossProbability[BossTypes.ConcreteMaker] = 1 - concreteTilesPercentage * concreteWeight; // weigth?
         bossProbability[BossTypes.AnimalAttacker] = animalsPercentage * animalsWeight;
 
         float totalWeight = 0;
