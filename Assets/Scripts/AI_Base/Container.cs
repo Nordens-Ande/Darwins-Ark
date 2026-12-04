@@ -16,7 +16,7 @@ public class BossValueContainer : Container<AnimalAI>
 {
     public override float Evaluate(AnimalAI animal)
     {
-        if(animal.GetHappiness() < 1) 
+        if(animal.GetHappiness() < 20) 
         {
             return 0;
         }

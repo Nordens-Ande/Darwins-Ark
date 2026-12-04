@@ -91,6 +91,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //Boss fighting
     private List<Boss> activeBosses;
     public bool ActiveBosses => activeBosses.Count > 0;
+    private Vector3 currentBossPosition;
+    private bool hasSetBossPath = false;
 
     //Traversing
     private Vector3 walkPoint;
@@ -331,6 +333,16 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         InstantiateUtilityBrain();
     }
 
+    private void OnDestroy()
+    {
+        tileManager.ChunksCleaned -= IslandIsTerraformed;
+        lightningDeityManager.OnLightningTriggered -= HitByLightning; 
+        biomeManger.OnBiomeChange -= ResetValuesOnBiomeChange;
+        if (happeningsManager != null)
+            happeningsManager.OnEarthQuake -= IslandIsTerraformed;
+        //selectionManager.OnSelectionClick += DestroyCurrentPopUp;
+    }
+
     public bool Unload(Tile beachTile)
     {
         transform.position = beachTile.Position;
@@ -542,7 +554,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             activePath = PathfindingMovement(walkPoint);
             if(activePath != null) 
             {
-                Debug.Log("AnimalAi=>IslandIsTerraformed: Registrerd the terraform change");
+                //Debug.Log("AnimalAi=>IslandIsTerraformed: Registrerd the terraform change");
                 pathStage = 0;
                 activePathTarget = activePath[pathStage].Position;
                 PathfindingWalk();
@@ -825,6 +837,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //New with pathfinding
     void LeaveIsland()
     {
+        isLeaving = true;
+
         if (!hasSetPath && !hasSetExit)
         {
             vfxManager.UnSubscribe_StopContiniousPlay(this.gameObject);
@@ -834,7 +848,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 hasSetPath = false;
                 isIdle = true;
                 pathStage = 0;
-                Idle();
+                PathfindingWalk();
                 return;
 
             }
@@ -850,9 +864,13 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 hasSetPath = false;
                 isIdle = true;
                 pathStage = 0;
-                Idle();
+                PathfindingWalk();
                 return;
             }
+        }
+        if(tileManager.GetTile(transform.position).Position == null || pathStage == activePath.Count)  
+        { 
+            hasSetExit = true;  
         }
         float distance = Vector3.Distance(tileManager.GetTile(transform.position).Position, activePath[pathStage].Position);
 
@@ -861,6 +879,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             if (pathStage + 1 == activePath.Count)
             {
                 hasSetExit = true;
+                tileManager.ChunksCleaned -= IslandIsTerraformed;
             }
             else
             {
@@ -906,7 +925,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
 
     //Prototype can only handle one enemy in the sceen, can be changed later
-
     Boss GetNearestEnemy(List<Boss> bossList) 
     {
         //Method for getting the nearest enemy
@@ -951,7 +969,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     void BossFigth() 
     {
-
+        if (isLeaving) 
+        { 
+            LeaveIsland();
+            return;
+        }
         if (health > 25)
         {
             currentAttackTime += Time.deltaTime;
@@ -967,19 +989,73 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 return;
             }
             Vector3 bossposition = nearestBoss.transform.position;
-            Vector3 directionToBoss = Vector3.Normalize(bossposition - transform.position);
-
+            //Vector3 directionToBoss = Vector3.Normalize(bossposition - transform.position);
             //transform.LookAt(new Vector3(bossposition.x, transform.position.y, bossposition.z));
-
             float distanceToBoss = Vector3.Distance(bossposition, transform.position);
 
-            if (distanceToBoss > 1)
-            {
-                AnimalWalkMoveTowards((bossposition), runSpeed);
-            }
-            //AnimalWalkMoveTowards((bossposition), runSpeed);
 
-            //AnimalWalkMoveTowards((bossposition), runSpeed);
+            PathFindingBossFight(bossposition, nearestBoss, distanceToBoss); 
+
+            //float distanceToBoss = Vector3.Distance(bossposition, transform.position);
+
+            //if (distanceToBoss > 1)
+            //{
+            //    AnimalWalkMoveTowards((bossposition), runSpeed);
+            //}
+            //if (distanceToBoss < attackDistance)
+            //{
+            //    if (currentAttackTime >= maxAttackTime)
+            //    {
+            //        BossHealth bossHealth = nearestBoss.GetComponent<BossHealth>();
+            //        if (bossHealth != null)
+            //        {
+            //            bossHealth.TakeDamage(damage, true);
+            //            currentAttackTime = 0;
+            //        }
+            //    }
+            //}
+        }
+    }
+
+    //New boss fight movement with pathfinding
+    void PathFindingBossFight(Vector3 bossPosition, Boss nearestBoss, float distanceToBoss) 
+    {
+        if (currentBossPosition != bossPosition || nearestBoss == null || currentBossPosition == null)
+        {
+            hasSetBossPath = false;
+            currentBossPosition = bossPosition;
+            walkPoint = bossPosition;
+        }
+
+        if (!hasSetBossPath)
+        {
+            //activePath.Clear();
+            vfxManager.UnSubscribe_StopContiniousPlay(this.gameObject);
+            Vector3 temp = bossPosition;
+
+            activePath = PathfindingMovement(temp);
+            if (activePath != null)
+            {
+                pathStage = 0;
+                activePathTarget = activePath[pathStage].Position;
+                hasSetBossPath = true;
+                currentBossPosition = temp;
+            }
+            else
+            {
+                hasSetBossPath = false;
+                hasSetPath = false;
+                isIdle = true;
+                pathStage = 0;
+                PathfindingWalk();
+                return;
+            }
+        }
+
+        float distance = Vector3.Distance(tileManager.GetTile(transform.position).Position, activePath[pathStage].Position);
+
+        if (distance < 0.1f)
+        {
             if (distanceToBoss < attackDistance)
             {
                 if (currentAttackTime >= maxAttackTime)
@@ -992,7 +1068,26 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                     }
                 }
             }
+            else if(pathStage != activePath.Count)
+            {
+                pathStage++;
+                Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight() + transform.localScale.y / 2.5f, activePath[pathStage].Position.z);
+                activePathTarget = updatepath;
+            }
         }
+        if (pathStage == activePath.Count) return;
+
+        if (activePath[pathStage] != null && hasSetBossPath && !WillCollideWithNeighbour() && pathStage + 1 != activePath.Count)
+        {
+            AnimalWalkMoveTowards(activePathTarget, runSpeed);
+        }
+        //else
+        //{
+        //    if (activePath[pathStage] != null && hasSetBossPath && !WillCollideWithNeighbour())
+        //    {
+        //        AnimalWalkMoveTowards(activePathTarget, runSpeed);
+        //    }
+        //}
     }
 
     //DeityLogic
@@ -1222,7 +1317,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //Checks which speed that should be applied for movement
     float ActiveSpeed(Tile tile) 
     {
-        if(BossThreat >= 1) 
+        if(bossThreat >= 1) 
         {
             return runSpeed;
         }
