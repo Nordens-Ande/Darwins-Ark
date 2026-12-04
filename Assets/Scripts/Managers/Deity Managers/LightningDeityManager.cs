@@ -103,11 +103,16 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
         
         Lightning lightning = new Lightning(material, transform, tile, affectedTiles);
         lightnings.Add(lightning);
-        LightningScreenShake();
+        if(vFXManager != null)
+        {
+            LightningScreenShake();
+        }
 
         state = LightningCreationState.None;
         gameManager.ChangeMode(gameObject, GameMode.Game);
     }
+
+   
 
     private void LightningScreenShake()
     {

@@ -7,6 +7,8 @@ using Unity.VisualScripting;
 
 public class Lightning
 {
+    private VFXManager vFXManager;
+
     private Material material;
 
     private Transform managerTransform;
@@ -25,11 +27,17 @@ public class Lightning
 
     private List<float> distances;
     private int currentIndexToUpdate = 0;
-    private const float timeBetweenTile = 0.02f;
+    private const float timeBetweenTile = 0.02f; // 0.02
     private float updateTimer = 0;
 
     private bool lightningComplete = false;
 
+    //light FX
+    private const float minLightIntensity = 0.1f;
+    private const float lightIntensityDelta = 0.04f; // 0.05
+    private float currentLightIntensity;
+
+    public bool LightningComplete => lightningComplete;
     public Tile middleTile => tile;
 
     public Lightning(Material material, Transform transform, Tile tile, List<Tile> affectedTiles)
@@ -47,6 +55,12 @@ public class Lightning
         PopulateDictionary();
         distances.Sort();
         //Debug.Log("distances" + distances.Count);
+
+        vFXManager = VFXManager.Instance;
+        if(vFXManager != null)
+        {
+            currentLightIntensity = minLightIntensity;
+        }
     }
 
     public void PopulateDictionary()
@@ -78,6 +92,8 @@ public class Lightning
 
         GameObject mainLightning = new GameObject("mainLightning");
         mainLightning.transform.SetParent(managerTransform, true);
+
+        CreateLight(mainLightning, true, tile);
 
         LineRenderer line = mainLightning.AddComponent<LineRenderer>();
 
@@ -122,6 +138,8 @@ public class Lightning
         GameObject smallLightning = new GameObject("smallLightning");
         smallLightning.transform.SetParent(managerTransform, true);
 
+        CreateLight(smallLightning, false, tile);
+
         LineRenderer line = smallLightning.AddComponent<LineRenderer>();
 
         line.material = material;
@@ -154,6 +172,28 @@ public class Lightning
         return line;
     }
 
+    private void CreateLight(GameObject lightningSegment, bool bigLightning, Tile tile)
+    {
+        Light light = lightningSegment.AddComponent<Light>();
+
+        light.transform.position = tile.Position + new Vector3(0, -0.5f, 0);
+
+        light.type = LightType.Point;
+
+        light.color = Color.darkBlue;
+        light.bounceIntensity = 0f;
+        if(bigLightning)
+        {
+            light.intensity = 30f;
+            light.range = 3000f;
+        }
+        else
+        {
+            light.intensity = 25f;
+            light.range = 3000f;
+        }
+    }
+
     private IEnumerator DestroyLine(LineRenderer line)
     {
         yield return new WaitForSeconds(timeBetweenTile * ((distances.Count + 1) * 0.5f));
@@ -163,6 +203,20 @@ public class Lightning
     public List<Tile> UpdateInstance(float dt)
     {
         if (lightningComplete) return null;
+
+        if(vFXManager != null)
+        {
+            if (currentLightIntensity < vFXManager.OriginalLightValues.LightIntensity)
+            {
+                vFXManager.ApplyLightValues(currentLightIntensity, currentLightIntensity);
+                currentLightIntensity += lightIntensityDelta;
+                if(currentLightIntensity >= vFXManager.OriginalLightValues.LightIntensity)
+                {
+                    currentLightIntensity = vFXManager.OriginalLightValues.LightIntensity;
+                    vFXManager.SetToOriginalLight();
+                }
+            }
+        }
 
         if (updateTimer < timeBetweenTile)
         {
@@ -174,6 +228,11 @@ public class Lightning
         if(currentIndexToUpdate > distances.Count - 1)
         {
             lightningComplete = true;
+
+            if(vFXManager != null)
+            {
+                vFXManager.SetToOriginalLight();
+            }
             return null;
         }
 
