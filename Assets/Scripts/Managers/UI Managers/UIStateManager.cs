@@ -1,4 +1,3 @@
-
 using Assets.Enums.GameTransitions;
 using Assets.Scripts.Environment;
 using Assets.Scripts.Events.Data;
@@ -8,6 +7,7 @@ using UnityEngine;
 
 public class UIStateManager : SingletonManager<UIStateManager>
 {
+    private UIMessageManager uiMessageManager;
     private GameManager gameManager;
     private CurrencyManager currencyManager;
     private WindDeityManager windDeityManager;
@@ -23,6 +23,7 @@ public class UIStateManager : SingletonManager<UIStateManager>
 
     private void Start()
     {
+        uiMessageManager = UIMessageManager.Instance;
         gameManager = GameManager.Instance;
         currencyManager = CurrencyManager.Instance;
         windDeityManager = WindDeityManager.Instance;
@@ -99,7 +100,11 @@ public class UIStateManager : SingletonManager<UIStateManager>
     {
         if (currencyManager != null)
         {
-            if (currencyManager.DeityPoints < windDeityManager.BaseCost) return;
+            if (currencyManager.DeityPoints < windDeityManager.BaseCost)
+            {
+                uiMessageManager.ShowMessage("Cannot create Wind. Not enough Deity Points");
+                return;
+            }
         }
             
         //set to wind ui
@@ -116,7 +121,11 @@ public class UIStateManager : SingletonManager<UIStateManager>
     {
         if (currencyManager != null)
         {
-            if (currencyManager.DeityPoints < lightningDeityManager.BaseCost) return;
+            if (currencyManager.DeityPoints < lightningDeityManager.BaseCost)
+            {
+                uiMessageManager.ShowMessage("Cannot create Lightning. Not enough Deity Points");
+                return;
+            }
         }
             
         //set to Lightning ui
@@ -133,7 +142,11 @@ public class UIStateManager : SingletonManager<UIStateManager>
     {
         if(currencyManager != null)
         {
-            if (currencyManager.DeityPoints < rainDeityManager.BaseCost) return;
+            if (currencyManager.DeityPoints < rainDeityManager.BaseCost)
+            {
+                uiMessageManager.ShowMessage("Cannot create Rain. Not enough Deity Points");
+                return;
+            }
         }
         
         //set to rain ui

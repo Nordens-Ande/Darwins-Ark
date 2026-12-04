@@ -48,6 +48,7 @@ public class BossManager : SingletonManager<BossManager>
         tileManager = TileManager.Instance;
         uiStateManager = UIStateManager.Instance;
         gameManager = GameManager.Instance;
+        uiMessageManager = UIMessageManager.Instance;
         bossList = new List<Boss>();
         StartCoroutine(InitialBossWave());
     }
@@ -65,9 +66,9 @@ public class BossManager : SingletonManager<BossManager>
         //return;
         //
 
-        if (bossList != null && bossList.Count > 0)
+        if (gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Boss)
         {
-            uiMessageManager.ShowMessage();
+            uiMessageManager.ShowMessage("Cannot Spawn Bosses. There are already active bosses");
 
             return;
         }
