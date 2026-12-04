@@ -33,8 +33,6 @@ public class Seed : ScriptableObject
     public string Description => description;
     public int MaxStackSize => maxStackSize;
 
-
-
     public IReadOnlyList<SO_PlantMutations> Mutations => mutations;
 
 

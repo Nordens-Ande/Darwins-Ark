@@ -11,7 +11,6 @@ using UnityEngine.InputSystem;
 
 public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
 {
-
     private TileManager tileManager;
     private InventoryManager inventoryManager;
 

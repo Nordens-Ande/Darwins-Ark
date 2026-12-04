@@ -26,6 +26,9 @@ public class BossManager : SingletonManager<BossManager>
     [SerializeField] GameObject bossAnimalPrefab;
     [SerializeField] GameObject bossTerraformPrefab;
 
+    [Header("UIMessageManager")]
+    [SerializeField] private UIMessageManager uiMessageManager;
+
     private List<Boss> bossList;
 
     private float reevaluateNextWaveTimer;
@@ -62,10 +65,11 @@ public class BossManager : SingletonManager<BossManager>
         //return;
         //
 
-        foreach (Boss boss in bossList) // if there are any bosses left, that arent actively leaving. Dont allow new boss wave to spawn.
+        if (bossList != null && bossList.Count > 0)
         {
-            if (boss == null) continue;
-            if (!boss.IsLeaving) return;
+            uiMessageManager.ShowMessage();
+
+            return;
         }
 
         if (nextWave == null) return;
@@ -103,8 +107,13 @@ public class BossManager : SingletonManager<BossManager>
         if (boss == null) return;
 
         BossHealth bossHealth = boss.GetComponent<BossHealth>();
-        Boss bossScript = boss.GetComponent<Boss>();
-        bossList.Add(bossScript);
+        Boss bossScript = boss.GetComponent<Boss>(); 
+
+        if (bossScript != null)
+        {
+            bossList.Add(bossScript);
+        }
+
         if (bossHealth != null)
         {
             bossHealth.OnBossDeath += BossDied;
