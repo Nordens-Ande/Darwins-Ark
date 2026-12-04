@@ -6,7 +6,7 @@ using Assets.Scripts.Managers;
 using System.Net;
 using UnityEngine;
 
-public class UIStateManager : MonoBehaviour
+public class UIStateManager : SingletonManager<UIStateManager>
 {
     private GameManager gameManager;
     private CurrencyManager currencyManager;
@@ -15,6 +15,7 @@ public class UIStateManager : MonoBehaviour
     private LightningDeityManager lightningDeityManager;
 
     [SerializeField] private GameObject normalUI;
+    [SerializeField] private GameObject terraformButton;
     [SerializeField] private GameObject terraformUI;
     [SerializeField] private TileSelectionManager tileSelectionManager;
 
@@ -32,6 +33,11 @@ public class UIStateManager : MonoBehaviour
         terraformUI.SetActive(false);
 
         gameManager.OnGameModeChanged += HandleModeChanged;
+    }
+
+    public void SetTerraformButton(bool value)
+    {
+        terraformButton.SetActive(value);
     }
 
     private void HandleModeChanged(GameModeChangedData data)

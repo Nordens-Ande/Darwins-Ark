@@ -78,6 +78,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIStateManager
   normalUI: {fileID: 0}
+  terraformButton: {fileID: 0}
   terraformUI: {fileID: 0}
   tileSelectionManager: {fileID: 0}
 --- !u!114 &8448511128006339496
