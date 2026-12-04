@@ -1154,6 +1154,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: VFXManager
       objectReference: {fileID: 0}
+    - target: {fileID: 6194481585097095291, guid: 59f365ef163a9674b93a6931c2471562, type: 3}
+      propertyPath: originalLight
+      value: 
+      objectReference: {fileID: 203844588}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
