@@ -160,7 +160,7 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
 
         rainInstances.Add(new Rain(rainRadius, tile, affectedTiles));
 
-        gameManager.ChangeMode(gameObject, GameMode.Game);
+        gameManager.ChangeMode(gameObject, gameManager.PreviousMode);
     }
 
     private void UpdateTileHighlights()

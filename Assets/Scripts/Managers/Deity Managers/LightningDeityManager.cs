@@ -109,7 +109,7 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
         }
 
         state = LightningCreationState.None;
-        gameManager.ChangeMode(gameObject, GameMode.Game);
+        gameManager.ChangeMode(gameObject, gameManager.PreviousMode);
     }
 
    

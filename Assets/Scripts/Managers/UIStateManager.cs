@@ -48,6 +48,12 @@ public class UIStateManager : SingletonManager<UIStateManager>
             terraformUI.SetActive(false);
             //disable other ui
         }
+        if(data.NewValue == GameMode.Boss)
+        {
+            normalUI.SetActive(true);
+            terraformUI.SetActive(false);
+            SetTerraformButton(true);
+        }
     }
 
     public void EnterTerraformMode()
