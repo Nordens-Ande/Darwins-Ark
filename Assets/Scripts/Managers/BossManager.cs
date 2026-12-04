@@ -23,6 +23,9 @@ public class BossManager : SingletonManager<BossManager>
     [SerializeField] GameObject bossAnimalPrefab;
     [SerializeField] GameObject bossTerraformPrefab;
 
+    [Header("UIMessageManager")]
+    [SerializeField] private UIMessageManager uiMessageManager;
+
     private List<Boss> bossList;
 
     private float reevaluateNextWaveTimer;
@@ -56,6 +59,13 @@ public class BossManager : SingletonManager<BossManager>
         //SpawnBoss(bossTerraformPrefab);
         //return;
         //
+
+        if (bossList != null && bossList.Count > 0)
+        {
+            uiMessageManager.ShowMessage();
+
+            return;
+        }
 
         if (nextWave == null) return;
         if (nextWave.Count <= 0) return;
@@ -91,6 +101,12 @@ public class BossManager : SingletonManager<BossManager>
 
         BossHealth bossHealth = boss.GetComponent<BossHealth>();
         Boss bossScript = boss.GetComponent<Boss>(); 
+
+        if (bossScript != null)
+        {
+            bossList.Add(bossScript);
+        }
+
         if (bossHealth != null)
         {
             bossHealth.OnBossDeath += BossDied;
