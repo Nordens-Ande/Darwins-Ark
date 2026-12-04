@@ -11,10 +11,19 @@ public class BiomeEffect
     private float positiveValue = 0.5f;
     private float veryPositiveValue = 1;
 
+    private BiomeType currentBiome = BiomeType.Normal;
+
+    public BiomeType CurrentBiome 
+    {
+        get => currentBiome;
+        set => currentBiome = value;
+    }
+
     //Gets the charge that should be applied for the biome for the entity. Should work by entering both plant or animal
     public float GetValueChange(BiomeType activeBiome, BiomeType entityElementType) 
     {
         BiomeValueEffect effect = ValueCharge(activeBiome, entityElementType);
+        currentBiome = activeBiome;
         float charge = GetCharge(effect);
         return charge;
         

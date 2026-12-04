@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class PopupScript : MonoBehaviour
@@ -21,13 +22,30 @@ public class PopupScript : MonoBehaviour
     [SerializeField] private RectTransform rectTransform;
     [SerializeField] private Transform target;
     [SerializeField]private Button mutateButton;
+    [SerializeField] private Button closeButton;
 
     [SerializeField] private Vector3 offset = new Vector3(3f,3f,0);
 
+    private bool isOnButton = false;
+    RectTransform buttonBox;
+
+    MousePositionManager mousePositionManager;
+
+    private void Start()
+    {
+        mousePositionManager = MousePositionManager.Instance;
+        isOnButton = false;
+    }
     public Transform Target 
     { 
         get => target;
         set => target = value;
+    }
+
+    public bool IsOnButton 
+    { 
+        get => isOnButton;
+        set => isOnButton = value;
     }
 
     // Update is called once per frame
@@ -35,6 +53,21 @@ public class PopupScript : MonoBehaviour
     {
         if (target == null || rectTransform == null) return;
         rectTransform.position = Camera.main.WorldToScreenPoint(target.position + offset);
+        //buttonBox = mutateButton.GetComponent<RectTransform>();
+
+        //Vector2 mousePos = Mouse.current.position.ReadValue();
+        //if (UnityEngine.RectTransformUtility.RectangleContainsScreenPoint(buttonBox, mousePos, Camera.main)) 
+        //{
+        //    Debug.Log(mousePos);
+        //    isOnButton = true;
+        //}
+        //else 
+        //{ 
+        //    isOnButton = false;
+        //}
+
+        
+
         //transform.rotation = Camera.main.transform.rotation;
 
     }
@@ -44,7 +77,8 @@ public class PopupScript : MonoBehaviour
         AnimalAI animal = obj.GetComponent<AnimalAI>();
         mutateButton.onClick.AddListener(animal.InvokeMutation);
         mutateButton.onClick.AddListener(ButtonClickSound);
-
+        closeButton.onClick.AddListener(animal.DestroyCurrentPopUp);
+        closeButton.onClick.AddListener(ButtonClickSound);
     }
 
     void ButtonClickSound() 
@@ -55,9 +89,9 @@ public class PopupScript : MonoBehaviour
     public void SetPopupValues(AnimalGUIInfo info) 
     {
         titleTMP.text += "Buffalo";
-        happinessTMP.text += info.Happiness.ToString();
-        hungerTMP.text += info.Hunger.ToString();
-        tiredTMP.text += info.Tired.ToString();
-        matingTMP.text += info.MatingSeason.ToString();
+        happinessTMP.text += info.Happiness.ToString() + "/100";
+        hungerTMP.text += info.Hunger.ToString() + "/100";
+        tiredTMP.text += info.Tired.ToString() + "/100";
+        matingTMP.text += info.MatingSeason.ToString() + "/100";
     }
 }

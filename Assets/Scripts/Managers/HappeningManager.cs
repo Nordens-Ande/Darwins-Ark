@@ -61,6 +61,8 @@ public class HappeningManager : SingletonManager<HappeningManager>
     private ParticleSystem fogOfWarEffect;
     VFXManager vfx;
 
+    private bool isFogOfWarActive = false;
+
 
     private bool hasPopulatedList = false;
     //Managers
@@ -72,6 +74,11 @@ public class HappeningManager : SingletonManager<HappeningManager>
     {
         get => birdlist;
         set => birdlist = value;
+    }
+    public bool IsFoWActive 
+    { 
+        get=> isFogOfWarActive;
+        set => isFogOfWarActive = value;
     }
 
     void Start()
@@ -300,6 +307,7 @@ public class FogOfWar : Happening
     //private ParticleSystem instantiatedObj = null;
     VFXManager vfxManager = VFXManager.Instance;
     ParticleSystem particleEffect;
+    HappeningManager h = HappeningManager.Instance;
 
     public FogOfWar(float intensity, float leangth, ParticleSystem effect)
     {
@@ -312,19 +320,28 @@ public class FogOfWar : Happening
     {
         if (!HasInstatiatedEffect) 
         {
+            //particleEffect = vfxManager.GetParticleSystem(VFXenum.happening_FogOfWar);
+            ////Camera cam = Camera.main;
+            //ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, cam.transform);
+            //effect.transform.SetParent(cam.transform, false);
+            //effect.transform.SetAsFirstSibling();
+            //HasInstatiatedEffect=true;
+            //ParticleSystem sys = effect;
+            //instantiatedOBJ.Add(sys);
+            ////instantiatedObj = effect;
+            ///
+
             particleEffect = vfxManager.GetParticleSystem(VFXenum.happening_FogOfWar);
-            Camera cam = Camera.main;
-            ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, cam.transform);
-            effect.transform.SetParent(cam.transform, false);
-            effect.transform.SetAsFirstSibling();
-            HasInstatiatedEffect=true;
+            ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, new Vector3(-25,0,-25), Quaternion.identity);
+            HasInstatiatedEffect = true;
             ParticleSystem sys = effect;
             instantiatedOBJ.Add(sys);
-            //instantiatedObj = effect;
+
 
         }
         if (HasInstatiatedEffect) 
         {
+            h.IsFoWActive = true;
             currentTime += Time.deltaTime;
             if (currentTime > leangth) 
             { 
@@ -344,6 +361,7 @@ public class FogOfWar : Happening
             HasInstatiatedEffect = false;
             currentTime = 0;
             Done = false;
+            h.IsFoWActive = false;
             reset = false;
         }
     }
@@ -387,7 +405,14 @@ public class EarthQuake : Happening
                     {
                         effectedTiles.Add(tile);
                         //chunk.Tiles[(int)tile.Position.x, (int)tile.Position.z].Height += UnityEngine.Random.Range(-2, 2);
-                        chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-2f, 2f));
+                        if (tilemanager.GetTile(tile.Position.x, tile.Position.z).GetHeight() > -2)
+                        {
+                            chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-2f, 2f));
+                        }
+                        else 
+                        {
+                            chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(0, 2f));
+                        }
                     }
                 }
             }
