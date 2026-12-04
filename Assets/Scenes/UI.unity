@@ -768,6 +768,10 @@ PrefabInstance:
       propertyPath: terraformUI
       value: 
       objectReference: {fileID: 1776771523}
+    - target: {fileID: 1623426267153610148, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
+      propertyPath: terraformButton
+      value: 
+      objectReference: {fileID: 1985766344}
     - target: {fileID: 2004657513669401252, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -2389,6 +2393,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1935270733}
   m_CullTransparentMesh: 1
+--- !u!1 &1985766344 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 225143892596266585, guid: 2ce8f114b90996d46900a600eeaeb66c, type: 3}
+  m_PrefabInstance: {fileID: 1341982379}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2028429419
 PrefabInstance:
   m_ObjectHideFlags: 0
