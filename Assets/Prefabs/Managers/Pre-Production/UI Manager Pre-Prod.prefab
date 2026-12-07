@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3456323649707270491}
   - component: {fileID: 2133470284312076998}
   - component: {fileID: 1623426267153610148}
+  - component: {fileID: 7796405380911597459}
   - component: {fileID: 8448511128006339496}
   m_Layer: 0
   m_Name: UI Manager Pre-Prod
@@ -78,8 +79,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIStateManager
   normalUI: {fileID: 0}
+  terraformButton: {fileID: 0}
   terraformUI: {fileID: 0}
   tileSelectionManager: {fileID: 0}
+--- !u!114 &7796405380911597459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1342489718245465309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2e6af0fc96fbde4998bddfe144d143d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIMessageManager
+  warningMessage: {fileID: 0}
 --- !u!114 &8448511128006339496
 MonoBehaviour:
   m_ObjectHideFlags: 0

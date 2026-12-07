@@ -130,6 +130,8 @@ namespace Assets.Scripts.Environment
 
             windStrength = 0;
             windDirection = Vector3.zero;
+
+            concreteTimer = 0;
         }
 
         public void SetType(TileType newType)
@@ -213,9 +215,9 @@ namespace Assets.Scripts.Environment
                     wetTimer += dt;
                 }
             }
-            if (windStrength <= 0)
+            if (windStrength >= 0)
             {
-                windStrength -= 2 * Time.deltaTime;
+                windStrength -= 2 * dt;
                 if (windStrength <= 0)
                 {
                     windStrength = 0;

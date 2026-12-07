@@ -9,6 +9,7 @@ public class WindDeityManager : SingletonManager<WindDeityManager>
 {
     private CurrencyManager currencyManager;
     private TileManager tileManager;
+    private VFXManager vFXManager;
 
     private List<Wind> activeWindInstances;
 
@@ -29,6 +30,7 @@ public class WindDeityManager : SingletonManager<WindDeityManager>
     {
         currencyManager = CurrencyManager.Instance;
         tileManager = TileManager.Instance;
+        vFXManager = VFXManager.Instance;
 
         activeWindInstances = new List<Wind>();
 
@@ -49,6 +51,10 @@ public class WindDeityManager : SingletonManager<WindDeityManager>
         direction.y = 0;
         Vector2 vec2Dir = new Vector2(direction.x, direction.z);
 
+        if(vFXManager != null)
+        {
+            vFXManager.ShakeCamera(5f, 0.03f);
+        }
         Wind wind = new Wind(FindWindStrips(anchorPoint, vec2Dir), vec2Dir, windHeight, maxWindStrength);
         activeWindInstances.Add(wind);
     }

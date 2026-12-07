@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8273554201922037955}
   - component: {fileID: 5451121601342173440}
   - component: {fileID: -6405640087756652402}
+  - component: {fileID: 6643174053571596712}
   m_Layer: 0
   m_Name: AnimalTest
   m_TagString: Untagged
@@ -30,7 +31,7 @@ Transform:
   m_GameObject: {fileID: 2488961226690007087}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.2, z: 0}
+  m_LocalPosition: {x: 0, y: -0.177, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -111,10 +112,10 @@ SphereCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
-  m_Radius: 0.5
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Radius: 0.62466335
+  m_Center: {x: -0.0005633235, y: 0.2924286, z: -0.04535079}
 --- !u!114 &5451121601342173440
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -136,7 +137,7 @@ MonoBehaviour:
   walkSpeed: 0.75
   runSpeed: 1.3
   waterSpeed: 0.5
-  damage: 10
+  damage: 20
   health: 100
   hungerDeteration: 1
   MutationRate: 1
@@ -171,6 +172,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnimalMoodIndicator
   animalAI: {fileID: 5451121601342173440}
   moodIndicator: {fileID: 8368161162473836699, guid: 37b56ac2336b3384c949da79114debf1, type: 3}
+--- !u!65 &6643174053571596712
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2488961226690007087}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.48679194, y: 0.83026475, z: 1.317452}
+  m_Center: {x: 0.013457671, y: 0.08486763, z: 0.012275219}
 --- !u!1001 &5964328718331181280
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -201,11 +223,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4840a358fa6c2004e8f626740bca61e7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.32
+      value: -0.4
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4840a358fa6c2004e8f626740bca61e7, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.21
+      value: -1.3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4840a358fa6c2004e8f626740bca61e7, type: 3}
       propertyPath: m_LocalRotation.w

@@ -103,19 +103,24 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
         
         Lightning lightning = new Lightning(material, transform, tile, affectedTiles);
         lightnings.Add(lightning);
-        LightningScreenShake();
+        if(vFXManager != null)
+        {
+            LightningScreenShake();
+        }
 
         state = LightningCreationState.None;
-        gameManager.ChangeMode(gameObject, GameMode.Game);
+        gameManager.ChangeMode(gameObject, gameManager.PreviousMode);
     }
+
+   
 
     private void LightningScreenShake()
     {
-        float basePower = 0.1f;
-        float powerRange = 0.3f;
+        float basePower = 0.15f;
+        float powerRange = 0.3f; //basePower + this = max power;
 
-        float baseTime = 0.1f;
-        float timeRange = 0.1f;
+        float baseTime = 0.15f;
+        float timeRange = 0.1f; //baseTime + this = max time;
 
         float cameraZoom = 1 - (cameraMovement.TargetZoom / cameraMovement.MaxZoom);
 

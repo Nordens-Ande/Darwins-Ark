@@ -11,17 +11,20 @@ public class BoatManager : SingletonManager<BoatManager>
 
     List<Boat> boats = new List<Boat>();
 
-    float spawnDistanceFromCenter;
-
     void Start()
     {
         tileManager = TileManager.Instance;
         islandNoise = IslandNoise.Instance;
     }
 
+    public void AddToList(Boat boat)
+    {
+        boats.Add(boat);
+    }
+
     Tile GetSpawnTile()
     {   
-        spawnDistanceFromCenter = (tileManager.ChunkGridSize.x * tileManager.ChunkSize / 2) - 6;
+        float spawnDistanceFromCenter = (tileManager.ChunkGridSize.x * tileManager.ChunkSize / 2) - 6;
         float angle = Random.Range(0, Mathf.PI * 2);
         Vector3 direction = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
         Vector3 spawnPos = direction.normalized * spawnDistanceFromCenter;
@@ -130,7 +133,7 @@ public class BoatManager : SingletonManager<BoatManager>
             if(boatScript != null)
             {
                 //boatScript.SetBoatModel(model);
-                boatScript.Initialize(beachTile, spawnTile);
+                boatScript.Initialize(beachTile, spawnTile, Boat.BoatType.DropOff);
                 boats.Add(boatScript);
             }
         }
@@ -146,6 +149,24 @@ public class BoatManager : SingletonManager<BoatManager>
 
             if(boat.BoatFinished)
             {
+                if(boat.LoadObject != null)
+                {
+                    if(boat.LoadObject is Boss boss)
+                    {
+                        if(boss == null)
+                        {
+                            Debug.Log("boss null when boss leaves with boat");
+                        }
+                        else
+                        {
+                            if(boss.IsLeaveBoat(boat))
+                            {
+                                boss.HealthScript.TakeDamage(boss.HealthScript.MaxHealth, false);
+                                boat.LoadObject.Transform.SetParent(null);
+                            }
+                        }
+                    }
+                }
                 Destroy(boat.gameObject);
                 boats.RemoveAt(i);
             }

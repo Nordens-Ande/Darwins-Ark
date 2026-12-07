@@ -16,6 +16,12 @@ public interface IBoatSpawning
 
 public class Boat : MonoBehaviour
 {
+    public enum BoatType
+    {
+        PickUp,
+        DropOff
+    }
+    
     PathFinding pathFinding;
 
     enum BoatSequence // what step of the journey we are at
@@ -29,8 +35,11 @@ public class Boat : MonoBehaviour
         Leave
     }
 
+    private BoatType type;
+
     private BoatSequence step = BoatSequence.MoveTowardsRotationTile;
     private bool boatFinished = false;
+    private bool atBeachTile = false;
 
     private Tile beachTile; // beach tile where object will be dropped off
     private Tile targetTile; // tile where the boat will stop, 1 or 2 tiles away from beach
@@ -54,6 +63,7 @@ public class Boat : MonoBehaviour
     [SerializeField] private GameObject loadPos;
     private IBoatSpawning loadObject; //object on boat, animal or boss
 
+    public bool AtBeachTile => atBeachTile;
     public bool BoatFinished => boatFinished;
     public GameObject LoadPos => loadPos;
     public Quaternion InitialRotation => initialRotation;
@@ -62,8 +72,8 @@ public class Boat : MonoBehaviour
         get => loadObject;
         set => loadObject = value;
     }
-    
-    public void Initialize(Tile beachTile, Tile startTile) // constructor called from BoatManager after a boat is instantiated
+
+    public void Initialize(Tile beachTile, Tile startTile, BoatType type) // constructor called from BoatManager after a boat is instantiated
     {
         pathFinding = new PathFinding();
         path = new List<Tile>();
@@ -71,6 +81,7 @@ public class Boat : MonoBehaviour
 
         this.beachTile = beachTile;
         this.startTile = startTile;
+        this.type = type;
         currentTile = startTile;
         targetTile = SetTargetTile();
         rotationTile = SetRotationTile();
@@ -230,6 +241,11 @@ public class Boat : MonoBehaviour
         path.Add(startTile);
     }
 
+    public void LeaveBeachTile()
+    {
+        UpdateStepFromUnload();
+    }
+
     void DecideAction()
     {
         if (step == BoatSequence.MoveTowardsRotationTile || step == BoatSequence.MoveTowardsTargetTile || step == BoatSequence.LeavingTowardsRotationTile || step == BoatSequence.Leave)
@@ -242,7 +258,10 @@ public class Boat : MonoBehaviour
         }
         else if (step == BoatSequence.AtTargetTile)
         {
-            BoatUnload();
+            if(type == BoatType.DropOff)
+            {
+                BoatUnload();
+            }
         }
     }
 
@@ -258,6 +277,7 @@ public class Boat : MonoBehaviour
             {
                 loadObject.Transform.SetParent(null);
             }
+            atBeachTile = true;
             step = BoatSequence.AtTargetTile;
         }
         else if (currentTile == rotationTile && step == BoatSequence.LeavingTowardsRotationTile)
@@ -290,7 +310,7 @@ public class Boat : MonoBehaviour
     bool CheckIfReachedNextTile(bool goingBackwards)
     {
         Vector3 toTarget = nextTile.Position - transform.position;
-
+        
         if (goingBackwards)
         {
             return Vector3.Dot(transform.forward, toTarget) >= 0f;
@@ -360,7 +380,7 @@ public class Boat : MonoBehaviour
         if(direction != Vector3.zero)
         {
             Quaternion targetRotation = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, 25f * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, 35f * Time.deltaTime);
         }
 
         transform.position = Vector3.MoveTowards(transform.position, transform.position + moveDirection, movementSpeed * Time.deltaTime);

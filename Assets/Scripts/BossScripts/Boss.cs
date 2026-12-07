@@ -16,11 +16,14 @@ public class Boss : MonoBehaviour, IBoatSpawning
     }
 
     [SerializeField] private BossType bossType;
+    [SerializeField] private GameObject boatPrefab;
 
     private BossTypeManager bossTypeManager;
 
     private TileManager tileManager = TileManager.Instance;
     private AnimalManager animalManager = AnimalManager.Instance;
+    private BoatManager boatManager = BoatManager.Instance;
+
     public Transform Transform => transform;
 
     private BossHealth healthScript;
@@ -28,7 +31,11 @@ public class Boss : MonoBehaviour, IBoatSpawning
     private PathFinding pathFinder;
     private BossMovement movementScript;
 
+    private BossLeaveState leaveState;
     private bool unloaded;
+    private bool isLeaving;
+    private bool isLoaded = false;
+    private Boat leaveBoatObject = null;
 
     //ai
     private List<BossAIState> AIStates;
@@ -52,18 +59,26 @@ public class Boss : MonoBehaviour, IBoatSpawning
         get { return closestAttackTilePath; }
         set { closestAttackTilePath = value; }
     }
+    public bool IsLeaving
+    {
+        get { return isLeaving; }
+        set { isLeaving = value; }
+    }
+    public bool IsLoaded => isLoaded;
 
+    public bool DebugScores => false;
 
-    public bool DebugScores => true;
-
-
+    void Awake()
+    {
+        healthScript = gameObject.GetComponent<BossHealth>();
+        movementScript = gameObject.GetComponent<BossMovement>();
+    }
 
     void Start()
     {
+        leaveState = new BossLeaveState();
         transform.localPosition = Vector3.zero;
         pathFinder = new PathFinding();
-        healthScript = gameObject.GetComponent<BossHealth>();
-        movementScript = gameObject.GetComponent<BossMovement>();
         movementScript.PathFinder = pathFinder;
         unloaded = false;
         sightDistanceToAnimals = 10;
@@ -105,6 +120,149 @@ public class Boss : MonoBehaviour, IBoatSpawning
         return true;
     }
 
+    public bool LoadOntoBoat()
+    {
+        transform.SetParent(leaveBoatObject.LoadPos.transform);
+        transform.localPosition = Vector3.zero;
+        transform.rotation = leaveBoatObject.LoadPos.transform.rotation;
+        isLoaded = true;
+        return true;
+    }
+
+    public bool IsLeaveBoat(Boat boat)
+    {
+        if (leaveBoatObject == null) return false;
+        if(boat == leaveBoatObject) return true;
+        return false;
+    }
+
+    private Tile GetSpawnTileForBoat()
+    {
+        float spawnDistanceFromCenter = (tileManager.ChunkGridSize.x * tileManager.ChunkSize / 2) - 6;
+        float angle = UnityEngine.Random.Range(0, Mathf.PI * 2);
+        Vector3 direction = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+        Vector3 spawnPos = direction.normalized * spawnDistanceFromCenter;
+        spawnPos = new Vector3((int)spawnPos.x, 0, (int)spawnPos.z);
+        //Debug.Log("boat spawn: " + spawnPos);
+        Tile spawnTile = tileManager.GetTile(spawnPos);
+        return spawnTile;
+    }
+
+    private Tile GetBeachTileForBoat()
+    {
+        List<Tile> possibleTiles = new List<Tile>();
+
+        foreach (Chunk chunk in tileManager.chunks)
+        {
+            foreach (Vector2Int tilePos in chunk.GetTiles(TileType.Beach))
+            {
+                float x = Mathf.Abs(tilePos.x);
+                float z = Mathf.Abs(tilePos.y);
+                Vector2Int oceanTilePos;
+                if (x > z)
+                {
+                    if (tilePos.x < 0)
+                    {
+                        oceanTilePos = new Vector2Int(tilePos.x - 1, tilePos.y);
+                    }
+                    else
+                    {
+                        oceanTilePos = new Vector2Int(tilePos.x + 1, tilePos.y);
+                    }
+
+                }
+                else
+                {
+                    if (tilePos.y < 0)
+                    {
+                        oceanTilePos = new Vector2Int(tilePos.x, tilePos.y - 1);
+                    }
+                    else
+                    {
+                        oceanTilePos = new Vector2Int(tilePos.x, tilePos.y + 1);
+                    }
+                }
+
+                Tile oceanTile = tileManager.GetTile(oceanTilePos);
+                if (oceanTile == null) continue;
+
+                if (oceanTile.Type == TileType.Ocean)
+                {
+                    possibleTiles.Add(tileManager.GetTile(tilePos.x, tilePos.y));
+                }
+            }
+        }
+
+        if (possibleTiles.Count <= 0)
+        {
+            return null;
+        }
+
+        Tile bossTile = tileManager.GetTile(transform.position);
+        if(bossTile == null)
+        {
+            return null;
+        }
+
+        List<Tile> orderedList = possibleTiles.OrderByDescending(tile => Vector2.Distance(bossTile.GridPosition, tile.GridPosition)).ToList();
+        List<Tile> path;
+        for (int i = 0; i < orderedList.Count; i++)
+        {
+            path = movementScript.PathFinder.GetPathAStar(bossTile, orderedList[i], movementScript.IsBossTraversableBeach, movementScript.MaxHeightDifference, 0);
+            if (path != null)
+            {
+                movementScript.CurrentPath = path;
+                return orderedList[i];
+            }
+        }
+
+        return null;
+    }
+
+    private Boat SpawnBoatToLeave()
+    {
+        Tile startTile = GetSpawnTileForBoat();
+        Tile beachTile = GetBeachTileForBoat(); // this also sets the bosses path to that tile
+        if (startTile == null)
+        {
+            healthScript.TakeDamage(healthScript.MaxHealth, false);
+            return null;
+        }
+        if (beachTile == null)
+        {
+            healthScript.TakeDamage(healthScript.MaxHealth, false);
+            return null;
+        }
+        Vector3 spawnPosition = startTile.Position;
+        spawnPosition.y = 0.5f;
+
+        GameObject boat = Instantiate(boatPrefab, spawnPosition, Quaternion.identity);
+        Boat boatScript = null;
+        if (boat != null)
+        {
+            boatScript = boat.GetComponent<Boat>();
+            if (boatScript != null)
+            {
+                boatScript.Initialize(beachTile, startTile, Boat.BoatType.PickUp);
+                boatManager.AddToList(boatScript);
+            }
+        }
+        return boatScript;
+
+    }
+
+    public void Leave()
+    {
+        isLeaving = true;
+        leaveBoatObject = SpawnBoatToLeave();
+        if(leaveBoatObject == null)
+        {
+            healthScript.TakeDamage(healthScript.MaxHealth, false);
+            return;
+        }
+        leaveState.Initialize(this, leaveBoatObject);
+    }
+
     List<BossAIState> EvaluateStates()
     {
         List<BossAIState> states = AIStates;
@@ -114,7 +272,18 @@ public class Boss : MonoBehaviour, IBoatSpawning
 
     void Update()
     {
-        if(!unloaded) return;
+        if(!unloaded || isLoaded) return;
+
+        if(!isLeaving && bossTypeManager.CheckToLeave())
+        {
+            Leave();
+        }
+
+        if(isLeaving && !isLoaded)
+        {
+            leaveState.Tick();
+            return;
+        }
 
         if(currentState == null) // as the boss arrives on beach, hopefully not after that (:
         {
@@ -178,6 +347,14 @@ public class Boss : MonoBehaviour, IBoatSpawning
             {
                 //Debug.Log("cant enter state " + statesOrderedByScore[i].ToString());
             }
+        }
+    }
+
+    public void OnDestroy()
+    {
+        if (leaveBoatObject != null)
+        {
+            Destroy(leaveBoatObject.gameObject);
         }
     }
 }

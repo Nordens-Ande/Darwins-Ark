@@ -101,7 +101,7 @@ public class WindCreationManager : MonoBehaviour
         initialTile = null;
         directionTile = null;
         state = WindCreationState.None;
-        gameManager.ChangeMode(gameObject, GameMode.Game);
+        gameManager.ChangeMode(gameObject, gameManager.PreviousMode);
     }
 
     public void SetGridVisible(bool visible)

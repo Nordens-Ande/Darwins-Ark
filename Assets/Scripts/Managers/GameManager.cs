@@ -9,9 +9,14 @@ namespace Assets.Scripts.Managers
     {
         [SerializeField, ReadOnly] private GameState currentState = GameState.Playing;
         [SerializeField, ReadOnly] private GameMode currentMode = GameMode.Game;
-
+        [SerializeField, ReadOnly] private GameMode previousMode = GameMode.Game;
         public GameState CurrentState => currentState;
         public GameMode CurrentMode => currentMode;
+        public GameMode PreviousMode
+        {
+            get => previousMode;
+            set => previousMode = value;
+        }
 
         public event Action<GameStateChangedData> OnGameStateChanged;
         public event Action<GameModeChangedData> OnGameModeChanged;
@@ -42,7 +47,7 @@ namespace Assets.Scripts.Managers
                 return false;
             }
 
-            GameMode previousMode = currentMode;
+            previousMode = currentMode;
             currentMode = newMode;
 
             OnGameModeChanged?.Invoke(new GameModeChangedData(source, previousMode, newMode));

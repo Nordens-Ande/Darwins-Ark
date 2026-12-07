@@ -3,60 +3,65 @@ using UnityEngine;
 
 public class InventoryUI : MonoBehaviour
 {
-    [SerializeField] private Transform gridParent;
-    [SerializeField] private GameObject slotPrefab;
+    [SerializeField] private Transform seedGridParent;
+    [SerializeField] private GameObject seedDropdownPrefab;
 
     private Inventory inventory;
 
-    private List<InventorySlotUI> slotUIs =
-        new List<InventorySlotUI>();
-
     private void Start()
     {
+        if (SeedManager.Instance == null)
+        {
+            Debug.LogError("SeedManager.Instance is null!");
+            return;
+        }
+
+        if (InventoryManager.Instance == null ||
+            InventoryManager.Instance.playerInventory == null)
+        {
+            Debug.LogError("Player inventory could not be found!");
+            return;
+        }
+
         inventory = InventoryManager.Instance.playerInventory;
 
-        CreateSlots();
-        RefreshInventory();
-
-        inventory.OnInventoryChanged += RefreshInventory;
+        CreateSeedGrid();
     }
 
-    private void OnDestroy()
+    private void CreateSeedGrid()
     {
-        if (inventory != null)
+        List<Seed> seeds = SeedManager.Instance.AllSeeds;
+
+        Debug.Log("Creating grid with " + seeds.Count + " seeds.");
+
+        foreach (Seed seed in seeds)
         {
-            inventory.OnInventoryChanged -= RefreshInventory;
-        }
-    }
+            GameObject dropdownObject =
+                Instantiate(
+                    seedDropdownPrefab,
+                    seedGridParent
+                );
 
-    private void CreateSlots()
-    {
-        foreach (Transform child in gridParent)
-        {
-            Destroy(child.gameObject);
-        }
+            SeedDropdownUI dropdown =
+                dropdownObject.GetComponent<SeedDropdownUI>();
 
-        slotUIs.Clear();
+            if (dropdown == null)
+            {
+                Debug.LogError(
+                    "SeedDropdownPrefab does not have SeedDropdownUI!"
+                );
 
-        for (int i = 0; i < inventory.MaxSlots; i++)
-        {
-            GameObject newSlot =
-                Instantiate(slotPrefab, gridParent);
+                continue;
+            }
 
-            InventorySlotUI slotUI =
-                newSlot.GetComponent<InventorySlotUI>();
+            dropdown.Setup(
+                seed,
+                inventory
+            );
 
-            slotUIs.Add(slotUI);
-        }
-    }
-
-    public void RefreshInventory()
-    {
-        for (int i = 0; i < slotUIs.Count; i++)
-        {
-
-            slotUIs[i].SetSlot(
-                inventory.Slots[i]
+            Debug.Log(
+                "Created dropdown for: " +
+                seed.SeedName
             );
         }
     }

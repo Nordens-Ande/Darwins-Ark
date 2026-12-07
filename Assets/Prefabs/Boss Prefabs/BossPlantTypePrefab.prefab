@@ -54,6 +54,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Boss
   bossType: 0
+  boatPrefab: {fileID: 2619492436767295197, guid: bfe217e51e0b7ee4ab5362d0c4f5d43b, type: 3}
   currentState: {fileID: 0}
   sightDistanceToAnimals: 0
   sightDistanceToTiles: 0

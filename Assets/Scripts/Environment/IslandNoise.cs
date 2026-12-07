@@ -92,16 +92,22 @@ namespace Assets.Scripts.Environment
             UnityEngine.Random.InitState(seed);
         }
 
-        void Start()
+        //void Start()
+        //{
+        //    tileManager = TileManager.Instance;
+        //    lakeGenerator = LakeGenerator.Instance;
+
+        //    //if (seed < 0)
+        //    //{
+        //    //    //seed = (int)System.DateTime.Now.Ticks;
+        //    //    seed = UnityEngine.Random.Range(short.MinValue, short.MaxValue);
+        //    //}
+        //}
+        public void Initialize()
         {
             tileManager = TileManager.Instance;
             lakeGenerator = LakeGenerator.Instance;
 
-            //if (seed < 0)
-            //{
-            //    //seed = (int)System.DateTime.Now.Ticks;
-            //    seed = UnityEngine.Random.Range(short.MinValue, short.MaxValue);
-            //}
         }
 
         // Update is called once per frame
