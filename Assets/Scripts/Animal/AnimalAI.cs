@@ -593,7 +593,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             if (!hasSetPath)
             {
                 Vector3 temp = FindWalkPoint();
-                if(temp == Vector3.zero) 
+                if(temp == Vector3.zero || temp == null) 
                 {
                     hasSetPath = false;
                     isIdle = true;
@@ -602,6 +602,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                     return;
 
                 }
+                walkPoint = temp;
                 activePath = PathfindingMovement(temp);
                 if (activePath != null)
                 {
@@ -861,6 +862,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 return;
 
             }
+            walkPoint = temp;
             activePath = PathfindingMovement(temp);
             if (activePath != null)
             {
@@ -1042,7 +1044,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             //activePath.Clear();
             vfxManager.UnSubscribe_StopContiniousPlay(this.gameObject);
             Vector3 temp = bossPosition;
-
+            walkPoint = temp;
             activePath = PathfindingMovement(temp);
             if (activePath != null)
             {
@@ -1384,7 +1386,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 {
                     bubblePopup.Target = this.gameObject.transform;
                     bubblePopup.AddAnimalToButton(this.gameObject);
-                    bubblePopup.SetPopupValues(displayInfo);
+                    string state = GetCurrentState();
+                    bubblePopup.SetPopupValues(displayInfo, state);
                 }
                 HasPopupBubble = true;
                 currentPopUpBubble = bubble;
@@ -1400,6 +1403,39 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         //    }
         //    HasPopupBubble= false;
         //}
+    }
+
+    string GetCurrentState() 
+    { 
+        if(Happiness < 20) 
+        {
+            return "Unhappy";
+        }
+        else if(bossThreat > 1) 
+        {
+            return "Attacking";
+        }
+        else if(hunger > 50) 
+        {
+            return "Searching for Food";
+        }
+        else if(matingSeason > 69) 
+        {
+            return "Mating call";
+        }
+        else if(tired > 60) 
+        {
+            return "Is sleepy";
+        }
+        else if(Happiness > 70)
+        {
+            return "Happy";
+        }
+        else 
+        {
+            return "Looking around";
+        }
+
     }
 
     public void DestroyCurrentPopUp() 
