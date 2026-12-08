@@ -1,6 +1,7 @@
 using Assets.Enums.GameTransitions;
 using Assets.Scripts.Events.Data;
 using Assets.Scripts.Managers;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace Assets.Scripts.Environment
 {
     public class TerraformManager : SingletonManager<TerraformManager>
     {
+        private GameManager gameManager;
         private TileManager tileManager;
         private TileSelectionManager tileSelectionManager;
 
@@ -18,15 +20,30 @@ namespace Assets.Scripts.Environment
         [SerializeField, ReadOnly] private bool isActive = false;
         [SerializeField, ReadOnly] private bool modifySelectionEnabled = false;
 
+        private List<Chunk> chunksModified = new List<Chunk>();
+        public event Action<Chunk[]> ChunksModified;
+
         void Start()
         {
             tileManager = TileManager.Instance;
             tileSelectionManager = TileSelectionManager.Instance;
-            GameManager gameManager = GameManager.Instance;
+            gameManager = GameManager.Instance;
 
-            gameManager.OnGameModeChanged += HandleModeChanged;
+            //gameManager.OnGameModeChanged += HandleModeChanged;
 
             HandleModeChanged(new GameModeChangedData(gameObject, GameMode.Game, gameManager.CurrentMode));
+        }
+
+        private void OnEnable()
+        {
+            gameManager.OnGameModeChanged += HandleModeChanged;
+            tileManager.ChunksCleaned += HandleChunksCleaned;
+        }
+
+        private void OnDisable()
+        {
+            gameManager.OnGameModeChanged -= HandleModeChanged;
+            tileManager.ChunksCleaned -= HandleChunksCleaned;
         }
 
         // Update is called once per frame
@@ -37,13 +54,33 @@ namespace Assets.Scripts.Environment
         }
 
 
+        private void HandleChunksCleaned(Chunk[] chunksCleaned)
+        {
+            foreach (Chunk chunk in chunksCleaned)
+            {
+                if (!chunksModified.Contains(chunk))
+                    chunksModified.Add(chunk);
+            }
+        }
+
         private void HandleModeChanged(GameModeChangedData data)
         {
-            isActive = data.NewValue switch
+            //isActive = data.NewValue switch
+            //{
+            //    GameMode.Terraform => true,
+            //    _ => false
+            //};
+
+            if (data.NewValue == GameMode.Terraform)
             {
-                GameMode.Terraform => true,
-                _ => false
-            };
+                isActive = true;
+                chunksModified.Clear();
+            }
+            else if (data.PreviousValue == GameMode.Terraform)
+            {
+                isActive = false;
+                ChunksModified.Invoke(chunksModified.ToArray());
+            }
         }
 
 

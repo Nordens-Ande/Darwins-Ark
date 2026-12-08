@@ -74,6 +74,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     //Manager instances 
     private TileManager tileManager;
+    private TerraformManager terraformManager;
     private MutationManager mutationManager;
     private AnimalManager animalManager;
     private SoundManager soundManager;
@@ -298,6 +299,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         initialValues = new AnimalGUIInfo(walkSpeed, runSpeed, damage, health, hungerDeteration, MutationRate, hunger, bossThreat, Happiness, matingSeason, tired);
         currentValues = initialValues;
         tileManager = TileManager.Instance;
+        terraformManager = TerraformManager.Instance;
         mutationManager = MutationManager.Instance;
         animalManager = AnimalManager.Instance;
         soundManager = SoundManager.Instance;
@@ -318,7 +320,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         activePath = new List<Tile>();
         pathFinder = new PathFinding();
 
+        // Now we listen for the terraform event as well, this is only called once. And we should only listen for ChunksCleaned while we are fighting the boss
         tileManager.ChunksCleaned += IslandIsTerraformed;
+        terraformManager.ChunksModified += IslandIsTerraformed;
+        
         lightningDeityManager.OnLightningTriggered += HitByLightning; //Added as subscriber to lightning
         biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
         if(happeningsManager != null)
@@ -557,7 +562,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     }
 
     void IslandIsTerraformed(Chunk[] chunks) 
-    { 
+    {
+        if (gameManager.CurrentMode == GameMode.Terraform)
+            return;
+
         if(walkPoint != null) 
         {
             activePath = PathfindingMovement(walkPoint);
