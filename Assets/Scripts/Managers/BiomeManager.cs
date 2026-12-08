@@ -389,7 +389,8 @@ namespace Assets.Scripts.Environment
         {
             Tile tile = GetTileAt(gridPos);
             if (tile == null) return false;
-            if (tile.Type != TileType.Grass) return false;
+            // changed back to beach and ocean because concrete, river, grass and lake has to be able to convert
+            if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach) return false; 
 
             return GetBiome(gridPos) == source;
         }
