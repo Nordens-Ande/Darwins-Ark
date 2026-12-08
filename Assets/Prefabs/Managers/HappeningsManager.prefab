@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2276551989686499329
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6607589851295797748}
+  - component: {fileID: 3728589427800294098}
+  m_Layer: 0
+  m_Name: HappeningsManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6607589851295797748
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2276551989686499329}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3728589427800294098
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2276551989686499329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cee3aef21380a924e8d206cf27bc50dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HappeningManager
+  internalClockCycle: 0
+  currentClockCycle: 0
+  clockSpeed: 1
+  setIntervalSpeed: 1
+  RandomHappeningInterval: 0
+  minRandomInterval: 0
+  maxRandomInterval: 0
+  birdPrefab: {fileID: 557521439057833078, guid: 56194e7efa5aee24a9ebf501e74b0dc4, type: 3}
+  birdAmount: 8
+  intensity: 0
+  leangth: 20
+  amountEffectedTiles: 35
+  effectedPlants: 1
+  plantsWithDrought: 2
+  droughtEffect: 1
+  happeningInfo: {fileID: 7570840363081600429, guid: de9b6f5741270d44ea7e60008a3bad54, type: 3}
+  activeCanvas: {fileID: 0}
+  DebugModeActive: 0
+  triggerBirdAttack: 0
+  triggerFogOfWar: 0
+  triggerEartquake: 0
+  triggerWildFire: 0
+  triggerDrought: 0

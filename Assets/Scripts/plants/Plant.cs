@@ -35,10 +35,28 @@ public class Plant : MonoBehaviour
     [SerializeField] GameObject grownPrefab;
     [Space]
 
+    private PlantValues initialValues;
+    private PlantValues currentValues;
+    private BiomeType effectType = BiomeType.Normal;
 
+    public PlantValues InitialValues 
+    { 
+        get => initialValues; 
+        set => initialValues = value;
+    }
 
+    public PlantValues CurrentValues 
+    { 
+        get => currentValues; 
+        set => currentValues = value;
+    }
+    public BiomeType EffectType 
+    {
+        get => effectType; 
+        set => effectType = value;
+    }
 
-
+    BiomeManager biomeManager;
 
     private GameObject currentModelInstance; // this is the model currently used for the plant
     public Tile CurrentTile => currentTile; // this is the tile that the plant is currently on
@@ -54,10 +72,13 @@ public class Plant : MonoBehaviour
 
     void Start()
     {
+        biomeManager = BiomeManager.Instance;
         PlantParticleSystem particleSystem = gameObject.GetComponent<PlantParticleSystem>();
         if (particleSystem == null) gameObject.AddComponent<PlantParticleSystem>();
-
+        initialValues = new PlantValues(health, IsCloseToWaterRange, GrowthSpeed, PlantSmellRadius);
+        CurrentValues = initialValues;
         updateVisulas();
+        biomeManager.OnBiomeChange += OnBiomeChangePlant;
     }
 
     private void Update()
@@ -238,58 +259,35 @@ public class Plant : MonoBehaviour
         Vector2Int plantPos = currentTile.GridPosition;
         Vector2Int targetPos = targetTile.GridPosition;
 
-        // Normal smell around the plant
-        float distance =
-            Vector2Int.Distance(plantPos, targetPos);
+        Vector3 directionToTargetTile = new Vector3(targetPos.x, 0, targetPos.y) - new Vector3(plantPos.x, 0, plantPos.y);
+        float distance = Vector2Int.Distance(plantPos, targetPos);
 
-        float normalStrength = 0f;
+        float strength = 0f;
 
         if (distance <= PlantSmellRadius)
         {
-            normalStrength = 
-                1f - (distance / PlantSmellRadius);
+            strength = 1f - (distance / PlantSmellRadius);
         }
 
-        // No wind
-        if (WindDeityManager.Instance == null)
-            return normalStrength;
-
-        Vector3 windDirection =
-            currentTile.WindDirection;
-
-        //int windLength =
-        //    WindDeityManager.Instance.WindLength;
-
-        float windStrength = 0f;
-
-        // Check every tile along the wind path
-
-        //for (int i = 1; i <= windLength; i++)
-        //{
-        //    Vector2Int windTile =
-        //        plantPos + windDirection * i;
-
-        //    if (targetPos == windTile)
-        //    {
-        //        windStrength =
-        //            1f - ((float)i / (windLength + 1));
-
-        //        break;
-        //    }
-        //}
-
-        return Mathf.Max(
-            normalStrength,
-            windStrength
-            );
+        if (currentTile.WindStrength > 0f && distance > 0f)
+        {
+            float alignment = Vector3.Dot(currentTile.WindDirection, directionToTargetTile.normalized);
+            strength += alignment * currentTile.WindStrength;
+        }
+        
+        return Mathf.Max(strength, 0f);
     }
 
+    public void OnBiomeChangePlant(BiomeType type) 
+    {
+        float charge = biomeManager.BiomeEffect.GetValueChange(type, effectType);
+        biomeManager.BiomeEffect.ResetPlantValue(charge, this);
+    }
 
-
-
-
-
-
+    public void NewInitialValues(float health, float isclosetowaterrange, float growthspeed, float plantsmellradius) 
+    {
+        initialValues = new PlantValues(health, isclosetowaterrange, growthspeed, plantsmellradius);
+    }
 
     ///////////////////// <summary>
     ///////////////////// This is where getters are loctaed

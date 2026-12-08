@@ -4,15 +4,18 @@ using UnityEngine.Audio;
 
 using System.Collections.Generic;
 using System.Collections;
+using Assets.Scripts.Environment;
 
 public class SoundManager : SingletonManager<SoundManager>
 {
 
     //public static SoundManager Instance = null;
-    [SerializeField] private AudioClip backgroundMusic;
+    [SerializeField] private AudioClip backgroundMusic = null;
     [SerializeField] private AudioSource backgroundMusicPlayer; //Where the backgroundmusic will be played 
     [SerializeField] private List<AudioClip> backgroundMusicList = new List<AudioClip>();
-    private List<AudioClip> tempBackgroundList = new List<AudioClip>();
+    [SerializeField] private List<AudioClip> fireBackgroundList = new List<AudioClip>();
+    [SerializeField] private List<AudioClip> iceBackgroundList = new List<AudioClip>();
+    [SerializeField]private List<AudioClip> tempBackgroundList = new List<AudioClip>();
     [SerializeField] private int silenceOffsetMin = 5;
     [SerializeField] private int silenceOffsetMax = 20;
     private bool backgroundMusicIsPlaying = false;
@@ -20,7 +23,7 @@ public class SoundManager : SingletonManager<SoundManager>
     private float currentSongLeangth = 0;
     private float songLeangthMax;
 
-    [SerializeField] private bool debugMusicShuffleSkip = false;
+    [SerializeField] private bool PlayNextSong = false;
 
     //List that holds all the audio in form of scriptable objects created 
     [SerializeField] private List<SO_SoundEffect> soundEffectsList;
@@ -31,8 +34,18 @@ public class SoundManager : SingletonManager<SoundManager>
     //Dictonary for mixertype, used in Playsoundeffectscript
     [SerializeField] private Dictionary<MixerType, AudioMixerGroup> mixerIndex = new Dictionary<MixerType, AudioMixerGroup>();
 
+    private BiomeManager biomeManager;
+
     private void Start()
     {
+        biomeManager = BiomeManager.Instance;
+
+        if(iceBackgroundList.Count > 0 && fireBackgroundList.Count > 0) 
+        {
+            biomeManager.OnBiomeChange += OnBiomeChangeSound;
+        }
+
+        tempBackgroundList.AddRange(backgroundMusicList);
         foreach (SO_SoundEffect audio in soundEffectsList)
         {
             if (audio.Clip == null) continue;
@@ -42,11 +55,11 @@ public class SoundManager : SingletonManager<SoundManager>
         InstantiateShuffle();
     }
 
+
     void InstantiateShuffle() 
     {
         isShuffling = true;
         songLeangthMax = backgroundMusic.length;
-        tempBackgroundList.AddRange(backgroundMusicList);
         StartCoroutine(ShuffleSongs());
         ShuffleBackgroundMusic();
         //StartBackgroundMusic(1f);
@@ -67,7 +80,7 @@ public class SoundManager : SingletonManager<SoundManager>
                 isShuffling = true;
                 backgroundMusicIsPlaying = false;
                 currentSongLeangth = 0;
-                StopBackgroundMusic();
+                //StopBackgroundMusic();
                 StartCoroutine(ShuffleSongs());
 
             }
@@ -75,9 +88,32 @@ public class SoundManager : SingletonManager<SoundManager>
         }
     }
 
+    public void OnBiomeChangeSound(BiomeType type) 
+    {
+        if (type == BiomeType.fire)
+        {
+            isShuffling = true;
+            tempBackgroundList.Clear();
+            tempBackgroundList.AddRange(fireBackgroundList);
+            StartCoroutine(ShuffleSongs());
+        }
+        else if (type == BiomeType.Ice) 
+        {
+            isShuffling = true;
+            tempBackgroundList.Clear();
+            tempBackgroundList.AddRange(iceBackgroundList);
+            StartCoroutine(ShuffleSongs());
+        }
+        else 
+        {
+            return;
+        }
+    }
+
     IEnumerator ShuffleSongs() 
     {
         tempBackgroundList.Remove(backgroundMusic);
+        StopBackgroundMusic();
 
         yield return new WaitForSeconds(Random.Range(silenceOffsetMin, silenceOffsetMax));
 
@@ -97,7 +133,7 @@ public class SoundManager : SingletonManager<SoundManager>
             backgroundMusic = clip;
             songLeangthMax = clip.length;
             StartBackgroundMusic(1f);
-            backgroundMusicIsPlaying = false;
+            backgroundMusicIsPlaying = true;
             isShuffling = false;
         }
 
@@ -172,10 +208,20 @@ public class SoundManager : SingletonManager<SoundManager>
     //OBS used in PlaySOundEffectAtVec3
     private void InstantiateSoundEffect(GameObject source, AudioClip clip, float volume) 
     { 
-        Instantiate(source);
+        //GameObject obj = Instantiate(source);
         AudioSource audio = source.GetComponent<AudioSource>();
         audio.PlayOneShot(clip);
-        Destroy(source);
+        //Destroy(source.gameObject);
+        StartCoroutine(DestroySoundAfter(source, audio));
+    }
+
+    IEnumerator DestroySoundAfter(GameObject obj, AudioSource source) 
+    {
+        while(source.isPlaying) 
+        {
+            yield return null;
+        }
+        Destroy(obj);
     }
 
     //When eventsystem is implemented this method can subscribe to it 
@@ -205,10 +251,10 @@ public class SoundManager : SingletonManager<SoundManager>
     {
         ShuffleBackgroundMusic();
 
-        if (debugMusicShuffleSkip) 
-        { 
-            currentSongLeangth = songLeangthMax;
-            debugMusicShuffleSkip = false;
+        if (PlayNextSong) 
+        {
+            InstantiateShuffle();
+            PlayNextSong = false;
         }
     }
 }

@@ -11,7 +11,6 @@ using UnityEngine.InputSystem;
 
 public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
 {
-
     private TileManager tileManager;
     private InventoryManager inventoryManager;
 
@@ -157,6 +156,12 @@ public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
         if (targetTile.HasPlant)
         {
             Debug.Log("This tile already has a plant.");
+            return;
+        }
+
+        if (targetTile.IsConcrete || targetTile.IsWater || targetTile.IsBeach)
+        {
+            Debug.Log("Cannot plant on concrete, water, or beach.");
             return;
         }
 

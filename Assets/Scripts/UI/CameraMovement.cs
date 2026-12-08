@@ -24,7 +24,7 @@ public class CameraMovement : MonoBehaviour
     [SerializeField] private float maxSpeed = 40f;
     [SerializeField] private float zoomModifer = 3.0f; // final speed multiplication
     [SerializeField] private float cameraBoundsMargin = 10f; // how far outside the island the camera can go before it stops moving
-    [SerializeField] private Vector2 camerBoundsOffset = new Vector2(0, -10);
+    [SerializeField] private Vector2 camerBoundsOffset = new Vector2(0, 0);
     [Space]
     [Header("Zoom Settings")]
     [SerializeField] private float zoomSpeed = 40f;
@@ -55,9 +55,14 @@ public class CameraMovement : MonoBehaviour
 
     private bool isLerpingToTarget = false; // Flag to indicate if the camera is currently lerping to a target position
 
+    public float MaxZoom => maxZoom;
+    public float MinZoom => minZoom;
+    public float TargetZoom => targetZoom;
 
     private void Awake()
-    {
+    {   
+        Instance = this;
+
         // if we've not assigned input action in the inspector
         if (inputActionsAsset != null)
         {
@@ -281,23 +286,21 @@ public class CameraMovement : MonoBehaviour
 
     private Vector3 GetClampedPosition(Vector3 position)
     {
-        //if (tileManager != null)
-        //{
-        //    int chunkSize = tileManager.ChunkSize;
-        //    Vector2Int gridSize = tileManager.ChunkGridSize;
+        if (noise == null) return position;
 
-        //    
-        //}
-        if (noise != null)
-        {
-            float radius = noise.MaxIslandRadius;
-            
+        // where the camera looks at ground level (y = 0) from this position
+        Ray ray = new Ray(position, transform.forward);
+        Plane ground = new Plane(Vector3.up, Vector3.zero);
+        if (!ground.Raycast(ray, out float enter)) return position;
 
-            position.x = Mathf.Clamp(position.x, -radius - cameraBoundsMargin + camerBoundsOffset.x, radius + cameraBoundsMargin + camerBoundsOffset.x);
-            position.z = Mathf.Clamp(position.z, -radius - cameraBoundsMargin + camerBoundsOffset.y, radius + cameraBoundsMargin + camerBoundsOffset.y);
-        }
+        Vector3 focus = ray.GetPoint(enter);
+        Vector3 offset = position - focus;
 
-        return position;
+        float limit = noise.MaxIslandRadius + cameraBoundsMargin;
+        focus.x = Mathf.Clamp(focus.x, -limit, limit);
+        focus.z = Mathf.Clamp(focus.z, -limit, limit);
+
+        return focus + offset;
     }
 
 
@@ -317,7 +320,14 @@ public class CameraMovement : MonoBehaviour
 
         // get the target world position and clamp it to the island bounds
         targetWorldPosition.y = 0f; // we assume ground is y=0
-        targetWorldPosition = GetClampedPosition(targetWorldPosition);
+        //targetWorldPosition = GetClampedPosition(targetWorldPosition);
+        if (noise != null)
+        {
+            float limit = noise.MaxIslandRadius + cameraBoundsMargin;
+            targetWorldPosition.x = Mathf.Clamp(targetWorldPosition.x, -limit, limit);
+            targetWorldPosition.z = Mathf.Clamp(targetWorldPosition.z, -limit, limit);
+        }
+
 
         // calculate the target camera position based on the target world position and the current offset
         Vector3 startPos = transform.position;

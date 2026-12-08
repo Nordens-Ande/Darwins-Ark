@@ -22,6 +22,7 @@ public class GeneralVisualSelection : MonoBehaviour
 
     [Header("What can be selected")]
     [SerializeField] string targetCanvasName = "Canvas"; // name of the canvas gameobject in the scene
+    [SerializeField] string selectableTag = "Selectable"; // tag that the selectable UI elements must have
     [SerializeField] bool preferClickHandler = true; // if true, when clicking on a button we select the button instead of the text inside it
 
     [Header("Debug")]
@@ -201,18 +202,27 @@ public class GeneralVisualSelection : MonoBehaviour
         if (!clicked.transform.IsChildOf(targetCanvas.transform))
             return;
 
-        // if we click the text on a button we want the button
-        if (preferClickHandler)
-        {
-            GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(clicked);
-            if (handler != null && handler.transform.IsChildOf(targetCanvas.transform))
-            {
-                clicked = handler;
-            }
-        }
+        // walk up from what we clicked until we find something tagged as selectable
+        GameObject selectable = FindSelectableParent(clicked);
+        if (selectable == null)
+            return; // clicked UI that isn't selectable, keep the current selection
 
-        SelectObject(clicked);
+        SelectObject(selectable);
     }
+
+
+    GameObject FindSelectableParent(GameObject start)
+    {
+        Transform t = start.transform;
+        while (t != null && t.IsChildOf(targetCanvas.transform))
+        {
+            if (t.CompareTag(selectableTag))
+                return t.gameObject;
+            t = t.parent;
+        }
+        return null;
+    }
+
 
 
     // save the object and put the marker on it
@@ -272,6 +282,8 @@ public class GeneralVisualSelection : MonoBehaviour
     {
         if (selectionRect == null || target == null)
             return;
+
+       
 
         // if the target is in a camera canvas we need that camera to get the screen position
         Camera targetCamera = null;

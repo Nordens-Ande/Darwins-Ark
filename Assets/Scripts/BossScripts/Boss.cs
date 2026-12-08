@@ -8,8 +8,22 @@ using Unity.VisualScripting;
 
 public class Boss : MonoBehaviour, IBoatSpawning
 {
+    private enum BossType
+    {
+        Plant,
+        Animal,
+        Terraform
+    }
+
+    [SerializeField] private BossType bossType;
+    [SerializeField] private GameObject boatPrefab;
+
+    private BossTypeManager bossTypeManager;
+
     private TileManager tileManager = TileManager.Instance;
     private AnimalManager animalManager = AnimalManager.Instance;
+    private BoatManager boatManager = BoatManager.Instance;
+
     public Transform Transform => transform;
 
     private BossHealth healthScript;
@@ -17,44 +31,78 @@ public class Boss : MonoBehaviour, IBoatSpawning
     private PathFinding pathFinder;
     private BossMovement movementScript;
 
+    private BossLeaveState leaveState;
     private bool unloaded;
+    private bool isLeaving;
+    private bool isLoaded = false;
+    private Boat leaveBoatObject = null;
 
     //ai
-    [SerializeReference]
     private List<BossAIState> AIStates;
     [SerializeField, ReadOnly] private BossAIState currentState;
-    
-    private float sightDistanceToAnimals;
-    private float sightDistanceToTiles;
-    private float attackTime;
 
-    private List<Tile> closestAttackTilePath; //used to cache the path to the closest plant, river or animal, minimizes A star pathfinding calls #optimization
+    [SerializeField] private float sightDistanceToAnimals;
+    [SerializeField] private float sightDistanceToTiles;
+    [SerializeField] private float attackTime;
 
+    private List<Tile> closestAttackTilePath; //used to cache the path to the closest plant, river or animal, decreases A star pathfinding calls #optimization
+
+    public BossTypeManager BossTypeManager => bossTypeManager;
     public PathFinding PathFinder => pathFinder;
     public BossHealth HealthScript => healthScript;
     public BossMovement MovementScript => movementScript;
     public float SightDistanceToAnimals => sightDistanceToAnimals;
     public float SightDistanceToTiles => sightDistanceToTiles;
     public float AttackTime => attackTime;
-    public List<Tile> ClosestAttackTilePath => closestAttackTilePath;
+    public List<Tile> ClosestAttackTilePath
+    {
+        get { return closestAttackTilePath; }
+        set { closestAttackTilePath = value; }
+    }
+    public bool IsLeaving
+    {
+        get { return isLeaving; }
+        set { isLeaving = value; }
+    }
+    public bool IsLoaded => isLoaded;
 
+    public bool DebugScores => false;
 
-    public bool DebugScores => true;
-
-
+    void Awake()
+    {
+        healthScript = gameObject.GetComponent<BossHealth>();
+        movementScript = gameObject.GetComponent<BossMovement>();
+    }
 
     void Start()
     {
+        leaveState = new BossLeaveState();
         transform.localPosition = Vector3.zero;
         pathFinder = new PathFinding();
-        healthScript = gameObject.GetComponent<BossHealth>();
-        movementScript = gameObject.GetComponent<BossMovement>();
         movementScript.PathFinder = pathFinder;
         unloaded = false;
         sightDistanceToAnimals = 10;
         sightDistanceToTiles = 20;
         attackTime = 3;
 
+        switch(bossType)
+        {
+            case BossType.Plant:
+                bossTypeManager = gameObject.GetComponent<BossPlantManager>();
+                break;
+
+            case BossType.Animal:
+                bossTypeManager = gameObject.GetComponent<BossAnimalManager>();
+                break;
+
+            case BossType.Terraform:
+                bossTypeManager = gameObject.GetComponent<BossTerraManager>();
+                break;
+        }
+
+        bossTypeManager.Initialize(this);
+
+        AIStates = gameObject.GetComponents<BossAIState>().ToList();
         if(AIStates == null)
             AIStates = new List<BossAIState>();
 
@@ -72,112 +120,147 @@ public class Boss : MonoBehaviour, IBoatSpawning
         return true;
     }
 
-    List<Tile> FindAllTilesWithPlants()
+    public bool LoadOntoBoat()
     {
-        List<Tile> tilesWithPlants = new List<Tile>();
-        foreach(Chunk chunk in tileManager.chunks)
+        transform.SetParent(leaveBoatObject.LoadPos.transform);
+        transform.localPosition = Vector3.zero;
+        transform.rotation = leaveBoatObject.LoadPos.transform.rotation;
+        isLoaded = true;
+        return true;
+    }
+
+    public bool IsLeaveBoat(Boat boat)
+    {
+        if (leaveBoatObject == null) return false;
+        if(boat == leaveBoatObject) return true;
+        return false;
+    }
+
+    private Tile GetSpawnTileForBoat()
+    {
+        float spawnDistanceFromCenter = (tileManager.ChunkGridSize.x * tileManager.ChunkSize / 2) - 6;
+        float angle = UnityEngine.Random.Range(0, Mathf.PI * 2);
+        Vector3 direction = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+        Vector3 spawnPos = direction.normalized * spawnDistanceFromCenter;
+        spawnPos = new Vector3((int)spawnPos.x, 0, (int)spawnPos.z);
+        //Debug.Log("boat spawn: " + spawnPos);
+        Tile spawnTile = tileManager.GetTile(spawnPos);
+        return spawnTile;
+    }
+
+    private Tile GetBeachTileForBoat()
+    {
+        List<Tile> possibleTiles = new List<Tile>();
+
+        foreach (Chunk chunk in tileManager.chunks)
         {
-            foreach(Tile tile in chunk.Tiles)
+            foreach (Vector2Int tilePos in chunk.GetTiles(TileType.Beach))
             {
-                if(tile.HasPlant)
+                float x = Mathf.Abs(tilePos.x);
+                float z = Mathf.Abs(tilePos.y);
+                Vector2Int oceanTilePos;
+                if (x > z)
                 {
-                    tilesWithPlants.Add(tile);
+                    if (tilePos.x < 0)
+                    {
+                        oceanTilePos = new Vector2Int(tilePos.x - 1, tilePos.y);
+                    }
+                    else
+                    {
+                        oceanTilePos = new Vector2Int(tilePos.x + 1, tilePos.y);
+                    }
+
+                }
+                else
+                {
+                    if (tilePos.y < 0)
+                    {
+                        oceanTilePos = new Vector2Int(tilePos.x, tilePos.y - 1);
+                    }
+                    else
+                    {
+                        oceanTilePos = new Vector2Int(tilePos.x, tilePos.y + 1);
+                    }
+                }
+
+                Tile oceanTile = tileManager.GetTile(oceanTilePos);
+                if (oceanTile == null) continue;
+
+                if (oceanTile.Type == TileType.Ocean)
+                {
+                    possibleTiles.Add(tileManager.GetTile(tilePos.x, tilePos.y));
                 }
             }
         }
-        //Debug.Log("tile with plants: " + tilesWithPlants.Count);
-        return tilesWithPlants;
-    }
 
-    /// <summary>
-    /// Finds the closest reachable plant by the boss.
-    /// </summary>
-    /// <returns>Returns the Tile the plant is on, or null if tile is unreachable</returns>
-    public void FindClosestPlantTile()
-    {
-        List<Tile> tilesWithPlants = FindAllTilesWithPlants();
-        if (tilesWithPlants.Count <= 0)
+        if (possibleTiles.Count <= 0)
         {
-            closestAttackTilePath = null;
-            return;
+            return null;
         }
 
-        tilesWithPlants = tilesWithPlants.OrderBy(tile => Vector3.Distance(transform.position, tile.Position)).ToList();
-
-        for(int i = 0; i < tilesWithPlants.Count; i++)
+        Tile bossTile = tileManager.GetTile(transform.position);
+        if(bossTile == null)
         {
-            float distance = Vector3.Distance(transform.position, tilesWithPlants[i].Position);
-            if (distance > sightDistanceToTiles) continue;
-
-            closestAttackTilePath = movementScript.PathFinder.GetPathAStar(tileManager.GetTile(transform.position), tilesWithPlants[i], movementScript.IsBossTraversable, 2f, (int)(sightDistanceToTiles * 2));
-            if (closestAttackTilePath != null)
-            {
-                return;
-            }
-        }
-    }
-
-    public void FindClosestRiverTile()
-    {
-        List<Tile> riverTiles = new List<Tile>();
-
-        foreach(Chunk chunk in tileManager.chunks)
-        {
-            HashSet<Vector2Int> riverTilePositions = chunk.GetTiles(TileType.River);
-            foreach(Vector2Int riverTilePosition in riverTilePositions)
-            {
-                Tile tile = tileManager.GetTile(riverTilePosition);
-                if(tile == null) continue;
-
-                riverTiles.Add(tile);
-            }
+            return null;
         }
 
-        if (riverTiles.Count <= 0)
-        {
-            closestAttackTilePath = null;
-            return;
-        }
-
-        riverTiles = riverTiles.OrderBy(tile => Vector3.Distance(transform.position, tile.Position)).ToList();
-
-        for (int i = 0; i < riverTiles.Count; i++)
-        {
-            float distance = Vector3.Distance(transform.position, riverTiles[i].Position);
-            if (distance > sightDistanceToTiles) continue;
-
-            closestAttackTilePath = movementScript.PathFinder.GetPathAStar(tileManager.GetTile(transform.position), riverTiles[i], movementScript.IsBossTraversable, 2f, (int)(sightDistanceToTiles * 2));
-            if (closestAttackTilePath != null)
-            {
-                return;
-            }
-        }
-    }
-
-    public List<AnimalAI> FindClosestAnimals(int amountOfAnimals)
-    {
-        List<AnimalAI> orderedList = animalManager.Animals.OrderBy(animal => Vector3.Distance(transform.position, animal.transform.position)).ToList();
-
-        int amountAdded = 0;
-        List<AnimalAI> closestAnimals = new List<AnimalAI>();
+        List<Tile> orderedList = possibleTiles.OrderByDescending(tile => Vector2.Distance(bossTile.GridPosition, tile.GridPosition)).ToList();
+        List<Tile> path;
         for (int i = 0; i < orderedList.Count; i++)
         {
-            float distance = Vector3.Distance(transform.position, orderedList[i].transform.position);
-            if (distance > SightDistanceToAnimals) continue;
-
-            //change to animal traversable func later? (not implemented yet)
-            if(movementScript.PathFinder.GetPathAStar(tileManager.GetTile(transform.position), tileManager.GetTile(orderedList[i].transform.position), movementScript.IsBossTraversable, 2f, (int)(distance * 2)) != null)
+            path = movementScript.PathFinder.GetPathAStar(bossTile, orderedList[i], movementScript.IsBossTraversableBeach, movementScript.MaxHeightDifference, 0);
+            if (path != null)
             {
-                closestAnimals.Add(orderedList[i]);
-                amountAdded++;
-                if (amountAdded >= amountOfAnimals)
-                {
-                    break;
-                }
+                movementScript.CurrentPath = path;
+                return orderedList[i];
             }
         }
-        //Debug.Log("amount of animals parameter: " + amountOfAnimals + " list count: "+ closestAnimals.Count);
-        return closestAnimals;
+
+        return null;
+    }
+
+    private Boat SpawnBoatToLeave()
+    {
+        Tile startTile = GetSpawnTileForBoat();
+        Tile beachTile = GetBeachTileForBoat(); // this also sets the bosses path to that tile
+        if (startTile == null)
+        {
+            healthScript.TakeDamage(healthScript.MaxHealth, false);
+            return null;
+        }
+        if (beachTile == null)
+        {
+            healthScript.TakeDamage(healthScript.MaxHealth, false);
+            return null;
+        }
+        Vector3 spawnPosition = startTile.Position;
+        spawnPosition.y = 0.5f;
+
+        GameObject boat = Instantiate(boatPrefab, spawnPosition, Quaternion.identity);
+        Boat boatScript = null;
+        if (boat != null)
+        {
+            boatScript = boat.GetComponent<Boat>();
+            if (boatScript != null)
+            {
+                boatScript.Initialize(beachTile, startTile, Boat.BoatType.PickUp);
+                boatManager.AddToList(boatScript);
+            }
+        }
+        return boatScript;
+
+    }
+
+    public void Leave()
+    {
+        isLeaving = true;
+        leaveBoatObject = SpawnBoatToLeave();
+        if(leaveBoatObject == null)
+        {
+            healthScript.TakeDamage(healthScript.MaxHealth, false);
+            return;
+        }
+        leaveState.Initialize(this, leaveBoatObject);
     }
 
     List<BossAIState> EvaluateStates()
@@ -189,11 +272,22 @@ public class Boss : MonoBehaviour, IBoatSpawning
 
     void Update()
     {
-        if(!unloaded) return;
+        if(!unloaded || isLoaded) return;
+
+        if(!isLeaving && bossTypeManager.CheckToLeave())
+        {
+            Leave();
+        }
+
+        if(isLeaving && !isLoaded)
+        {
+            leaveState.Tick();
+            return;
+        }
 
         if(currentState == null) // as the boss arrives on beach, hopefully not after that (:
         {
-            FindClosestPlantTile();
+            bossTypeManager.OnTick();
             List<BossAIState> statesOrdered = EvaluateStates();
 
             for (int i = 0; i < statesOrdered.Count; i++)
@@ -219,22 +313,7 @@ public class Boss : MonoBehaviour, IBoatSpawning
             return;
         }
 
-        foreach(BossAIState state in AIStates)
-        {
-            if(state is BossAttackPlantState)
-            {
-                FindClosestPlantTile();
-            }
-            else if(state is BossAttackRiverState)
-            {
-                FindClosestRiverTile();
-            }
-            //else if(state is BossAttackAnimalState) to be implemented
-            //{
-            //    FindClosestAnimalTile();
-            //}
-        }
-        
+        bossTypeManager.OnTick();
         List<BossAIState> statesOrderedByScore = EvaluateStates();
 
         for (int i = 0; i < statesOrderedByScore.Count; i++)
@@ -268,6 +347,14 @@ public class Boss : MonoBehaviour, IBoatSpawning
             {
                 //Debug.Log("cant enter state " + statesOrderedByScore[i].ToString());
             }
+        }
+    }
+
+    public void OnDestroy()
+    {
+        if (leaveBoatObject != null)
+        {
+            Destroy(leaveBoatObject.gameObject);
         }
     }
 }

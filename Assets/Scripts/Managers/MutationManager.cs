@@ -4,52 +4,109 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
 using Unity.VisualScripting;
+using Assets.Scripts.Environment;
 
 public class MutationManager : SingletonManager<MutationManager>
 {
     //public static MutationManager Instance = null;
-    [SerializeField] private List<SO_AnimalMutation> mutationsList = new List<SO_AnimalMutation>();
+    [Header("Animal mutations")]
+    private Dictionary<BiomeType, List<SO_AnimalMutation>> mutationAnimalDictonary = new Dictionary<BiomeType, List<SO_AnimalMutation>>();
+    [SerializeField] private List<SO_AnimalMutation> normalAnimalMutation = new List<SO_AnimalMutation>();
+    [SerializeField] private List<SO_AnimalMutation> infectedAnimalMutation = new List<SO_AnimalMutation>();
+    [SerializeField] private List<SO_AnimalMutation> fireAnimalMutation = new List<SO_AnimalMutation>();
+    [SerializeField] private List<SO_AnimalMutation> iceAnimalMutation = new List<SO_AnimalMutation>();
+    [SerializeField] private List<SO_AnimalMutation> autumnAnimalMutation = new List<SO_AnimalMutation>();
+    private List<SO_AnimalMutation> currentMutationList = new List<SO_AnimalMutation>();
+    
+
+    [Header("Plant mutations")]
+    private Dictionary<BiomeType, List<SO_PlantMutations>> mutationPlantDictonary = new Dictionary<BiomeType, List<SO_PlantMutations>>();
+    [SerializeField] private List<SO_PlantMutations> plantMutationsList = new List<SO_PlantMutations>();
+    [SerializeField] private List<SO_PlantMutations> normalPlantMutation = new List<SO_PlantMutations>();
+    [SerializeField] private List<SO_PlantMutations> infectedPlantMutation = new List<SO_PlantMutations>();
+    [SerializeField] private List<SO_PlantMutations> firePlantMutation = new List<SO_PlantMutations>();
+    [SerializeField] private List<SO_PlantMutations> icePlantMutation = new List<SO_PlantMutations>();
+    [SerializeField] private List<SO_PlantMutations> autumnPlantMutation = new List<SO_PlantMutations>();
     [SerializeField] private ParticleSystem mutationParticleSystem;
     SeedManager seedManager = SeedManager.Instance;
+    BiomeManager bioManger;
+    private WaveFunctionCollapse wfc;
 
-    public List<SO_AnimalMutation> MutationList 
+    private Vector3 dumpPostion = new Vector3(0,50,0);
+
+    private BiomeType currentBiome = BiomeType.Normal;
+
+    private void Start()
     {
-        get => mutationsList;
-        set => mutationsList = value;
+        wfc = new WaveFunctionCollapse();
+        bioManger = BiomeManager.Instance;
+        mutationAnimalDictonary.Add(BiomeType.Normal, normalAnimalMutation);
+        mutationAnimalDictonary.Add(BiomeType.Infected, infectedAnimalMutation);
+        mutationAnimalDictonary.Add(BiomeType.fire, fireAnimalMutation);
+        mutationAnimalDictonary.Add(BiomeType.Ice, iceAnimalMutation);
+        mutationAnimalDictonary.Add(BiomeType.Autumn, autumnAnimalMutation);
+
+        mutationPlantDictonary.Add(BiomeType.Normal, normalPlantMutation);
+        mutationPlantDictonary.Add(BiomeType.Infected, infectedPlantMutation);
+        mutationPlantDictonary.Add(BiomeType.fire, firePlantMutation);
+        mutationPlantDictonary.Add(BiomeType.Ice, icePlantMutation);
+        mutationPlantDictonary.Add(BiomeType.Autumn, autumnPlantMutation);
+        bioManger.OnBiomeChange += ChangeCurrentBiome;
     }
 
-    //private void Awake()
+    //public List<SO_AnimalMutation> MutationList 
     //{
-    //    if (MutationManager.instance == null)
-    //    {
-    //        MutationManager.instance = this;
-    //    }
+    //    get => mutationsList;
+    //    set => mutationsList = value;
     //}
+
+    List<SO_AnimalMutation> GetBiomeMutationList(BiomeType biomType) 
+    {
+        if (mutationAnimalDictonary.ContainsKey(biomType)) 
+        {
+            return mutationAnimalDictonary[biomType];
+        }
+        else 
+        {
+            Debug.LogWarning("MutationManger: GetBiomeMutationList: Dosent contain biomemutation list for current biome");
+            return normalAnimalMutation;
+        }
+    }
 
     SO_AnimalMutation RandomMutation() 
     {
+        List<SO_AnimalMutation> mutationsList = GetBiomeMutationList(currentBiome);
         SO_AnimalMutation mutation = mutationsList[Random.Range(0, mutationsList.Count)];
+        currentMutationList = mutationsList;
         return mutation;
     }
     public void MutateAnimal_SetMutation(AnimalAI thisAnimal, SO_AnimalMutation thisMutation)
     {
         if (thisAnimal.IsMutated) { return; }
-        if (mutationsList.Count != 0)
+        if (currentMutationList.Count != 0)
         {
             SO_AnimalMutation mutation = thisMutation;
             Renderer animalRenderer = thisAnimal.AnimalObj.GetComponent<Renderer>();
             if (animalRenderer != null)
             {
-                animalRenderer.material.color = mutation.MaterialColor;
+                //animalRenderer.material.color = mutation.MaterialColor;
+
+                wfc.DebugWFC(animalRenderer.material.color, mutation.MaterialColor, thisAnimal.AnimalObj); //Applies wfc
             }
             thisAnimal.DMG += mutation.Damage;
             thisAnimal.Health += mutation.Health;
             thisAnimal.WalkSpeed += mutation.WalkSpeed;
             thisAnimal.RunSpeed += mutation.RunSpeed;
             thisAnimal.transform.localScale = new Vector3
-                (thisAnimal.transform.localScale.x + mutation.Localsize,
+            (
+                 thisAnimal.transform.localScale.x + mutation.Localsize,
                  thisAnimal.transform.localScale.y + mutation.Localsize,
-                 thisAnimal.transform.localScale.z + mutation.Localsize);
+                 thisAnimal.transform.localScale.z + mutation.Localsize
+            );
+
+            thisAnimal.ElementType = currentBiome;
+            thisAnimal.NewInitialValue(thisAnimal.WalkSpeed, thisAnimal.RunSpeed, thisAnimal.DMG, thisAnimal.Health, thisAnimal.HungerDeteration, 
+                thisAnimal.MutationRatefloat, thisAnimal.Hunger, thisAnimal.BossThreat, thisAnimal.GetHappiness(), thisAnimal.MatingSeason, thisAnimal.Tired);
 
             //thisAnimal.HasMutated = true;
         }
@@ -96,13 +153,15 @@ public class MutationManager : SingletonManager<MutationManager>
     //Mutates the plant prefab so the visual effects and logic will be visualised
     Plant AssignNewPlantMutation(Plant plant) 
     {
-        Plant newplant = Instantiate(plant);
+        Plant newplant = Instantiate(plant, dumpPostion, Quaternion.identity);
         //Renderer renderer = newplant.GetComponent<Renderer>();
 
-        GameObject seed = Instantiate(plant.SeedPrefab);
-        GameObject sprout = Instantiate(plant.SproutPrefab);
-        GameObject growthling = Instantiate(plant.GrowthlingPrefab);
-        GameObject grown = Instantiate(plant.GrownPrefab);
+        GameObject seed = Instantiate(plant.SeedPrefab, dumpPostion, Quaternion.identity);
+        GameObject sprout = Instantiate(plant.SproutPrefab, dumpPostion, Quaternion.identity);
+        GameObject growthling = Instantiate(plant.GrowthlingPrefab, dumpPostion, Quaternion.identity);
+        GameObject grown = Instantiate(plant.GrownPrefab, dumpPostion, Quaternion.identity);
+
+        SO_PlantMutations choosenMutation = RandomPlantMutation();
 
         newplant.SeedPrefab = seed;
         newplant.SproutPrefab = sprout;
@@ -113,6 +172,7 @@ public class MutationManager : SingletonManager<MutationManager>
         Renderer rendSproout = newplant.SeedPrefab.GetComponent<Renderer>();
         Renderer rendGrowthling = newplant.GrowthlingPrefab.GetComponent<Renderer>();
         Renderer rendGrowth = newplant.GrownPrefab.GetComponent<Renderer>();
+
         if (newplant == null)
         {
             Debug.Log("plant not there");
@@ -126,22 +186,45 @@ public class MutationManager : SingletonManager<MutationManager>
         }
         //TODO i also need the different prefab stages to be able to change its color and visuals. They need to be gettable
 
-        newplant.GrowthSpeed = 2;
-        newplant.PlantSmellRadiusValue = 2;
+        newplant.GrowthSpeed += choosenMutation.GrowthSpeed;
+        newplant.PlantSmellRadiusValue += choosenMutation.PlantSmellRadiusValue;
+        rendSproout.material.color = choosenMutation.Color;
+        rendGrowthling.material.color = choosenMutation.Color;
+        //rendGrowth.material.color = choosenMutation.Color;
+        wfc.DebugWFC(rendGrowth.material.color, choosenMutation.Color, newplant.GrownPrefab);
 
-        //rendSeed.AddComponent<Renderer>().material.color = Color.red;
-        //rendGrowthling.AddComponent<Renderer>().material.color = Color.red;
-        //rendGrowth.AddComponent<Renderer>().material.color = Color.red;
-        //rendSproout.AddComponent<Renderer>().material.color = Color.red;
-        rendSeed.material.color = Color.red;
-        rendSproout.material.color = Color.red;
-        rendGrowthling.material.color = Color.red;
-        rendGrowth.material.color = Color.red;
-        newplant.Health += 10;
-        newplant.IsCloseToWaterRange = 10;
+        newplant.Health += choosenMutation.Health;
+        newplant.IsCloseToWaterRange = choosenMutation.IsCloseToWaterRange;
+        newplant.EffectType = currentBiome;
+        newplant.NewInitialValues(newplant.Health, newplant.IsCloseToWaterRange, newplant.GrowthSpeed, newplant.PlantSmellRadiusValue);
 
         Debug.Log("Sucsesfull seed mutation");
         return newplant;
+    }
+
+    SO_PlantMutations RandomPlantMutation() 
+    {
+        List<SO_PlantMutations> mutationsList = new List<SO_PlantMutations>();  
+        if (mutationPlantDictonary.ContainsKey(currentBiome)) 
+        { 
+            mutationsList = mutationPlantDictonary[currentBiome];
+            if(mutationsList.Count > 0) 
+            {
+                SO_PlantMutations plant = mutationsList[Random.Range(0, mutationsList.Count)];
+                return plant;
+            }
+            else 
+            {
+                Debug.LogWarning("MutationManager: RandomPlantMutation: The currentbiomelist dosent have mutations");
+                return plantMutationsList[0];
+            }
+        }
+        else 
+        {
+            Debug.LogWarning("MutationManager: RandomPlantMutation: The current biome dosent have a mutationlist");
+            return plantMutationsList[0];
+        }
+
     }
 
     IEnumerator DestroyParticleSystem(ParticleSystem particle) 
@@ -157,6 +240,12 @@ public class MutationManager : SingletonManager<MutationManager>
     {
         SO_AnimalMutation mutation = RandomMutation();
         MutateAnimal_SetMutation(thisAnimal, mutation);
+    }
+
+    public void ChangeCurrentBiome(BiomeType biomeType) 
+    {
+        Debug.LogWarning("Biome has changed to: " + biomeType.ToString());
+        currentBiome = biomeType;
     }
 }
 

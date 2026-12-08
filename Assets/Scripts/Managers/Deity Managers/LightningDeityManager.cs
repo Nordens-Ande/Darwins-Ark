@@ -17,6 +17,8 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
         SelectTile
     }
 
+    private int baseCost;
+
     private bool isActive = false;
     private LightningCreationState state = LightningCreationState.None;
 
@@ -27,6 +29,10 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
     private GameManager gameManager;
     private MousePositionManager mousePositionManager;
     private TileManager tileManager;
+    private CurrencyManager currencyManager;
+
+    private CameraMovement cameraMovement;
+    private VFXManager vFXManager;
 
     private float lightningEffectRadius = 2.5f;
 
@@ -36,11 +42,19 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
     private Vector2Int highlightedTilePrev;
     private HashSet<Vector2Int> highlights = new HashSet<Vector2Int>();
 
+    public int BaseCost => baseCost;
+
     void Start()
     {
         gameManager = GameManager.Instance;
         mousePositionManager = MousePositionManager.Instance;
         tileManager = TileManager.Instance;
+        currencyManager = CurrencyManager.Instance;
+
+        cameraMovement = CameraMovement.Instance;
+        vFXManager = VFXManager.Instance;
+
+        baseCost = 10;
 
         state = LightningCreationState.None;
         gameManager.OnGameModeChanged += HandleModeChanged;
@@ -72,6 +86,7 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
 
         Tile tile = tileManager.GetTile(worldMousePos);
         if(tile == null) return;
+        if (tile.Type != TileType.Grass && tile.Type != TileType.Lake && tile.Type != TileType.River && tile.Type != TileType.Concrete && tile.Type != TileType.Beach) return;
 
         if (context.performed)
         {
@@ -81,11 +96,41 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
 
     private void TriggerLightning(List<Tile> affectedTiles, Tile tile)
     {
+        if(currencyManager != null)
+        {
+            if (!currencyManager.SpendDeityPoints(baseCost)) return;
+        }
+        
         Lightning lightning = new Lightning(material, transform, tile, affectedTiles);
         lightnings.Add(lightning);
+        if(vFXManager != null)
+        {
+            LightningScreenShake();
+        }
 
         state = LightningCreationState.None;
-        gameManager.ChangeMode(gameObject, GameMode.Game);
+        gameManager.ChangeMode(gameObject, gameManager.PreviousMode);
+    }
+
+   
+
+    private void LightningScreenShake()
+    {
+        float basePower = 0.15f;
+        float powerRange = 0.3f; //basePower + this = max power;
+
+        float baseTime = 0.15f;
+        float timeRange = 0.1f; //baseTime + this = max time;
+
+        float cameraZoom = 1 - (cameraMovement.TargetZoom / cameraMovement.MaxZoom);
+
+        float power = Mathf.Lerp(basePower, basePower + powerRange, cameraZoom);
+        float time = Mathf.Lerp(baseTime, baseTime + timeRange, cameraZoom);
+
+        Debug.Log(power + " power");
+        Debug.Log(time + " time");
+
+        vFXManager.ShakeCamera(time, power);
     }
 
     private List<Tile> FindAffectedTiles(Tile tile)
@@ -161,6 +206,7 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
 
         //highlight them
         highlights.Clear();
+        SetGridVisible(true);
         foreach (Tile affectedTile in affectedTiles)
         {
             highlights.Add(affectedTile.GridPosition);
@@ -179,12 +225,13 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
             foreach (Lightning lightning in lightnings)
             {
                 updatedTiles = lightning.UpdateInstance(Time.deltaTime);
-            }
-            if(updatedTiles != null)
-            {
-                foreach (Tile tile in updatedTiles)
+                if (updatedTiles != null)
                 {
-                    OnLightningTriggered?.Invoke(new LightningEventData(tile));
+                    foreach (Tile tile in updatedTiles)
+                    {
+                        if(lightning.middleTile == tile) OnLightningTriggered?.Invoke(new LightningEventData(tile, true));
+                        else OnLightningTriggered?.Invoke(new LightningEventData(tile, false));
+                    }
                 }
             }
         }

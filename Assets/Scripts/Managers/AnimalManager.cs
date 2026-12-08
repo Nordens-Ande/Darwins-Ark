@@ -1,81 +1,62 @@
 using Assets.Scripts.Environment;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class AnimalManager : MonoBehaviour
+public class AnimalManager : SingletonManager<AnimalManager>
 {
-    //singleton
-    public static AnimalManager Instance;
+    [SerializeField] GameObject boatPrefab;
 
     //fields
-    private BossManager bossManager = BossManager.Instance;
-    private BoatManager boatManager = BoatManager.Instance;
-    [SerializeField] GameObject animalPrefab;
-    List<AnimalAI> animals;
+    private BossManager bossManager;
+    private BoatManager boatManager;
+    private BiomeManager biomeManager;
 
-    //timer
-    float spawnTimer = 10000;
-    int spawnTimerThreshold = 10000;
+    [SerializeField] GameObject animalPrefab;
+    List<AnimalAI> animals = new List<AnimalAI>();
+
+    private int minAnimalsToSpawn = 2;
+    private int maxAnimalsToSpawn = 3;
 
     public List<AnimalAI> Animals => animals;
-
-    private void Awake()
-    {
-        if(Instance == null)
-            AnimalManager.Instance = this;
-    }
-
 
     void Start()
     {
         animals = new List<AnimalAI>();
         bossManager = BossManager.Instance;
         boatManager = BoatManager.Instance;
-        
-        //SpawnAnimal();
+        biomeManager = BiomeManager.Instance;
+
+        if(biomeManager != null)
+        {
+            biomeManager.OnBiomeChange += SpawnAnimalWave;
+        }
+ 
+        StartCoroutine(InitialAnimalWave());
     }
 
-    Vector3 SpawnPosition()
+    private IEnumerator InitialAnimalWave()
     {
-        int maxSpawn = TileManager.Instance.ChunkGridSize.x * TileManager.Instance.ChunkSize / 2;
-        maxSpawn = Mathf.RoundToInt(maxSpawn);
-        int minSpawn = -maxSpawn;
-        maxSpawn--;
+        yield return new WaitForSeconds(1);
+        SpawnAnimalWave(BiomeType.Normal);
+    }
 
-        if (TileManager.Instance.ChunkGridSize.x % 2 != 0) // ojämnt med chunks
+    private void SpawnAnimalWave(BiomeType biomeType)
+    {
+        int amount = Random.Range(minAnimalsToSpawn, maxAnimalsToSpawn + 1);
+        for(int i = 0; i < amount; i++)
         {
-            maxSpawn += TileManager.Instance.ChunkSize / 2;
-            minSpawn += TileManager.Instance.ChunkSize / 2;
-            if (TileManager.Instance.ChunkSize % 2 != 0) // ojämnt med antal tiles i chunk
-            {
-                maxSpawn++;
-            }
+            //add different animals for each biome???
+            SpawnAnimal();
         }
-
-        int x = Random.Range(minSpawn, maxSpawn);
-        int side = Random.Range(1, 5);
-        switch (side)
-        {
-            case 1:
-                return new Vector3(x, 0.5f, minSpawn);
-
-            case 2:
-                return new Vector3(x, 0.5f, maxSpawn);
-
-            case 3:
-                return new Vector3(minSpawn, 0.5f, x);
-
-            case 4:
-                return new Vector3(maxSpawn, 0.5f, x);
-        }
-        return new Vector3(0, 0.5f, 0);
     }
 
     void SpawnAnimal()
     {
         if(animalPrefab != null)
         {
-            GameObject boat = boatManager.SpawnBoat();
+            GameObject boat = boatManager.SpawnBoat(boatPrefab);
+            if (boat == null) return;
             Boat boatScript = boat.GetComponent<Boat>();
 
             GameObject spawnedAnimal = Instantiate(animalPrefab, new Vector3(0, 0, 0), boatScript.InitialRotation, boatScript.LoadPos.transform);
@@ -107,16 +88,15 @@ public class AnimalManager : MonoBehaviour
 
     void Update()
     {
-        spawnTimer += Time.deltaTime;
-        if (spawnTimer >= spawnTimerThreshold)
+        for(int i = animals.Count - 1;  i >= 0; i--)
         {
-            for(int i = 0; i < 1; i++) // for debugging boat
+            if (animals[i] == null) continue;
+            if (animals[i].ShouldBeDestroyed)
             {
-                SpawnAnimal();
+                animals[i].UnSubscribeOnDeath();
+                Destroy(animals[i].gameObject);
+                animals.RemoveAt(i);
             }
-            
-            
-            spawnTimer = 0;
         }
     }
 }

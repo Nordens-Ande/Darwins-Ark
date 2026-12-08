@@ -9,5 +9,11 @@ public enum VFXenum
    animal_mate,
    animal_sleep,
    animal_eat,
+   anima_Mutation,
+
+   happening_WilfFire,
+   happening_FogOfWar,
+   happening_birdDmg,
+   happening_Blood
    //OSV
 }

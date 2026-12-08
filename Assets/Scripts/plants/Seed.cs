@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -20,6 +21,11 @@ public class Seed : ScriptableObject
     [Header("Planting Reference")]
     public Plant plantPrefab; // Prefaben from PlantManager, the Plant which will grow from this seed
 
+    [Header("Mutations")]
+    [SerializeField]
+    private List<SO_PlantMutations> mutations =
+        new List<SO_PlantMutations>();
+
 
     // getters and setters
     public string SeedName => seedName;
@@ -27,7 +33,7 @@ public class Seed : ScriptableObject
     public string Description => description;
     public int MaxStackSize => maxStackSize;
 
-
+    public IReadOnlyList<SO_PlantMutations> Mutations => mutations;
 
 
     // public method to add the seed to inventory
