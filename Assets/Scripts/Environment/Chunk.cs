@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Unity.VisualScripting;
+using UnityEditor.Build.Content;
 using UnityEngine;
 
 namespace Assets.Scripts.Environment
@@ -72,6 +73,30 @@ namespace Assets.Scripts.Environment
                     }
 
                     Vector2Int gridPosition = new Vector2Int((int)tiles[x, z].Position.x, (int)tiles[x, z].Position.z);
+                    tileTypes[tiles[x, z].Type].Add(gridPosition);
+                }
+            }
+        }
+        public Chunk(Vector2 position, int size, TileType chunkType, float height)
+        {
+            this.position = position;
+            this.size = size;
+
+            //Create tileType hashsets
+            tileTypes = new Dictionary<TileType, HashSet<Vector2Int>>();
+            InitializeTileHashsets();
+
+            gridMeshData = new LineMeshData();
+
+            //Creates all the tiles (and assigns to tile hashsets)
+            tiles = new Tile[size, size];
+            for (int x = 0; x < size; x++)
+            {
+                for (int z = 0; z < size; z++)
+                {
+                    tiles[x, z] = new Tile(this, new Vector2Int(x, z), new Vector3(x + position.x, height, z + position.y), new Vector3(x, height, z), chunkType);
+
+                    Vector2Int gridPosition = tiles[x, z].GridPosition;
                     tileTypes[tiles[x, z].Type].Add(gridPosition);
                 }
             }
