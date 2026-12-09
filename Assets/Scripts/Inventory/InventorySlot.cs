@@ -9,8 +9,12 @@ using UnityEngine;
 [System.Serializable]
 public class InventorySlot
 {
+    [Header("Seed Data")]
     public Seed seed;
+
     public SO_PlantMutations mutation;
+
+    [Header("Amount")]
     public int count;
 
     public InventorySlot(
@@ -36,6 +40,23 @@ public class InventorySlot
         get
         {
             return mutation != null;
+        }
+    }
+    public string DisplayName
+    {
+        get
+        {
+            if (seed == null)
+            {
+                return "Empty";
+            }
+
+            if (mutation == null)
+            {
+                return "Normal " + seed.SeedName;
+            }
+
+            return mutation.MutationName + " " + seed.SeedName;
         }
     }
 

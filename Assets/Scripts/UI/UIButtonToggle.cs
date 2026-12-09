@@ -7,8 +7,6 @@ public class UIButtonToggle : MonoBehaviour
 
     [SerializeField] private UIStateManager uiStateManager;
 
-
-
     public void ToggleInventory()
     {
         inventoryPanel.SetActive(!inventoryPanel.activeSelf);
@@ -27,4 +25,11 @@ public class UIButtonToggle : MonoBehaviour
     {
         BossManager.Instance.SpawnBossWave();
     }
+
+    //public void ToggleSeedDropDown(SeedDropdownUI dropdown)
+    //{
+    //    if (dropdown = null)
+    //        return;
+    //    dropdown.ToggleDropdown();
+    //}
 }

@@ -55,6 +55,9 @@ public class UICloudSpawner : MonoBehaviour
     [Header("Cloud Placement")]
     [SerializeField] private float edgeOffset = 15f;
 
+    private int lastScreenWidth;
+    private int lastScreenHeight;
+
     private readonly List<Material> generatedMaterials =
         new List<Material>();
 
@@ -73,6 +76,9 @@ public class UICloudSpawner : MonoBehaviour
     private void Start()
     {
         GenerateAllClouds();
+
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
     }
 
 
@@ -84,6 +90,14 @@ public class UICloudSpawner : MonoBehaviour
                 decoration.sortingTarget == null ||
                 decoration.cloudGroup == null)
             {
+                continue;
+            }
+
+            bool resolutionChanged = HasResolutionChanged();
+            if (resolutionChanged)
+            {
+                UpdateCloudGroupPosition(decoration);
+
                 continue;
             }
 
@@ -100,8 +114,6 @@ public class UICloudSpawner : MonoBehaviour
 
             if (!shouldBeVisible)
                 continue;
-
-            //UpdateCloudGroupPosition(decoration);
         }
     }
 
@@ -653,4 +665,16 @@ public class UICloudSpawner : MonoBehaviour
         }
     }
 
+    private bool HasResolutionChanged()
+    {
+        if (Screen.width == lastScreenWidth && Screen.height == lastScreenHeight)
+        {
+            return false;
+        }
+
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
+
+        return true;
+    }
 }

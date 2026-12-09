@@ -43,6 +43,11 @@ public class InventoryManager : SingletonManager<InventoryManager>
     private void Start()
     {
         mutationManager = MutationManager.Instance;
+
+        if (SeedManager.Instance != null)
+        {
+            availableSeeds = new List<Seed>(SeedManager.Instance.AllSeeds);
+        }
     }
 
 
@@ -65,10 +70,13 @@ public class InventoryManager : SingletonManager<InventoryManager>
     }
 
     private void MutateAllSeeds() 
-    { 
-        foreach(InventorySlot slot in playerInventory.Slots) 
+    {
+        List<InventorySlot> slotsCopy =
+        new List<InventorySlot>(playerInventory.Slots);
+
+        foreach (InventorySlot slot in slotsCopy)
         {
-            if (!slot.IsEmpty) 
+            if (!slot.IsEmpty)
             {
                 MutateSeedsFromInventory(slot.seed);
             }

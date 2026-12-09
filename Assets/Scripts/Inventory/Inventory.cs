@@ -36,51 +36,53 @@ public class Inventory : MonoBehaviour
     }
 
     // true if the full amount we wanted to add could be added, else false
-    public bool AddSeed(Seed seedToAdd, int amount = 1)
+    public bool AddSeed(Seed seedToAdd, int amount = 1, SO_PlantMutations mutation = null)
     {
-        // we try to add the seed to an existing slot that has the same seed
-        foreach (var slot in slots)
-        {
-            if (!slot.IsEmpty && slot.seed == seedToAdd)
-            {
-                int spaceLeftInStack = seedToAdd.MaxStackSize - slot.count;
-                if (spaceLeftInStack > 0)
-                {
-                    int amountToAdd = Mathf.Min(spaceLeftInStack, amount);
-                    slot.count += amountToAdd;
-                    amount -= amountToAdd;
+        //// we try to add the seed to an existing slot that has the same seed
+        //foreach (var slot in slots)
+        //{
+        //    if (!slot.IsEmpty && slot.seed == seedToAdd && slot.mutation == mutation)
+        //    {
+        //        int spaceLeftInStack = seedToAdd.MaxStackSize - slot.count;
+        //        if (spaceLeftInStack > 0)
+        //        {
+        //            int amountToAdd = Mathf.Min(spaceLeftInStack, amount);
+        //            slot.count += amountToAdd;
+        //            amount -= amountToAdd;
 
-                    if (seedToAdd.IsMutated) 
-                    {
-                        slot.mutation = seedToAdd.Mutations[0];
-                    }
+        //            //if (seedToAdd.IsMutated) 
+        //            //{
+        //            //    slot.mutation = seedToAdd.Mutations[0];
+        //            //}
 
-                    if (amount <= 0)
-                    {
-                        Debug.Log($"Successfully added seed to inventory");
+        //            if (amount <= 0)
+        //            {
+        //                Debug.Log($"Successfully added seed to inventory");
 
-                        OnInventoryChanged?.Invoke();
+        //                OnInventoryChanged?.Invoke();
 
-                        return true;
-                    }
-                }
-            }
-        }
+        //                return true;
+        //            }
+        //        }
+        //    }
+        //}
 
         // if there is seeds left or there was no matching seed already there
-        foreach (var slot in slots)
+        foreach (InventorySlot slot in slots)
         {
-            if (slot.IsEmpty)
+            if (!slot.IsEmpty && slot.seed == seedToAdd && slot.mutation == mutation)
             {
-                int amountToAdd = Mathf.Min(seedToAdd.MaxStackSize, amount);
-                slot.seed = seedToAdd;
-                slot.count = amountToAdd;
-                amount -= amountToAdd;
+                int spaceLeftInStack = seedToAdd.MaxStackSize - slot.count;
 
-                if (seedToAdd.IsMutated)
+                if (spaceLeftInStack <= 0)
                 {
-                    slot.mutation = seedToAdd.Mutations[0];
+                    continue;
                 }
+
+                int amountToAdd = Mathf.Min(spaceLeftInStack, amount);
+
+                slot.count += amountToAdd;
+                amount -= amountToAdd;
 
                 if (amount <= 0)
                 {
@@ -93,9 +95,35 @@ public class Inventory : MonoBehaviour
             }
         }
 
+        // No matching stack, or exsiting stack was full
+        foreach(InventorySlot slot in slots)
+        {
+            if (!slot.IsEmpty)
+            {
+                continue;
+            }
+
+            int amountToAdd = Mathf.Min(seedToAdd.MaxStackSize, amount);
+
+            slot.seed = seedToAdd;
+            slot.mutation = mutation;
+            slot.count = amountToAdd;
+
+            amount -= amountToAdd;
+        }
+
+        if(amount <= 0)
+        {
+            OnInventoryChanged?.Invoke();
+
+            return true;
+        }
+
         // if the inventory is full
         Debug.LogWarning($"Could not added seed to inventory");
-        return amount == 0;
+        OnInventoryChanged?.Invoke();
+
+        return false;
 
     }
 
