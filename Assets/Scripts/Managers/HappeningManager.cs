@@ -93,6 +93,8 @@ public class HappeningManager : SingletonManager<HappeningManager>
         HasCurrentHappening = false;
         ActivateCurrentHappening = false;
         internalClockCycle = setIntervalSpeed * 60;
+
+        activeCanvas = GameObject.Find("Canvas").GetComponent<Canvas>();
     }
 
     // Update is called once per frame
