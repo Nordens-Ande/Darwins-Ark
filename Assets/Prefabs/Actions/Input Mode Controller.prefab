@@ -47,8 +47,8 @@ MonoBehaviour:
   inputActions: {fileID: -944628639613478452, guid: 5e85ea705d4f7a9418425642b2bf6270, type: 3}
   alternativeOverrides:
   - overrideAction: {fileID: -7410126907334513166, guid: 5e85ea705d4f7a9418425642b2bf6270, type: 3}
-    mode: 2
+    mode: 1
     activeUnderOverride: 1
   - overrideAction: {fileID: -8212808267436129237, guid: 5e85ea705d4f7a9418425642b2bf6270, type: 3}
-    mode: 2
+    mode: 1
     activeUnderOverride: 1
