@@ -26,6 +26,20 @@ public class Seed : ScriptableObject
     private List<SO_PlantMutations> mutations =
         new List<SO_PlantMutations>();
 
+    private bool isMutated = false;
+
+    public bool IsMutated 
+    {
+        get => isMutated;
+        set => isMutated = value;
+    }
+
+    public List<SO_PlantMutations> Mutations 
+    {
+        get => mutations;
+        set => mutations = value;
+    }
+
 
     // getters and setters
     public string SeedName => seedName;
@@ -33,7 +47,7 @@ public class Seed : ScriptableObject
     public string Description => description;
     public int MaxStackSize => maxStackSize;
 
-    public IReadOnlyList<SO_PlantMutations> Mutations => mutations;
+    //public IReadOnlyList<SO_PlantMutations> Mutations => mutations;
 
 
     // public method to add the seed to inventory
