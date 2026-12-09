@@ -158,7 +158,7 @@ namespace Assets.Scripts.Environment
                     //Tile tile = GetTile(x, z, Space.Self);
                     Tile tile = tiles[x, z];
                     // Rules for Tile conversion
-                    if (tile.IsSweetWater && tile.Height > tile.WaterHeight)
+                    if (/*tile.Type == TileType.River || */(tile.IsSweetWater && tile.Height > tile.WaterHeight))
                     {
                         tile.SetType(TileType.Grass);
                     }
