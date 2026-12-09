@@ -55,6 +55,11 @@ public class PopupScript : MonoBehaviour
     {
         if (target == null || rectTransform == null) return;
         rectTransform.position = Camera.main.WorldToScreenPoint(target.position + offset);
+
+        if(canvas == null) 
+        {
+            canvas = GameObject.Find("Canvas").GetComponent<Canvas>();
+        }
         //buttonBox = mutateButton.GetComponent<RectTransform>();
 
         //Vector2 mousePos = Mouse.current.position.ReadValue();
@@ -68,7 +73,7 @@ public class PopupScript : MonoBehaviour
         //    isOnButton = false;
         //}
 
-        
+
 
         //transform.rotation = Camera.main.transform.rotation;
 

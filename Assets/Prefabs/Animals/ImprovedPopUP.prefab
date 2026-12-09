@@ -57,7 +57,7 @@ MonoBehaviour:
   tiredTMP: {fileID: 744873992194164778}
   matingTMP: {fileID: 81310816262704767}
   currentState: {fileID: 849832483815056907}
-  canvas: {fileID: 5842827387484725755, guid: c28093db3f3fc164c817751265095100, type: 3}
+  canvas: {fileID: 4835766281986416581, guid: c28093db3f3fc164c817751265095100, type: 3}
   rectTransform: {fileID: 8003437150142892768}
   target: {fileID: 0}
   mutateButton: {fileID: 4447643113945597317}
