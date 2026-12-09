@@ -36,6 +36,7 @@ public class PopupScript : MonoBehaviour
     {
         mousePositionManager = MousePositionManager.Instance;
         isOnButton = false;
+        canvas = GameObject.Find("Canvas").GetComponent<Canvas>();
     }
     public Transform Target 
     { 
