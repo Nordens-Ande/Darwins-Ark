@@ -2,7 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-public class UIMessageManager : MonoBehaviour
+public class UIMessageManager : SingletonManager<UIMessageManager>
 {
     [SerializeField]
     private TMP_Text warningMessage;
@@ -17,13 +17,14 @@ public class UIMessageManager : MonoBehaviour
         }
     }
 
-    public void ShowMessage(float duration = 3f)
+    public void ShowMessage(string message, float duration = 3f)
     {
         if (messageCoroutine != null)
         {
             StopCoroutine(messageCoroutine);
         }
 
+        warningMessage.text = message;
         messageCoroutine = StartCoroutine(ShowMessageRoutine(duration));
     }
 

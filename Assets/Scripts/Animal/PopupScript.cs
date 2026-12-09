@@ -17,6 +17,7 @@ public class PopupScript : MonoBehaviour
     [SerializeField] private TextMeshProUGUI hungerTMP;
     [SerializeField] private TextMeshProUGUI tiredTMP;
     [SerializeField] private TextMeshProUGUI matingTMP;
+    [SerializeField] private TextMeshProUGUI currentState;
 
     [SerializeField] private Canvas canvas;
     [SerializeField] private RectTransform rectTransform;
@@ -35,6 +36,7 @@ public class PopupScript : MonoBehaviour
     {
         mousePositionManager = MousePositionManager.Instance;
         isOnButton = false;
+        canvas = GameObject.Find("Canvas").GetComponent<Canvas>();
     }
     public Transform Target 
     { 
@@ -86,12 +88,13 @@ public class PopupScript : MonoBehaviour
         soundManager.PlaySoundEffectAtVec3(transform.position, soundManager.GetAudioClipFromIndex(AudioType.uiPopupButtonClikc), 0, 100, 0.1f);
     }
 
-    public void SetPopupValues(AnimalGUIInfo info) 
+    public void SetPopupValues(AnimalGUIInfo info, string state) 
     {
         titleTMP.text += "Buffalo";
         happinessTMP.text += info.Happiness.ToString() + "/100";
         hungerTMP.text += info.Hunger.ToString() + "/100";
         tiredTMP.text += info.Tired.ToString() + "/100";
         matingTMP.text += info.MatingSeason.ToString() + "/100";
+        currentState.text += state;
     }
 }

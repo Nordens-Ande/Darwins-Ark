@@ -51,8 +51,14 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 701eba46a2ad3bc48b753de5207b9c6b, type: 3}
   - {fileID: 8300000, guid: 269657b412e05124b89bd29707d544a1, type: 3}
   - {fileID: 8300000, guid: f4ca54b03d20cf041b6423477ca0c112, type: 3}
+  fireBackgroundList:
+  - {fileID: 8300000, guid: 5c3b9d57a620c6b4bb776376b8f7dc12, type: 3}
+  iceBackgroundList:
+  - {fileID: 8300000, guid: 6f22cf45f5f01644dbd1c7e7079b7361, type: 3}
+  tempBackgroundList: []
   silenceOffsetMin: 5
   silenceOffsetMax: 20
+  PlayNextSong: 0
   soundEffectsList:
   - {fileID: 11400000, guid: b94bfe67a1d5b0246b94f14d42443a82, type: 2}
   - {fileID: 11400000, guid: e955e1a849efdd64a9cdfd8f95684354, type: 2}

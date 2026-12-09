@@ -74,6 +74,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     //Manager instances 
     private TileManager tileManager;
+    private TerraformManager terraformManager;
     private MutationManager mutationManager;
     private AnimalManager animalManager;
     private SoundManager soundManager;
@@ -298,6 +299,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         initialValues = new AnimalGUIInfo(walkSpeed, runSpeed, damage, health, hungerDeteration, MutationRate, hunger, bossThreat, Happiness, matingSeason, tired);
         currentValues = initialValues;
         tileManager = TileManager.Instance;
+        terraformManager = TerraformManager.Instance;
         mutationManager = MutationManager.Instance;
         animalManager = AnimalManager.Instance;
         soundManager = SoundManager.Instance;
@@ -318,7 +320,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         activePath = new List<Tile>();
         pathFinder = new PathFinding();
 
+        // Now we listen for the terraform event as well, this is only called once. And we should only listen for ChunksCleaned while we are fighting the boss
         tileManager.ChunksCleaned += IslandIsTerraformed;
+        terraformManager.ChunksModified += IslandIsTerraformed;
+        
         lightningDeityManager.OnLightningTriggered += HitByLightning; //Added as subscriber to lightning
         biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
         if(happeningsManager != null)
@@ -557,7 +562,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     }
 
     void IslandIsTerraformed(Chunk[] chunks) 
-    { 
+    {
+        if (gameManager.CurrentMode == GameMode.Terraform)
+            return;
+
         if(walkPoint != null) 
         {
             activePath = PathfindingMovement(walkPoint);
@@ -593,7 +601,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             if (!hasSetPath)
             {
                 Vector3 temp = FindWalkPoint();
-                if(temp == Vector3.zero) 
+                if(temp == Vector3.zero || temp == null) 
                 {
                     hasSetPath = false;
                     isIdle = true;
@@ -602,6 +610,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                     return;
 
                 }
+                walkPoint = temp;
                 activePath = PathfindingMovement(temp);
                 if (activePath != null)
                 {
@@ -861,6 +870,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 return;
 
             }
+            walkPoint = temp;
             activePath = PathfindingMovement(temp);
             if (activePath != null)
             {
@@ -942,10 +952,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             return null;
         }
         Boss closestBoss = bossList[0];
+        if (closestBoss == null) return null;
         float bestDistance = Vector3.Distance(transform.position, closestBoss.transform.position);
         foreach(Boss boss in bossList) 
         {
-            
+            if (boss == null) continue;
             if(closestBoss == boss) continue;
 
             float distance = Vector3.Distance(transform.position, boss.transform.position);
@@ -1041,7 +1052,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             //activePath.Clear();
             vfxManager.UnSubscribe_StopContiniousPlay(this.gameObject);
             Vector3 temp = bossPosition;
-
+            walkPoint = temp;
             activePath = PathfindingMovement(temp);
             if (activePath != null)
             {
@@ -1383,7 +1394,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 {
                     bubblePopup.Target = this.gameObject.transform;
                     bubblePopup.AddAnimalToButton(this.gameObject);
-                    bubblePopup.SetPopupValues(displayInfo);
+                    string state = GetCurrentState();
+                    bubblePopup.SetPopupValues(displayInfo, state);
                 }
                 HasPopupBubble = true;
                 currentPopUpBubble = bubble;
@@ -1399,6 +1411,39 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         //    }
         //    HasPopupBubble= false;
         //}
+    }
+
+    string GetCurrentState() 
+    { 
+        if(Happiness < 20) 
+        {
+            return "Unhappy";
+        }
+        else if(bossThreat > 1) 
+        {
+            return "Attacking";
+        }
+        else if(hunger > 50) 
+        {
+            return "Searching for Food";
+        }
+        else if(matingSeason > 69) 
+        {
+            return "Mating call";
+        }
+        else if(tired > 60) 
+        {
+            return "Is sleepy";
+        }
+        else if(Happiness > 70)
+        {
+            return "Happy";
+        }
+        else 
+        {
+            return "Looking around";
+        }
+
     }
 
     public void DestroyCurrentPopUp() 

@@ -18,5 +18,6 @@ namespace Assets.Enums.GameTransitions
         Wind,
         Lightning,
         Rain,
+        Boss
     }
 }

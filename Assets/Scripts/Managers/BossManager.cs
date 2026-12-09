@@ -3,6 +3,7 @@ using UnityEngine;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Assets.Scripts.Managers;
 
 public class BossManager : SingletonManager<BossManager>
 {
@@ -17,6 +18,7 @@ public class BossManager : SingletonManager<BossManager>
     private AnimalManager animalManager;
     private TileManager tileManager;
     private UIStateManager uiStateManager;
+    private GameManager gameManager;
 
     [SerializeField] GameObject boatPrefab;
 
@@ -45,6 +47,8 @@ public class BossManager : SingletonManager<BossManager>
         animalManager = AnimalManager.Instance;
         tileManager = TileManager.Instance;
         uiStateManager = UIStateManager.Instance;
+        gameManager = GameManager.Instance;
+        uiMessageManager = UIMessageManager.Instance;
         bossList = new List<Boss>();
         StartCoroutine(InitialBossWave());
     }
@@ -62,9 +66,9 @@ public class BossManager : SingletonManager<BossManager>
         //return;
         //
 
-        if (bossList != null && bossList.Count > 0)
+        if (gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Boss)
         {
-            uiMessageManager.ShowMessage();
+            uiMessageManager.ShowMessage("Cannot Spawn Bosses. There are already active bosses");
 
             return;
         }
@@ -89,7 +93,7 @@ public class BossManager : SingletonManager<BossManager>
         }
         nextWave = DecideNextBossWave();
         reevaluateNextWaveTimer = 0;
-        uiStateManager.SetTerraformButton(false);
+        gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Boss);
     }
 
     private void SpawnBoss(GameObject prefab)
@@ -126,10 +130,6 @@ public class BossManager : SingletonManager<BossManager>
         data.Boss.OnBossDeath -= BossDied;
         bossList.Remove(data.Boss.gameObject.GetComponent<Boss>());
         Destroy(data.Boss.gameObject);
-        if(bossList.Count <= 0)
-        {
-            uiStateManager.SetTerraformButton(true);
-        }
     }
 
     private List<BossTypes> DecideNextBossWave()
@@ -168,7 +168,7 @@ public class BossManager : SingletonManager<BossManager>
         Dictionary<BossTypes, float> bossProbability = new Dictionary<BossTypes, float>();
         //maybe add additional weights here for balancing later
         bossProbability[BossTypes.PlantAttacker] = plantsPerTile * plantsWeight; 
-        bossProbability[BossTypes.ConcreteMaker] = Mathf.Min(1 - concreteTilesPercentage * concreteWeight, 0); // weigth?
+        bossProbability[BossTypes.ConcreteMaker] = 1 - concreteTilesPercentage * concreteWeight; // weigth?
         bossProbability[BossTypes.AnimalAttacker] = animalsPercentage * animalsWeight;
 
         float totalWeight = 0;
@@ -207,6 +207,44 @@ public class BossManager : SingletonManager<BossManager>
         else
         {
             reevaluateNextWaveTimer += Time.deltaTime;
+        }
+
+        if(bossList.Count > 0)
+        {
+            bool stayState = false;
+            foreach (Boss boss in bossList)
+            {
+                if (boss == null) continue;
+                if (!boss.IsLeaving) 
+                {
+                    stayState = true;
+                    break;
+                }
+                if (boss.IsLeaving || !boss.IsLoaded)
+                {
+                    stayState = true;
+                    break;
+                }
+            }
+            if(!stayState)
+            {
+                if (gameManager.CurrentMode != Assets.Enums.GameTransitions.GameMode.Boss)
+                {
+                    gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game;
+                }
+                else
+                {
+                    gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Game);
+                }
+            }
+        }
+        else if(gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Boss)
+        {
+            gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Game);
+        }
+        else if((gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Lightning || gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Wind || gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Rain) && gameManager.PreviousMode == Assets.Enums.GameTransitions.GameMode.Boss)
+        {
+            gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game;
         }
     }
 }

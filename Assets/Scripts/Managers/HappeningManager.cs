@@ -93,6 +93,8 @@ public class HappeningManager : SingletonManager<HappeningManager>
         HasCurrentHappening = false;
         ActivateCurrentHappening = false;
         internalClockCycle = setIntervalSpeed * 60;
+
+        activeCanvas = GameObject.Find("Canvas").GetComponent<Canvas>();
     }
 
     // Update is called once per frame
@@ -237,8 +239,9 @@ public class HappeningManager : SingletonManager<HappeningManager>
 
     void GUIHappeningInfo(string name) 
     {
-        GameObject info = Instantiate(happeningInfo);
+        GameObject info = Instantiate(happeningInfo, activeCanvas.transform, false);
         info.transform.SetParent(activeCanvas.transform, false);
+        info.transform.SetAsFirstSibling();
         TextMeshProUGUI text = info.GetComponentInChildren<TextMeshProUGUI>();       
         text.text = name;
         ActivateCurrentHappening = false;
