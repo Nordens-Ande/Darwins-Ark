@@ -172,6 +172,8 @@ namespace Assets.Scripts.Environment
                 chunkObjects[i].GetComponent<MeshFilter>().sharedMesh = mesh;
                 chunkObjects[i].GetComponent<MeshCollider>().sharedMesh = mesh;
 
+                chunks[i].mesh = mesh;
+
                 GetGridMesh(chunkObjects[i].transform, chunkGridName).Rebuild();
                 GetGridMesh(transform, heighlightGridName).Rebuild();
                 GetGridMesh(transform, selectionGridName).Rebuild();
@@ -262,6 +264,8 @@ namespace Assets.Scripts.Environment
 
             chunkObject.GetComponent<MeshFilter>().sharedMesh = mesh;
             chunkObject.GetComponent<MeshCollider>().sharedMesh = mesh;
+
+            chunk.mesh = mesh;
         }
 
         private void GenerateGrid(Transform parent, float heightOffset, string name, Color color, HashSet<Vector2Int> tiles = null)
@@ -617,6 +621,11 @@ namespace Assets.Scripts.Environment
             }
         }
 
+        public void RefreshVertexColors()
+        {
+            foreach (Chunk chunk in chunks)
+                chunk.RefereshVertexColors();
+        }
 
         // Booleans for when chunk/tile grids are visible
         public void SetChunkGridVisible(bool visible)

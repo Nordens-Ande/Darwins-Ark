@@ -4,6 +4,7 @@ using System.Text;
 using Unity.VisualScripting;
 using UnityEditor.Build.Content;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Assets.Scripts.Environment
 {
@@ -20,8 +21,10 @@ namespace Assets.Scripts.Environment
         public Vector2 position;
         private int size;
 
+        public Mesh mesh /*{ get; set; }*/;
+
         public List<Vector3> vertices;
-        public List<Color> colors;
+        public List<Color> colors /*{ get; set; }*/;
         public List<int> triangles;
 
         public LineMeshData gridMeshData;
@@ -161,7 +164,7 @@ namespace Assets.Scripts.Environment
 
             return tiles[x, z];
         }
-        private Tile GetTile(Vector2Int positionXZ, Space space = Space.World) => GetTile(positionXZ.x, positionXZ.y, space);
+        public Tile GetTile(Vector2Int positionXZ, Space space = Space.World) => GetTile(positionXZ.x, positionXZ.y, space);
 
 
         public void InitializeTileHashsets()
@@ -245,6 +248,9 @@ namespace Assets.Scripts.Environment
                         tileColor = Color.gray8;
                     }
 
+                    // Assign start index, this will be used for biomes color
+                    tiles[x, z].VertexStartIndex = vertices.Count;
+
                     //Top face
                     AddFace(
                         new Vector3(-0.5f, 0, 0.5f) + tilePos,  // top-left
@@ -314,8 +320,9 @@ namespace Assets.Scripts.Environment
                                 );
                                 break;
                         }
-
                     }
+
+                    tiles[x, z].VertexEndIndex = vertices.Count;
                 }
             }
         }
@@ -393,6 +400,15 @@ namespace Assets.Scripts.Environment
             tiles[x, z].Height += yIncrement;
         }
         public void IncreaseTileHeight(Vector2Int positionXZ, float yIncrement, Space space = Space.World) => IncreaseTileHeight(positionXZ.x, positionXZ.y, yIncrement, space);
+
+
+        public void RefereshVertexColors()
+        {
+            if (mesh == null)
+                Debug.Log("Mesh is missing");
+            else
+                mesh.SetColors(colors, 0, colors.Count);
+        }
 
     }
 }

@@ -10,6 +10,8 @@ namespace Assets.Scripts.Environment
 
         private readonly Chunk owner = null;
         private readonly Vector2Int index;
+        private int vertexStartIndex = -1;
+        private int vertexEndIndex = -1;
 
         private Vector3 position;
         private Vector3 localPosition;
@@ -36,6 +38,26 @@ namespace Assets.Scripts.Environment
         //concrete
         private float concreteTimer;
         private const float concreteDuration = 240; // 4 minutes
+
+
+        public int VertexStartIndex
+        {
+            get => vertexStartIndex;
+            set
+            {
+                if (vertexStartIndex == -1)
+                    vertexStartIndex = value;
+            }
+        }
+        public int VertexEndIndex
+        {
+            get => vertexEndIndex;
+            set
+            {
+                if (vertexEndIndex == -1)
+                    vertexEndIndex = value;
+            }
+        }
 
         public Vector3 Position => position;
         public Vector3 LocalPosition => localPosition;
