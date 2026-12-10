@@ -554,7 +554,7 @@ namespace Assets.Scripts.Environment
                     Tile neighbourTile = GetTile(neighbour);
 
                     // Check whether the tile exists.
-                    if (neighbourTile == null)
+                    if (neighbourTile == null || neighbourTile.Type == TileType.Beach)
                         continue;
 
                     //if (neighbourTile.Type == TileType.River)

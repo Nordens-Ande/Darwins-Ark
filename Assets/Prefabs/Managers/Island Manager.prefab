@@ -95,8 +95,11 @@ MonoBehaviour:
     mediumOffset: 100
     smallScaler: 12
     smallOffset: 200
+  beachStartHeight: 1.5
   beachWidth: 4
   beachMinHeight: 0.5
+  generateTerrain: 0
+  baseHeight: 1.5
   terrainNoiseLevels:
     largeScaler: 0.01
     largeOffset: 0
