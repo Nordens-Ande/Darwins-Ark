@@ -5,6 +5,7 @@ public class InventoryUI : MonoBehaviour
 {
     [SerializeField] private Transform seedGridParent;
     [SerializeField] private GameObject seedDropdownPrefab;
+    [SerializeField] private UICloudSpawner cloudSpawner;
 
     private Inventory inventory;
 
@@ -75,6 +76,13 @@ public class InventoryUI : MonoBehaviour
         foreach (Seed seed in uniqueSeeds)
         {
             CreateSeedDropDown(seed);
+        }
+
+        Canvas.ForceUpdateCanvases();
+
+        if (cloudSpawner != null)
+        {
+            cloudSpawner.RegenerateClouds();
         }
     }
 
