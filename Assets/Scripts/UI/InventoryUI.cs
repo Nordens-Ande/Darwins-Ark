@@ -6,9 +6,10 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private Transform seedGridParent;
     [SerializeField] private GameObject seedDropdownPrefab;
 
-    private bool refreshQueued = false;
-
     private Inventory inventory;
+
+
+    private bool needsRefresh = false;
 
     private void Start()
     {
@@ -26,6 +27,16 @@ public class InventoryUI : MonoBehaviour
         RefreshInventory();
     }
 
+    private void OnEnable()
+    {
+        // OnEbale can run before start, so only refresh if inventory has already been assigned.
+        if (inventory != null)
+        {
+            RefreshInventory();
+            needsRefresh = false;
+        }
+    }
+
     private void OnDestroy()
     {
         if (inventory != null)
@@ -34,8 +45,28 @@ public class InventoryUI : MonoBehaviour
         }
     }
 
+    private void Update()
+    {
+        if (!needsRefresh)
+        {
+            return; 
+        }
+
+        needsRefresh = false;
+
+        RefreshInventory();
+    }
+
+    private void QueueRefresh()
+    {
+        needsRefresh = true;
+    }
+
     private void RefreshInventory()
     {
+        if (inventory == null)
+            return;
+
         ClearGrid();
 
         List<Seed> uniqueSeeds = GetUniqueSeedsFromInventory();
@@ -96,22 +127,5 @@ public class InventoryUI : MonoBehaviour
             child.gameObject.SetActive(false);
             Destroy(child.gameObject);
         }
-    }
-
-    private void QueueRefresh()
-    {
-        if (refreshQueued)
-            return;
-
-        refreshQueued = true;
-        StartCoroutine(RefreshNextFrame());
-    }
-
-    private System.Collections.IEnumerator RefreshNextFrame()
-    {
-        yield return null;
-
-        refreshQueued = false;
-        RefreshInventory();
     }
 }
