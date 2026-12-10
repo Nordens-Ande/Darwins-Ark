@@ -46,9 +46,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantManager
   secondsForPlantToGrow: 40
   closeToWaterParticles: {fileID: 5233294365501728570, guid: 9caaa7f428c22f649a058d59709087af, type: 3}
-  closeToWaterModifier: 1
-  waterModiferFastGrowth: 1.25
-  waterModiferSlowGrowth: 1
+  WaterModifier: 1
+  closeToWaterModiferFastGrowth: 1.25
+  normalGrowingSpeed: 1
+  farFromWaterParticles: {fileID: 5233294365501728570, guid: 297c383a6a670e9458bd8caa47d685c4, type: 3}
+  farFromwaterModiferGrowth: 0.4
   rainTileModifier: 1
   rainModifierFastGrowth: 1.25
   rainModifierSlowGrowth: 1

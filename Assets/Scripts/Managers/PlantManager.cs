@@ -16,10 +16,10 @@ public class PlantManager : SingletonManager<PlantManager>
     [SerializeField] ParticleSystem closeToWaterParticles; 
     [SerializeField, ReadOnly] float WaterModifier = 1.0f;
     [SerializeField] float closeToWaterModiferFastGrowth = 1.25f; 
-    [SerializeField] float closeToWaterModiferSlowGrowth = 1.0f;
+    [SerializeField] float normalGrowingSpeed = 1.0f;
     [Header("Far from water tiles")]
     [SerializeField] ParticleSystem farFromWaterParticles;
-    [SerializeField] float farFromwaterModiferSlowGrowth = 0.4f;
+    [SerializeField] float farFromwaterModiferGrowth = 0.4f;
     [Header("rain diety tiles")]
     [SerializeField,ReadOnly] float rainTileModifier = 1.0f;
     [SerializeField] float rainModifierFastGrowth = 1.25f;
@@ -98,37 +98,8 @@ public class PlantManager : SingletonManager<PlantManager>
                 rainTileModifier = rainModifierSlowGrowth;
             }
 
-            // check if the plant is close to water
-            if (IsPlantCloseToWater(plants[i]))
-            {
-                // if the plant is close to water, we make it grow faster
-                WaterModifier = closeToWaterModiferFastGrowth;
-
-                // this is the partile effects for plants if they are close to water
-                if (!plants[i].activeParticles)
-                {
-                    ParticleSystem particles = Instantiate(closeToWaterParticles,plants[i].transform);
-
-                    particles.transform.localPosition = Vector3.zero;
-                    particles.transform.localRotation = Quaternion.identity;
-
-                    particles.Play();
-
-                    plants[i].waterParticles = particles;
-                    plants[i].activeParticles = true;
-                }
-
-            }
-            else
-            {
-                WaterModifier = closeToWaterModiferSlowGrowth;
-
-                // this removes the plant effects if the plants are no longer close to water
-                if (plants[i].activeParticles)
-                {
-                    StopPlantParticles(plants[i]);
-                }
-            }
+            CloseToWaterCheck(plants[i]);
+            FarFromWaterCheck(plants[i]);
 
             // check if the plant is ready to grow, depnding on
             // growth speed of the indivudual plant
@@ -151,6 +122,79 @@ public class PlantManager : SingletonManager<PlantManager>
         }
 
     }
+
+
+    private void CloseToWaterCheck(Plant plant)
+    {
+        // check if the plant is close to water
+        if (IsPlantCloseToWater(plant))
+        {
+            // if the plant is close to water, we make it grow faster
+            WaterModifier = closeToWaterModiferFastGrowth;
+
+            // this is the partile effects for plants if they are close to water
+            if (plant.activeParticles)
+            {
+                ParticleSystem particles = Instantiate(closeToWaterParticles, plant.transform);
+
+                particles.transform.localPosition = Vector3.zero;
+                particles.transform.localRotation = Quaternion.identity;
+
+                particles.Play();
+
+                plant.waterParticles = particles;
+                plant.activeParticles = true;
+            }
+
+        }
+        else
+        {
+            WaterModifier = normalGrowingSpeed;
+
+            // this removes the plant effects if the plants are no longer close to water
+            if (plant.activeParticles)
+            {
+                StopPlantParticles(plant);
+            }
+        }
+    }
+
+    private void FarFromWaterCheck(Plant plant)
+    {
+        // check if the plant is far away from the water
+        if (isPlantFarFromWater(plant))
+        {
+            // if the plant is far away form the water, we make it grow slower
+            WaterModifier = farFromwaterModiferGrowth;
+
+            // this is the partile effects for plants if they are close to water
+            if (plant.activeParticles)
+            {
+                ParticleSystem particles = Instantiate(farFromWaterParticles, plant.transform);
+
+                particles.transform.localPosition = Vector3.zero;
+                particles.transform.localRotation = Quaternion.identity;
+
+                particles.Play();
+
+                plant.waterParticles = particles;
+                plant.activeParticles = true;
+            }
+
+        }
+        else
+        {
+            WaterModifier = normalGrowingSpeed;
+
+            // this removes the plant effects if the plants are no longer far from water
+            if (plant.activeParticles)
+            {
+                StopPlantParticles(plant);
+            }
+        }
+    }
+
+
 
     private void StopPlantParticles(Plant plant)
     {
@@ -377,6 +421,41 @@ public class PlantManager : SingletonManager<PlantManager>
         if (plant == null || plant.CurrentTile == null || tileManager == null)
             return false;
 
+        foreach (Chunk chunk in tileManager.chunks)
+        {
+            // we get all rivertiles to check if the plant is close to water
+            HashSet<Vector2Int> riverTiles = chunk[TileType.River];
+            // we get all source tiles to check if the plant is close to water
+            HashSet<Vector2Int> lakeTiles = chunk[TileType.Lake];
+
+            // we combine the two sets of tiles into one list
+            List<Vector2Int> waterTiles = new List<Vector2Int>();
+            if (riverTiles != null)
+                waterTiles.AddRange(riverTiles);
+            if (lakeTiles != null)
+                waterTiles.AddRange(lakeTiles);
+
+            if (waterTiles == null || waterTiles.Count == 0)
+            {
+                continue;
+            }
+
+            // we check if the plant is far away from the water tiles
+            foreach (Vector2Int pos in waterTiles)
+            {
+                Tile thisTile = chunk.GetTile(pos.x, pos.y);
+
+                if (thisTile == null)
+                    continue;
+
+                float distanceToWater = Vector3.Distance(plant.CurrentTile.Position, thisTile.Position);
+                if (distanceToWater >= plant.IsFarFromWaterRange)
+                {
+                    return true;
+                }
+            }
+
+        }
 
         return false;
     }
