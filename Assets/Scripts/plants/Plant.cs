@@ -13,12 +13,14 @@ public class Plant : MonoBehaviour
     [Header("Plant Stats")]
     [SerializeField] float growthSpeed = 1.0f;
     [SerializeField] float health = 100.0f;
+    [SerializeField] float hungerEffectiveness = 1f;
     [SerializeField, ReadOnly] float timeSinceLastGrowth = 0.0f;
     [SerializeField, ReadOnly] bool canBeEaten = false;
     [SerializeField] float PlantSmellRadius = 5.0f; // the radius of where animals can smell the plant
     [SerializeField, ReadOnly] Tile currentTile; // the tile that the plant is currently on
     [Space]
     [SerializeField] float isCloseToWaterRange = 4.0f; // how close a plant needs to be to water to be considered close to water
+    [SerializeField] float isFarFromWaterRange = 9.0f; // how far away a plant needs to be from water to be considered far away from water
     [SerializeField, ReadOnly] bool isCloseToWater = false;
     [Space]
     public ParticleSystem waterParticles;   
@@ -45,7 +47,6 @@ public class Plant : MonoBehaviour
         get => initialValues; 
         set => initialValues = value;
     }
-
     public PlantValues CurrentValues 
     { 
         get => currentValues; 
@@ -76,7 +77,7 @@ public class Plant : MonoBehaviour
         biomeManager = BiomeManager.Instance;
         PlantParticleSystem particleSystem = gameObject.GetComponent<PlantParticleSystem>();
         if (particleSystem == null) gameObject.AddComponent<PlantParticleSystem>();
-        initialValues = new PlantValues(health, IsCloseToWaterRange, GrowthSpeed, PlantSmellRadius);
+        initialValues = new PlantValues(health, IsCloseToWaterRange, isFarFromWaterRange, GrowthSpeed, PlantSmellRadius);
         CurrentValues = initialValues;
         updateVisulas();
         biomeManager.OnBiomeChange += OnBiomeChangePlant;
@@ -285,9 +286,9 @@ public class Plant : MonoBehaviour
         biomeManager.BiomeEffect.ResetPlantValue(charge, this);
     }
 
-    public void NewInitialValues(float health, float isclosetowaterrange, float growthspeed, float plantsmellradius) 
+    public void NewInitialValues(float health, float isclosetowaterrange, float isFarFromWaterRange, float growthspeed, float plantsmellradius) 
     {
-        initialValues = new PlantValues(health, isclosetowaterrange, growthspeed, plantsmellradius);
+        initialValues = new PlantValues(health, isclosetowaterrange, isFarFromWaterRange, growthspeed, plantsmellradius);
     }
 
     ///////////////////// <summary>
@@ -310,12 +311,24 @@ public class Plant : MonoBehaviour
     {
        get => isCloseToWaterRange;
        set => isCloseToWaterRange = value;
-    } 
+    }
+    public float IsFarFromWaterRange
+    {
+        get => isFarFromWaterRange;
+        set => isFarFromWaterRange = value;
+    }
     public float Health
     { 
         get => health; 
         set => health = value;
     }
+    public float HungerEffectiveness
+    {
+        get => hungerEffectiveness;
+        set => hungerEffectiveness = value;
+    }
+
+
     //[SerializeField] GameObject seedPrefab;
     //[SerializeField] GameObject sproutPrefab;
     //[SerializeField] GameObject growthlingPrefab;

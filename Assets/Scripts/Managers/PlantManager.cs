@@ -14,9 +14,12 @@ public class PlantManager : SingletonManager<PlantManager>
     [SerializeField] float secondsForPlantToGrow = 10.0f;
     [Header("close to water tiles")]
     [SerializeField] ParticleSystem closeToWaterParticles; 
-    [SerializeField, ReadOnly] float closeToWaterModifier = 1.0f;
-    [SerializeField] float waterModiferFastGrowth = 1.25f; 
-    [SerializeField] float waterModiferSlowGrowth = 1.0f;
+    [SerializeField, ReadOnly] float WaterModifier = 1.0f;
+    [SerializeField] float closeToWaterModiferFastGrowth = 1.25f; 
+    [SerializeField] float closeToWaterModiferSlowGrowth = 1.0f;
+    [Header("Far from water tiles")]
+    [SerializeField] ParticleSystem farFromWaterParticles;
+    [SerializeField] float farFromwaterModiferSlowGrowth = 0.4f;
     [Header("rain diety tiles")]
     [SerializeField,ReadOnly] float rainTileModifier = 1.0f;
     [SerializeField] float rainModifierFastGrowth = 1.25f;
@@ -99,7 +102,7 @@ public class PlantManager : SingletonManager<PlantManager>
             if (IsPlantCloseToWater(plants[i]))
             {
                 // if the plant is close to water, we make it grow faster
-                closeToWaterModifier = waterModiferFastGrowth;
+                WaterModifier = closeToWaterModiferFastGrowth;
 
                 // this is the partile effects for plants if they are close to water
                 if (!plants[i].activeParticles)
@@ -118,7 +121,7 @@ public class PlantManager : SingletonManager<PlantManager>
             }
             else
             {
-                closeToWaterModifier = waterModiferSlowGrowth;
+                WaterModifier = closeToWaterModiferSlowGrowth;
 
                 // this removes the plant effects if the plants are no longer close to water
                 if (plants[i].activeParticles)
@@ -132,7 +135,7 @@ public class PlantManager : SingletonManager<PlantManager>
             // time since last growth
             // modifier is it's close to water or not
             // modifier is it's on a tile that is wet from rain or not
-            if (plants[i].TimeSinceLastGrowth / (plants[i].GrowthSpeed * closeToWaterModifier * rainTileModifier) >= secondsForPlantToGrow)
+            if (plants[i].TimeSinceLastGrowth / (plants[i].GrowthSpeed * WaterModifier * rainTileModifier) >= secondsForPlantToGrow)
             {
                 plants[i].GrowPlant();
             }
@@ -363,6 +366,17 @@ public class PlantManager : SingletonManager<PlantManager>
             }
 
         }
+
+        return false;
+    }
+
+
+
+    private bool isPlantFarFromWater(Plant plant)
+    {
+        if (plant == null || plant.CurrentTile == null || tileManager == null)
+            return false;
+
 
         return false;
     }
