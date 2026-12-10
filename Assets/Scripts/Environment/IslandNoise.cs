@@ -62,12 +62,15 @@ namespace Assets.Scripts.Environment
         [Space]
 
         [Header("Beach")]
+        [SerializeField] private float beachStartHeight = 1f;
         [SerializeField] private float beachWidth = 4;
         [SerializeField] private float beachMinHeight = 0.5f;
 
         [Space]
 
         [Header("Terrain")]
+        [SerializeField] private bool generateTerrain = true;
+        [SerializeField] private float baseHeight = 1f;
         [SerializeField] private NoiseDetailLevels terrainNoiseLevels = new NoiseDetailLevels(0.01f, 0, 0.03f, 100f, 0.08f, 200f);
 
         [Space]
@@ -116,7 +119,7 @@ namespace Assets.Scripts.Environment
 
         }
 
-        float GetCoastlineRadius(float angle)
+        private float GetCoastlineRadius(float angle)
         {
             float x = Mathf.Cos(angle) * coastlineFrequency;
             float y = Mathf.Sin(angle) * coastlineFrequency;
@@ -159,6 +162,9 @@ namespace Assets.Scripts.Environment
 
             //float small = Mathf.PerlinNoise(worldPos.x * 0.08f + seed + 200, worldPos.y * 0.08f + seed + 200);
 
+            if (!generateTerrain)
+                return 0f;
+
             float x = worldPos.x;
             float y = worldPos.y;
 
@@ -173,20 +179,30 @@ namespace Assets.Scripts.Environment
 
         public float GetHeight(Vector2 worldPos)
         {
-            float distance = worldPos.magnitude;
-            float angle = Mathf.Atan2(worldPos.y, worldPos.x);
+            //float distance = worldPos.magnitude;
+            //float angle = Mathf.Atan2(worldPos.y, worldPos.x);
 
-            float coastlineRadius = GetCoastlineRadius(angle);
+            //float coastlineRadius = GetCoastlineRadius(angle);
 
-            //islandMask
-            if (distance < coastlineRadius - beachWidth * 2)
-                return 1f + GetTerrainHeight(worldPos);
-            if (distance < coastlineRadius - beachWidth)
-                return Mathf.SmoothStep(1f, 1f + GetTerrainHeight(worldPos), (coastlineRadius - distance - beachWidth) / beachWidth);
-            else if (distance < coastlineRadius)
-                return Mathf.SmoothStep(beachMinHeight, 1f, (coastlineRadius - distance) / beachWidth);
+            ////islandMask
+            //if (distance < coastlineRadius - beachWidth * 2)
+            //{
+            //    return baseHeight + GetTerrainHeight(worldPos);
+            //}
 
-            return 0f;
+            //if (distance < coastlineRadius - beachWidth)
+            //{
+            //    return Mathf.SmoothStep(beachStartHeight, baseHeight + GetTerrainHeight(worldPos), (coastlineRadius - distance - beachWidth) / beachWidth);
+            //}
+
+            //if (distance < coastlineRadius)
+            //{
+            //    return Mathf.SmoothStep(beachMinHeight, beachStartHeight, (coastlineRadius - distance) / beachWidth);
+            //}
+
+            //return 0f;
+            TileType deadEnd;
+            return GetHeight(worldPos, out deadEnd);
         }
 
         public Color GetColor(Vector2 worldPos)
@@ -224,19 +240,19 @@ namespace Assets.Scripts.Environment
             //islandMask
             if (distance < coastlineRadius - beachWidth * 2)
             {
-                heightResult = 1f + GetTerrainHeight(worldPos);
+                heightResult = baseHeight + GetTerrainHeight(worldPos);
                 type = TileType.Grass;
             }
                
             else if (distance < coastlineRadius - beachWidth)
             {
-                heightResult = Mathf.SmoothStep(1f, 1f + GetTerrainHeight(worldPos), (coastlineRadius - distance - beachWidth) / beachWidth);
+                heightResult = Mathf.SmoothStep(beachStartHeight, baseHeight + GetTerrainHeight(worldPos), (coastlineRadius - distance - beachWidth) / beachWidth);
                 type = TileType.Grass;
             }
                 
             else if (distance < coastlineRadius)
             {
-                heightResult = Mathf.SmoothStep(beachMinHeight, 1f, (coastlineRadius - distance) / beachWidth);
+                heightResult = Mathf.SmoothStep(beachMinHeight, beachStartHeight, (coastlineRadius - distance) / beachWidth);
                 type = TileType.Beach;
             }
             else

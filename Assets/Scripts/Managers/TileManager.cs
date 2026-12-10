@@ -146,6 +146,9 @@ namespace Assets.Scripts.Environment
             //        index = 0;
             //}
 
+            if (chunks.Count(chunk => chunk.isDirty) > 0)
+                GenerateSweetWater();
+
             bool hasCleaned = false;
             List<Chunk> cleanedChunks = new List<Chunk>();
             for (int i = 0; i < chunks.Count; i++)
@@ -172,8 +175,6 @@ namespace Assets.Scripts.Environment
                 GetGridMesh(chunkObjects[i].transform, chunkGridName).Rebuild();
                 GetGridMesh(transform, heighlightGridName).Rebuild();
                 GetGridMesh(transform, selectionGridName).Rebuild();
-
-                GenerateSweetWater();
             }
 
             if (hasCleaned)
@@ -416,7 +417,11 @@ namespace Assets.Scripts.Environment
             foreach (Chunk chunk in chunks)
             {
                 lakes.AddRange(chunk[TileType.Lake]);
-                rivers.AddRange(chunk[TileType.River]);
+                //rivers.AddRange(chunk[TileType.River]);
+
+                // Remove old river tiles
+                foreach (Vector2Int river in chunk[TileType.River])
+                    GetTile(river).SetType(TileType.Grass);
             }
 
             GenerateRivers(lakes, rivers, waterFlowDistance);
@@ -576,7 +581,7 @@ namespace Assets.Scripts.Environment
                     Tile neighbourTile = GetTile(neighbour);
 
                     // Check whether the tile exists.
-                    if (neighbourTile == null)
+                    if (neighbourTile == null || neighbourTile.Type == TileType.Beach)
                         continue;
 
                     //if (neighbourTile.Type == TileType.River)
