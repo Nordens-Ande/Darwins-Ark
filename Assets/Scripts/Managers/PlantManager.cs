@@ -10,10 +10,10 @@ public class PlantManager : SingletonManager<PlantManager>
     //public static PlantManager Instance = null; // we dont need this anymore since we inherit from SingletonManager
     TileManager tileManager;
 
-
     [Header("Varibles")]
     [SerializeField] float secondsForPlantToGrow = 10.0f;
     [Header("close to water tiles")]
+    [SerializeField] ParticleSystem closeToWaterParticles; 
     [SerializeField, ReadOnly] float closeToWaterModifier = 1.0f;
     [SerializeField] float waterModiferFastGrowth = 1.25f; 
     [SerializeField] float waterModiferSlowGrowth = 1.0f;
@@ -56,12 +56,6 @@ public class PlantManager : SingletonManager<PlantManager>
 
     BiomeManager biomeManager;
 
-    // we dont need this anymore since we inherit from SingletonManager
-    //private void Awake()
-    //{
-    //    if (Instance == null)
-    //        PlantManager.Instance = this;
-    //}
 
     void Start()
     {
@@ -79,7 +73,7 @@ public class PlantManager : SingletonManager<PlantManager>
     }
 
 
-    void Update()
+    void FixedUpdate()
     {
         //loop all plants
         for (int i = plants.Count - 1; i >= 0; i--)
@@ -106,10 +100,31 @@ public class PlantManager : SingletonManager<PlantManager>
             {
                 // if the plant is close to water, we make it grow faster
                 closeToWaterModifier = waterModiferFastGrowth;
+
+                // this is the partile effects for plants if they are close to water
+                if (!plants[i].activeParticles)
+                {
+                    ParticleSystem particles = Instantiate(closeToWaterParticles,plants[i].transform);
+
+                    particles.transform.localPosition = Vector3.zero;
+                    particles.transform.localRotation = Quaternion.identity;
+
+                    particles.Play();
+
+                    plants[i].waterParticles = particles;
+                    plants[i].activeParticles = true;
+                }
+
             }
             else
             {
                 closeToWaterModifier = waterModiferSlowGrowth;
+
+                // this removes the plant effects if the plants are no longer close to water
+                if (plants[i].activeParticles)
+                {
+                    StopPlantParticles(plants[i]);
+                }
             }
 
             // check if the plant is ready to grow, depnding on
@@ -134,7 +149,44 @@ public class PlantManager : SingletonManager<PlantManager>
 
     }
 
+    private void StopPlantParticles(Plant plant)
+    {
+        if (plant.waterParticles == null)
+        {
+            plant.activeParticles = false;
+            return;
+        }
 
+        plant.waterParticles.Stop(
+            true,
+            ParticleSystemStopBehavior.StopEmitting
+        );
+
+        StartCoroutine(DestroyParticleSystem(plant.waterParticles));
+        
+        plant.waterParticles = null;
+        plant.activeParticles = false;
+    }
+
+    private IEnumerator DestroyParticleSystem(ParticleSystem particle)
+    {
+        if (particle == null)
+        {
+            yield break;
+        }
+
+        particle.Stop(
+            true,
+            ParticleSystemStopBehavior.StopEmitting
+        );
+
+        while (particle.IsAlive(true))
+        {
+            yield return null;
+        }
+
+        Destroy(particle.gameObject);
+    }
 
     public void MassPlantPlants()
     {

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6610535007613461231}
   - component: {fileID: 6953545118476116933}
   m_Layer: 0
-  m_Name: Plant Manager Pre-Prod
+  m_Name: Plant Manager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45,6 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantManager
   secondsForPlantToGrow: 40
+  closeToWaterParticles: {fileID: 5233294365501728570, guid: 9caaa7f428c22f649a058d59709087af, type: 3}
   closeToWaterModifier: 1
   waterModiferFastGrowth: 1.25
   waterModiferSlowGrowth: 1

@@ -9,7 +9,6 @@ using Assets.Scripts.Environment;
 
 public class Plant : MonoBehaviour
 {
-
     //every plant has this:
     [Header("Plant Stats")]
     [SerializeField] float growthSpeed = 1.0f;
@@ -22,6 +21,8 @@ public class Plant : MonoBehaviour
     [SerializeField] float isCloseToWaterRange = 4.0f; // how close a plant needs to be to water to be considered close to water
     [SerializeField, ReadOnly] bool isCloseToWater = false;
     [Space]
+    public ParticleSystem waterParticles;   
+    public bool activeParticles = false;
 
     [Header("Plant Growth Stage")]
     [SerializeField] GrowthStage currentStage = GrowthStage.seed;
