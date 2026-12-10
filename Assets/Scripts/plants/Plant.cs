@@ -25,7 +25,8 @@ public class Plant : MonoBehaviour
     [Space]
     public ParticleSystem waterParticles;   
     public bool activeParticles = false;
-    [HideInInspector] public WaterProximity waterProximity = WaterProximity.Unknown;
+    public WaterProximity waterProximity = WaterProximity.Unknown;
+    public float hungerEffectivenessModifier = 1f;
 
     [Header("Plant Growth Stage")]
     [SerializeField] GrowthStage currentStage = GrowthStage.seed;
@@ -330,7 +331,7 @@ public class Plant : MonoBehaviour
     }
     public float HungerEffectiveness
     {
-        get => hungerEffectiveness;
+        get => hungerEffectiveness * hungerEffectivenessModifier;
         set => hungerEffectiveness = value;
     }
 

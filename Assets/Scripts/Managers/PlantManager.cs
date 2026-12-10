@@ -23,6 +23,7 @@ public class PlantManager : SingletonManager<PlantManager>
     [Header("Far from water tiles")]
     [SerializeField] ParticleSystem farFromWaterParticles;
     [SerializeField] float farFromwaterModiferGrowth = 0.4f;
+    [SerializeField] float farFromWaterHungerEffectiveness = 0.5f;
     [Header("rain diety tiles")]
     [SerializeField,ReadOnly] float rainTileModifier = 1.0f;
     [SerializeField] float rainModifierFastGrowth = 1.25f;
@@ -154,6 +155,16 @@ public class PlantManager : SingletonManager<PlantManager>
         if (newState == plant.waterProximity) return; // nothing changed, leave particles alone
 
         plant.waterProximity = newState;
+        // if the plant is far away from water, animals doesnt gain as much from eating them
+        if (newState == WaterProximity.Far)
+        {
+            plant.hungerEffectivenessModifier = farFromWaterHungerEffectiveness;
+        }
+        else
+        {
+            plant.hungerEffectivenessModifier = 1f;
+        }
+
 
         StopPlantParticles(plant); // clear the old effect (handles null safely)
 
