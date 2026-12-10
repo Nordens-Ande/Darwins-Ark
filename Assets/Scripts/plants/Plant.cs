@@ -157,6 +157,9 @@ public class Plant : MonoBehaviour
             //we keep the local y x z rotation of the prefab so x/z rot is right and y rot i kept from random rot in the manager
             currentModelInstance.transform.localRotation = prefabToSpawn.transform.localRotation;
         }
+
+        // the new model needs to be wilted too if the plant already was
+        if (TryGetComponent(out PlantWilt wilt)) wilt.SetModel(currentModelInstance);
     }
 
     private void clearAllChildren()
@@ -244,6 +247,19 @@ public class Plant : MonoBehaviour
         {
             tile.SetPlant(this);
         }
+    }
+
+    public void SetWilted(bool wilted, Shader wiltShader)
+    {
+        if (!TryGetComponent(out PlantWilt wilt))
+        {
+            if (!wilted) return; // healthy plants don't need the component
+
+            wilt = gameObject.AddComponent<PlantWilt>();
+            // can still be null for a new plant, then updateVisulas hands the model over later
+            wilt.SetModel(currentModelInstance);
+        }
+        wilt.SetWilted(wilted, wiltShader);
     }
 
     public void SetGrowthStage(GrowthStage newStage)

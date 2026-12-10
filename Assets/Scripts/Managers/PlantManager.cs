@@ -24,6 +24,7 @@ public class PlantManager : SingletonManager<PlantManager>
     [SerializeField] ParticleSystem farFromWaterParticles;
     [SerializeField] float farFromwaterModiferGrowth = 0.4f;
     [SerializeField] float farFromWaterHungerEffectiveness = 0.5f;
+    [SerializeField] Shader wiltShader; // makes plants far from water sag and lose color
     [Header("rain diety tiles")]
     [SerializeField,ReadOnly] float rainTileModifier = 1.0f;
     [SerializeField] float rainModifierFastGrowth = 1.25f;
@@ -165,6 +166,7 @@ public class PlantManager : SingletonManager<PlantManager>
             plant.hungerEffectivenessModifier = 1f;
         }
 
+        plant.SetWilted(newState == WaterProximity.Far, wiltShader);
 
         StopPlantParticles(plant); // clear the old effect (handles null safely)
 

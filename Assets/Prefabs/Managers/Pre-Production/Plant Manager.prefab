@@ -51,6 +51,7 @@ MonoBehaviour:
   normalGrowingSpeed: 1
   farFromWaterParticles: {fileID: 5233294365501728570, guid: 297c383a6a670e9458bd8caa47d685c4, type: 3}
   farFromwaterModiferGrowth: 0.4
+  wiltShader: {fileID: 4800000, guid: e493361b1c284ccf9760eee851b86e3c, type: 3}
   rainTileModifier: 1
   rainModifierFastGrowth: 1.25
   rainModifierSlowGrowth: 1
