@@ -81,7 +81,8 @@ public class PlantWilt : MonoBehaviour
         if (!wilting) return;
 
         if (block == null) block = new MaterialPropertyBlock();
-        block.SetFloat(wiltId, amount);
+        // amount counts up evenly, the smoothstep makes the plant ease in and out
+        block.SetFloat(wiltId, Mathf.SmoothStep(0f, 1f, amount));
         block.SetVector(baseId, transform.position);
         block.SetFloat(heightId, height);
         block.SetFloat(radiusId, radius);
