@@ -11,8 +11,15 @@ namespace Assets.Scripts.Environment
 {
     public class TileManager : SingletonManager<TileManager>
     {
+        [SerializeField] private bool startMenu = false;
+        //[SerializeField] private 
+
+        [Space]
+
         [SerializeField] private Material meshMaterial;
         [SerializeField] private Material gridMaterial;
+
+        [Space]
 
         [HideInInspector] public List<Chunk> chunks;
         [HideInInspector] public List<GameObject> chunkObjects;
@@ -27,6 +34,9 @@ namespace Assets.Scripts.Environment
         [SerializeField] private float waterLevel = 0.5f;
         [SerializeField] private int waterFlowDistance = 6;
         [SerializeField] private Material waterMaterial;
+
+        [Space]
+
         [SerializeField, ReadOnly] private GameObject oceanObject;
         [SerializeField, ReadOnly] private GameObject waterObject;
 
@@ -47,19 +57,36 @@ namespace Assets.Scripts.Environment
 
         void Start()
         {
-            IslandNoise.Instance.Initialize();
-            LakeGenerator.Instance.Initialize();
+            IslandNoise.Instance?.Initialize();
+            LakeGenerator.Instance?.Initialize();
 
             chunks = new List<Chunk>();
             chunkObjects = new List<GameObject>();
 
-            for (int x = -chunkGridSize.x / 2; x < Mathf.Ceil(chunkGridSize.x / 2f); x++)
+            if (startMenu)
             {
-                for (int z = -chunkGridSize.y / 2; z < Mathf.Ceil(chunkGridSize.y / 2f); z++)
+                for (int x = -chunkGridSize.x / 2; x < Mathf.Ceil(chunkGridSize.x / 2f); x++)
                 {
-                    chunks.Add(new Chunk(new Vector2(x * chunkSize, z * chunkSize), chunkSize));
+                    for (int z = -chunkGridSize.y / 2; z < Mathf.Ceil(chunkGridSize.y / 2f); z++)
+                    {
+                        if (x == 0 && z == 0)
+                            chunks.Add(new Chunk(new Vector2(x * chunkSize, z * chunkSize), chunkSize, TileType.Concrete, 1f));
+                        else
+                            chunks.Add(new Chunk(new Vector2(x * chunkSize, z * chunkSize), chunkSize, TileType.Ocean, 0f));
+                    }
                 }
             }
+            else
+            {
+                for (int x = -chunkGridSize.x / 2; x < Mathf.Ceil(chunkGridSize.x / 2f); x++)
+                {
+                    for (int z = -chunkGridSize.y / 2; z < Mathf.Ceil(chunkGridSize.y / 2f); z++)
+                    {
+                        chunks.Add(new Chunk(new Vector2(x * chunkSize, z * chunkSize), chunkSize));
+                    }
+                }
+            }
+
 
             for (int i = 0; i < chunks.Count; i++)
             {
