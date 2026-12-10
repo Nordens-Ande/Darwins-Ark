@@ -16,7 +16,7 @@ public class InventoryUI : MonoBehaviour
         if (InventoryManager.Instance == null ||
             InventoryManager.Instance.playerInventory == null)
         {
-            Debug.LogError("Player inventory could not be found!");
+
             return;
         }
 
@@ -71,7 +71,6 @@ public class InventoryUI : MonoBehaviour
 
         List<Seed> uniqueSeeds = GetUniqueSeedsFromInventory();
 
-        Debug.Log("Creating grid with " + uniqueSeeds.Count + " seed types.");
 
         foreach (Seed seed in uniqueSeeds)
         {
@@ -104,15 +103,11 @@ public class InventoryUI : MonoBehaviour
     {
         GameObject dropdownObject = Instantiate(seedDropdownPrefab, seedGridParent);
 
-        Debug.Log("Created dropdown for " + seed.SeedName + "at " + dropdownObject.transform.position);
-
         SeedDropdownUI dropdown =
             dropdownObject.GetComponent<SeedDropdownUI>();
 
         if(dropdown == null)
         {
-            Debug.LogError("SeedDropdownPrefab is missing SeedDropdownUI");
-
             Destroy(dropdownObject);
             return;
         }

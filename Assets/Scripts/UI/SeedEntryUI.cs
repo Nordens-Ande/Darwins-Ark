@@ -16,22 +16,19 @@ public class SeedEntryUI : MonoBehaviour
         amountText.text =
             "x" + slot.count;
 
-        if (slot.mutation == null)
+        if (!slot.seed.IsMutated || slot.seed.Mutations == null || slot.seed.Mutations.Count == 0)
         {
             nameText.text =
                 "Normal " + slot.seed.SeedName;
 
             icon.color = Color.white;
-        }
-        else
-        {
-            nameText.text =
-                slot.mutation.MutationName
-                + " "
-                + slot.seed.SeedName;
 
-            icon.color =
-                slot.mutation.Color;
+            return;
         }
+       SO_PlantMutations mutations = slot.seed.Mutations[0];
+
+        nameText.text = mutations.MutationName + " " + slot.seed.SeedName;
+
+        icon.color = mutations.Color;
     }
 }

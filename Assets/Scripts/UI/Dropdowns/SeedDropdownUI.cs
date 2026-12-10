@@ -25,11 +25,6 @@ public class SeedDropdownUI : MonoBehaviour
         currentSeed = seed;
         inventory = inventoryReference;
 
-        Debug.Log(
-        $"Header seed: {seed.SeedName} | Icon: " +
-        (seed.Icon != null ? seed.Icon.name : "NULL")
-        );
-
         seedIcon.sprite = seed.Icon;
 
         dropdownContent.SetActive(false);
@@ -55,6 +50,7 @@ public class SeedDropdownUI : MonoBehaviour
 
     private void RebuildDropdown()
     {
+        Debug.Log("RebuildDropdown running");
         if (inventory == null)
         {
             Debug.LogError($"{name}: Inventory is NULL");
@@ -85,6 +81,8 @@ public class SeedDropdownUI : MonoBehaviour
         {
             if (slot.IsEmpty)
                 continue;
+
+            Debug.Log(slot.seed.SeedName + " " + currentSeed.SeedName);
 
             // Only entries belonging to this header seed
             if (slot.seed.SeedName != currentSeed.SeedName)

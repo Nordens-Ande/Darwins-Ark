@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using UnityEngine;
 
 using System.Collections.Generic;
@@ -125,25 +124,42 @@ public class MutationManager : SingletonManager<MutationManager>
     //Mutates the seed and adds it to inventory
     public void MutatePlant_Random(Seed seed) 
     {
-        //Seed mutatedSeed = Instantiate(seed);
-        Seed mutatedSeed = ScriptableObject.CreateInstance<Seed>();
+        if (seed == null)
+            return;
+
+        // Clone the original seed so name/icon/etc are preserved
+        Seed mutatedSeed = Instantiate(seed);
 
         Plant mutatedPlant = AssignNewPlantMutation(mutatedSeed, seed.plantPrefab);
 
-        if (mutatedSeed == null) 
-        {
-            Debug.Log("Problem with mutatePlant_Random");
-            seed.AddToInventory(Random.Range(0, 3));
-        }
-        else 
-        {
-            mutatedSeed.IsMutated = true;
-            mutatedSeed.AddToInventory(Random.Range(0, 3));
-        }
+        if (mutatedPlant == null)
+            return;
+
+        mutatedSeed.IsMutated = true;
+
+        int amount = Random.Range(1, 3);
+
+        mutatedSeed.AddToInventory(amount);
+
+        //Seed mutatedSeed = Instantiate(seed);
+        //Seed mutatedSeed = ScriptableObject.CreateInstance<Seed>();
+
+        //Plant mutatedPlant = AssignNewPlantMutation(mutatedSeed, seed.plantPrefab);
+
+        //if (mutatedSeed == null) 
+        //{
+        //    Debug.Log("Problem with mutatePlant_Random");
+        //    seed.AddToInventory(Random.Range(0, 3));
+        //}
+        //else 
+        //{
+        //    mutatedSeed.IsMutated = true;
+        //    mutatedSeed.AddToInventory(Random.Range(0, 3));
+        //}
     }
 
     //Mutates the scriptableobject so the inventory will show relevant data
-    Seed AssingNewSeedMutation(Seed seed, Plant plant) 
+    Seed AssignNewSeedMutation(Seed seed, Plant plant) 
     {
         //Seed newSeed = new Seed();
         seed.plantPrefab = plant;
@@ -203,14 +219,14 @@ public class MutationManager : SingletonManager<MutationManager>
 
         Debug.Log("Sucsesfull seed mutation");
 
-        AssingNewSeedMutation(s, newplant);
+        AssignNewSeedMutation(s, newplant);
         //List<SO_PlantMutations> pMutate = new List<SO_PlantMutations> { choosenMutation };
         
         s.Mutations.Add(choosenMutation);
 
         return newplant;
     }
-
+    
     SO_PlantMutations RandomPlantMutation() 
     {
         List<SO_PlantMutations> mutationsList = new List<SO_PlantMutations>();  
