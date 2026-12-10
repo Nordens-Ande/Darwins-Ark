@@ -120,7 +120,7 @@ public class Inventory : MonoBehaviour
         }
 
         // if the inventory is full
-        Debug.LogWarning($"Could not added seed to inventory");
+        Debug.LogWarning($"Could not add seed to inventory");
         OnInventoryChanged?.Invoke();
 
         return false;
@@ -154,11 +154,4 @@ public class Inventory : MonoBehaviour
 
         return true;
     }
-
-
-
-
-
-
-
 }

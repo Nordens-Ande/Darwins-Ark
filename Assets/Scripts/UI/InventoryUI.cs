@@ -73,6 +73,8 @@ public class InventoryUI : MonoBehaviour
     {
         GameObject dropdownObject = Instantiate(seedDropdownPrefab, seedGridParent);
 
+        Debug.Log("Created dropdown for " + seed.SeedName + "at " + dropdownObject.transform.position);
+
         SeedDropdownUI dropdown =
             dropdownObject.GetComponent<SeedDropdownUI>();
 
