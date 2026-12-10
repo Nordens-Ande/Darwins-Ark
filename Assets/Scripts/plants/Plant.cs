@@ -25,6 +25,7 @@ public class Plant : MonoBehaviour
     [Space]
     public ParticleSystem waterParticles;   
     public bool activeParticles = false;
+    [HideInInspector] public WaterProximity waterProximity = WaterProximity.Unknown;
 
     [Header("Plant Growth Stage")]
     [SerializeField] GrowthStage currentStage = GrowthStage.seed;
@@ -159,21 +160,26 @@ public class Plant : MonoBehaviour
 
     private void clearAllChildren()
     {
-        // dont run if the its just an asset
+        // dont run if its just an asset
         if (gameObject.scene.rootCount == 0) return;
 
-        foreach (Transform child in transform)
+        // loop backwards so DestroyImmediate doesn't skip children
+        for (int i = transform.childCount - 1; i >= 0; i--)
         {
+            Transform child = transform.GetChild(i);
+
+            // keep the water particle effect
+            if (waterParticles != null && child == waterParticles.transform) continue;
+
             if (Application.isPlaying)
             {
                 Destroy(child.gameObject);
             }
             else
             {
-                //i editor mode we need to use DestroyImmediate instead of Destroy
+                // in editor mode we need to use DestroyImmediate instead of Destroy
                 DestroyImmediate(child.gameObject);
             }
-
         }
     }
 
