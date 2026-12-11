@@ -60,7 +60,9 @@ MonoBehaviour:
   plantsWithDrought: 2
   droughtEffect: 1
   happeningInfo: {fileID: 7570840363081600429, guid: de9b6f5741270d44ea7e60008a3bad54, type: 3}
+  targetCanvasName: Canvas
   activeCanvas: {fileID: 0}
+  ActivateHappening: 1
   DebugModeActive: 0
   triggerBirdAttack: 0
   triggerFogOfWar: 0
