@@ -20,11 +20,13 @@ namespace Assets.Scripts.Environment
     {
         public BiomeType type;
         public Color color;
+        public float colorVariation;
 
-        public BiomeDefinition(BiomeType type, Color color)
+        public BiomeDefinition(BiomeType type, Color color, float colorVariation)
         {
             this.type = type;
             this.color = color;
+            this.colorVariation = colorVariation;
         }
     }
 
@@ -40,11 +42,11 @@ namespace Assets.Scripts.Environment
         [SerializeField]
         private List<BiomeDefinition> biomes = new List<BiomeDefinition>
         {
-            new BiomeDefinition(BiomeType.Infected, Color.purple),
-            new BiomeDefinition(BiomeType.Autumn, new Color(1f, 0.55f, 0.1f)),
-            new BiomeDefinition(BiomeType.fire, Color.indianRed), 
-            new BiomeDefinition(BiomeType.Ice, Color.aliceBlue),
-            new BiomeDefinition(BiomeType.Normal, Color.lawnGreen)
+            new BiomeDefinition(BiomeType.Infected, Color.purple, 0.05f),
+            new BiomeDefinition(BiomeType.Autumn, new Color(1f, 0.55f, 0.1f), 0.05f),
+            new BiomeDefinition(BiomeType.fire, Color.indianRed, 0.05f), 
+            new BiomeDefinition(BiomeType.Ice, Color.aliceBlue, 0.05f),
+            new BiomeDefinition(BiomeType.Normal, Color.lawnGreen, 0.05f)
         };
 
         [Tooltip("Higher = rounder patches with fewer holes. 1 = fully random growth.")]
@@ -58,6 +60,12 @@ namespace Assets.Scripts.Environment
         [SerializeField] private float transitionSeconds = 30f; // how long one swap takes to spread
         [SerializeField, ReadOnly] private float timerSeconds = 0f; // elapsed time
         [SerializeField] private bool triggerChangeNow = false; // debug button
+
+        [Space]
+
+        [SerializeField] private float colorLerpTime = 1f;
+        [Tooltip("Where x is lower bounds and y upper bounds.")]
+        [SerializeField] private Vector2 colorLerpTimeVariation;
 
         private readonly List<BiomeType> activeBiomes = new List<BiomeType> { BiomeType.Normal };
         private bool isTransitioning = false;
@@ -81,6 +89,7 @@ namespace Assets.Scripts.Environment
         // Only tiles that are NOT Normal are stored. Key = world grid position.
         private readonly Dictionary<Vector2Int, BiomeType> tileBiomes = new Dictionary<Vector2Int, BiomeType>();
         private readonly Dictionary<BiomeType, Color> biomeColors = new Dictionary<BiomeType, Color>();
+        private readonly Dictionary<BiomeType, BiomeDefinition> biomeDefinitions = new Dictionary<BiomeType, BiomeDefinition>();
 
         private static readonly Vector2Int[] Directions4 =
         {
@@ -99,6 +108,7 @@ namespace Assets.Scripts.Environment
         private void Start()
         {
             RebuildColorLookup();
+            RebuildBiomeDefinitionsLookup();
             PrepareNextBiome();
             biomeEffect = new BiomeEffect();
         }
@@ -109,6 +119,7 @@ namespace Assets.Scripts.Environment
             if (Application.isPlaying)
             {
                 RebuildColorLookup();
+                RebuildBiomeDefinitionsLookup();
             }
         }
 
@@ -119,6 +130,14 @@ namespace Assets.Scripts.Environment
             foreach (BiomeDefinition def in biomes)
             {
                 biomeColors[def.type] = def.color;
+            }
+        }
+        private void RebuildBiomeDefinitionsLookup()
+        {
+            biomeDefinitions.Clear();
+            foreach (BiomeDefinition def in biomes)
+            {
+                biomeDefinitions[def.type] = def;
             }
         }
 
@@ -242,7 +261,8 @@ namespace Assets.Scripts.Environment
                         continue;
                     }
 
-                    SetBiome(pos, biome);
+                    SetTileBiome(pos, biome);
+                    StartCoroutine(LerpColor(pos, biome));
                     converted++;
 
                     AddNeighbours(pos, biome, frontier, inFrontier, source);
@@ -255,7 +275,9 @@ namespace Assets.Scripts.Environment
                                 && CanConvert(n, biome, source)
                                 && CountBiomeNeighbours(n, biome, false) >= 3)
                             {
-                                SetBiome(n, biome);
+                                SetTileBiome(n, biome);
+                                StartCoroutine(LerpColor(n, biome));
+
                                 converted++;
                                 AddNeighbours(n, biome, frontier, inFrontier, source);
                             }
@@ -263,6 +285,8 @@ namespace Assets.Scripts.Environment
                     }
                 }
 
+                // Updates all the chunks (with then new colors)
+                TileManager.Instance.RefreshVertexColors();
                 yield return null;
             }
 
@@ -271,14 +295,55 @@ namespace Assets.Scripts.Environment
             {
                 foreach (Vector2Int pos in chunk.GetTiles(TileType.Grass))
                 {
-                    if (CanConvert(pos, biome, source)) SetBiome(pos, biome);
+                    if (CanConvert(pos, biome, source))
+                    {
+                        SetTileBiome(pos, biome);
+                        StartCoroutine(LerpColor(pos, biome));
+                    }
                 }
+            }
+
+            float finalElapsed = 0f;
+            float duration = colorLerpTime + Mathf.Max(colorLerpTimeVariation.y, 0);
+
+            while (finalElapsed < duration)
+            {
+                finalElapsed += Time.deltaTime;
+
+                TileManager.Instance.RefreshVertexColors();
+                yield return null;
             }
         }
 
 
         // sets the biome of a tile at a grid position, returns true if successful
-        private bool SetBiome(Vector2Int gridPos, BiomeType biome)
+        //private bool SetTileBiome(Vector2Int gridPos, BiomeType biome)
+        //{
+        //    Chunk chunk = GetChunkAt(gridPos);
+        //    if (chunk == null)
+        //    {
+        //        return false;
+        //    }
+
+        //    Tile tile = chunk.GetTile(gridPos.x, gridPos.y);
+        //    if (tile == null) return false;
+        //    if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach) return false;
+
+        //    if (GetBiome(gridPos) == biome)
+        //    {
+        //        return false;
+        //    }
+
+
+        //    // we always set the biome
+        //    tileBiomes[gridPos] = biome;
+        //    chunk.isDirty = true;
+        //    return true;
+        //}
+
+        // These method have been updated, the SetTileBiomes responsibility now is to only set the new biome
+        // The LerpColor method is instead the one responsible for settings the new biome color, and all of the colors gets updated in the spread biome routine
+        private bool SetTileBiome(Vector2Int gridPos, BiomeType biome)
         {
             Chunk chunk = GetChunkAt(gridPos);
             if (chunk == null)
@@ -287,22 +352,71 @@ namespace Assets.Scripts.Environment
             }
 
             Tile tile = chunk.GetTile(gridPos.x, gridPos.y);
-            if (tile == null) return false;
-            if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach) return false;
+            if (tile == null || tile.Type == TileType.Ocean || tile.Type == TileType.Beach) 
+                return false;
 
             if (GetBiome(gridPos) == biome)
             {
                 return false;
             }
 
-
             // we always set the biome
             tileBiomes[gridPos] = biome;
-            chunk.isDirty = true;
             return true;
         }
 
+        private IEnumerator LerpColor(Vector2Int tilePos, BiomeType biome)
+        {
+            Chunk chunk = GetChunkAt(tilePos);
+            if (chunk == null) yield break;
 
+            Tile tile = chunk.GetTile(tilePos);
+            if (tile == null) yield break;
+
+            if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach) 
+                yield break;
+
+            int startIndex = tile.VertexStartIndex;
+            int indexLength = tile.VertexEndIndex - startIndex;
+
+            Color[] startColors = new Color[indexLength];
+            chunk.colors.CopyTo(startIndex, startColors, 0, indexLength);
+
+            Color endColor = GetBiomeColor(biome, Color.pink);
+            
+            float variation = GetBiomeColorVariation(biome);
+
+
+            float elapsed = 0f;
+            float duration = colorLerpTime + Mathf.Lerp(colorLerpTimeVariation.x, colorLerpTimeVariation.y, UnityEngine.Random.value);
+
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+
+                for (int i = 0; i < indexLength; i++)
+                {
+                    float noise = IslandNoise.Hash01((uint)tile.GridPosition.x, (uint)tile.GridPosition.y, (uint)i);
+                    float colorVariation = 1f + (noise * 2f - 1f) * variation;
+                    Color color = Color.Lerp(startColors[i], endColor, t);
+
+                    chunk.colors[i + tile.VertexStartIndex] = color * colorVariation;
+                }
+
+                yield return null;
+            }
+
+            for (int i = tile.VertexStartIndex; i < tile.VertexEndIndex; i++)
+            {
+                float noise = IslandNoise.Hash01((uint)tile.GridPosition.x, (uint)tile.GridPosition.y, (uint)i);
+                float colorVariation = 1f + (noise * 2f - 1f) * variation;
+
+                //chunk.colors[i + tile.VertexStartIndex] = color * colorVariation;
+                chunk.colors[i] = endColor * colorVariation;
+            }
+        }
 
         // Spread helpers
 
@@ -389,7 +503,8 @@ namespace Assets.Scripts.Environment
         {
             Tile tile = GetTileAt(gridPos);
             if (tile == null) return false;
-            if (tile.Type != TileType.Grass) return false;
+            // changed back to beach and ocean because concrete, river, grass and lake has to be able to convert
+            if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach) return false; 
 
             return GetBiome(gridPos) == source;
         }
@@ -472,6 +587,10 @@ namespace Assets.Scripts.Environment
         }
 
 
+        public bool TryGetBiomeDefinition(BiomeType biome, out BiomeDefinition definition)
+        {
+            return biomeDefinitions.TryGetValue(biome, out definition);
+        }
         // returns the color for a biome
         public Color GetBiomeColor(BiomeType biome, Color defaultColor)
         {
@@ -481,6 +600,15 @@ namespace Assets.Scripts.Environment
                 return color;
             }
             return defaultColor;
+        }
+        // get the color variation for a biome
+        public float GetBiomeColorVariation(BiomeType biome, float defaultVariation = 0.05f)
+        {
+            if (biomeDefinitions.TryGetValue(biome, out BiomeDefinition definition))
+            {
+                return definition.colorVariation;
+            }
+            return defaultVariation;
         }
 
         // returns the color for a tile based on its type and biome
@@ -493,6 +621,18 @@ namespace Assets.Scripts.Environment
 
             BiomeType biome = GetBiome(tile.GridPosition);
             return GetBiomeColor(biome, grassColor);
+        }
+
+        // returns the color variation for a tile based on its type and biome
+        public float GetColorVariation(Tile tile)
+        {
+            if (tile.Type != TileType.Grass)
+            {
+                return 0f;
+            }
+
+            BiomeType biome = GetBiome(tile.GridPosition);
+            return GetBiomeColorVariation(biome);
         }
 
         // runs once at the start to register all grass tiles in the world so we can change their biomes later

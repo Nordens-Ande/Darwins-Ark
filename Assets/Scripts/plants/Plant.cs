@@ -9,19 +9,24 @@ using Assets.Scripts.Environment;
 
 public class Plant : MonoBehaviour
 {
-
     //every plant has this:
     [Header("Plant Stats")]
     [SerializeField] float growthSpeed = 1.0f;
     [SerializeField] float health = 100.0f;
+    [SerializeField] float hungerEffectiveness = 1f;
     [SerializeField, ReadOnly] float timeSinceLastGrowth = 0.0f;
     [SerializeField, ReadOnly] bool canBeEaten = false;
     [SerializeField] float PlantSmellRadius = 5.0f; // the radius of where animals can smell the plant
     [SerializeField, ReadOnly] Tile currentTile; // the tile that the plant is currently on
     [Space]
     [SerializeField] float isCloseToWaterRange = 4.0f; // how close a plant needs to be to water to be considered close to water
+    [SerializeField] float isFarFromWaterRange = 9.0f; // how far away a plant needs to be from water to be considered far away from water
     [SerializeField, ReadOnly] bool isCloseToWater = false;
     [Space]
+    public ParticleSystem waterParticles;   
+    public bool activeParticles = false;
+    public WaterProximity waterProximity = WaterProximity.Unknown;
+    public float hungerEffectivenessModifier = 1f;
 
     [Header("Plant Growth Stage")]
     [SerializeField] GrowthStage currentStage = GrowthStage.seed;
@@ -44,7 +49,6 @@ public class Plant : MonoBehaviour
         get => initialValues; 
         set => initialValues = value;
     }
-
     public PlantValues CurrentValues 
     { 
         get => currentValues; 
@@ -75,7 +79,7 @@ public class Plant : MonoBehaviour
         biomeManager = BiomeManager.Instance;
         PlantParticleSystem particleSystem = gameObject.GetComponent<PlantParticleSystem>();
         if (particleSystem == null) gameObject.AddComponent<PlantParticleSystem>();
-        initialValues = new PlantValues(health, IsCloseToWaterRange, GrowthSpeed, PlantSmellRadius);
+        initialValues = new PlantValues(health, IsCloseToWaterRange, isFarFromWaterRange, GrowthSpeed, PlantSmellRadius);
         CurrentValues = initialValues;
         updateVisulas();
         biomeManager.OnBiomeChange += OnBiomeChangePlant;
@@ -153,25 +157,33 @@ public class Plant : MonoBehaviour
             //we keep the local y x z rotation of the prefab so x/z rot is right and y rot i kept from random rot in the manager
             currentModelInstance.transform.localRotation = prefabToSpawn.transform.localRotation;
         }
+
+        // the new model needs to be wilted too if the plant already was
+        if (TryGetComponent(out PlantWilt wilt)) wilt.SetModel(currentModelInstance);
     }
 
     private void clearAllChildren()
     {
-        // dont run if the its just an asset
+        // dont run if its just an asset
         if (gameObject.scene.rootCount == 0) return;
 
-        foreach (Transform child in transform)
+        // loop backwards so DestroyImmediate doesn't skip children
+        for (int i = transform.childCount - 1; i >= 0; i--)
         {
+            Transform child = transform.GetChild(i);
+
+            // keep the water particle effect
+            if (waterParticles != null && child == waterParticles.transform) continue;
+
             if (Application.isPlaying)
             {
                 Destroy(child.gameObject);
             }
             else
             {
-                //i editor mode we need to use DestroyImmediate instead of Destroy
+                // in editor mode we need to use DestroyImmediate instead of Destroy
                 DestroyImmediate(child.gameObject);
             }
-
         }
     }
 
@@ -237,6 +249,19 @@ public class Plant : MonoBehaviour
         }
     }
 
+    public void SetWilted(bool wilted, Shader wiltShader)
+    {
+        if (!TryGetComponent(out PlantWilt wilt))
+        {
+            if (!wilted) return; // healthy plants don't need the component
+
+            wilt = gameObject.AddComponent<PlantWilt>();
+            // can still be null for a new plant, then updateVisulas hands the model over later
+            wilt.SetModel(currentModelInstance);
+        }
+        wilt.SetWilted(wilted, wiltShader);
+    }
+
     public void SetGrowthStage(GrowthStage newStage)
     {
         currentStage = newStage;
@@ -284,9 +309,9 @@ public class Plant : MonoBehaviour
         biomeManager.BiomeEffect.ResetPlantValue(charge, this);
     }
 
-    public void NewInitialValues(float health, float isclosetowaterrange, float growthspeed, float plantsmellradius) 
+    public void NewInitialValues(float health, float isclosetowaterrange, float isFarFromWaterRange, float growthspeed, float plantsmellradius) 
     {
-        initialValues = new PlantValues(health, isclosetowaterrange, growthspeed, plantsmellradius);
+        initialValues = new PlantValues(health, isclosetowaterrange, isFarFromWaterRange, growthspeed, plantsmellradius);
     }
 
     ///////////////////// <summary>
@@ -309,12 +334,24 @@ public class Plant : MonoBehaviour
     {
        get => isCloseToWaterRange;
        set => isCloseToWaterRange = value;
-    } 
+    }
+    public float IsFarFromWaterRange
+    {
+        get => isFarFromWaterRange;
+        set => isFarFromWaterRange = value;
+    }
     public float Health
     { 
         get => health; 
         set => health = value;
     }
+    public float HungerEffectiveness
+    {
+        get => hungerEffectiveness * hungerEffectivenessModifier;
+        set => hungerEffectiveness = value;
+    }
+
+
     //[SerializeField] GameObject seedPrefab;
     //[SerializeField] GameObject sproutPrefab;
     //[SerializeField] GameObject growthlingPrefab;

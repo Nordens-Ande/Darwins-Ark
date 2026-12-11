@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6610535007613461231}
   - component: {fileID: 6953545118476116933}
   m_Layer: 0
-  m_Name: Plant Manager Pre-Prod
+  m_Name: Plant Manager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45,9 +45,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantManager
   secondsForPlantToGrow: 40
-  closeToWaterModifier: 1
-  waterModiferFastGrowth: 1.25
-  waterModiferSlowGrowth: 1
+  closeToWaterParticles: {fileID: 5233294365501728570, guid: 9caaa7f428c22f649a058d59709087af, type: 3}
+  WaterModifier: 1
+  closeToWaterModiferFastGrowth: 1.25
+  normalGrowingSpeed: 1
+  farFromWaterParticles: {fileID: 5233294365501728570, guid: 297c383a6a670e9458bd8caa47d685c4, type: 3}
+  farFromwaterModiferGrowth: 0.4
+  wiltShader: {fileID: 4800000, guid: e493361b1c284ccf9760eee851b86e3c, type: 3}
   rainTileModifier: 1
   rainModifierFastGrowth: 1.25
   rainModifierSlowGrowth: 1

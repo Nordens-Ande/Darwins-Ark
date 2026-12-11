@@ -90,8 +90,8 @@ Material:
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
-    - _CloudHeight: 1.5
-    - _CloudWidth: 1.5
+    - _CloudHeight: 1.2
+    - _CloudWidth: 1.2
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
