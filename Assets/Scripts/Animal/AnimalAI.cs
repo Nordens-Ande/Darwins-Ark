@@ -328,7 +328,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
         if(happeningsManager != null)
             happeningsManager.OnEarthQuake += IslandIsTerraformed;
-        //selectionManager.OnSelectionClick += DestroyCurrentPopUp;
+        selectionManager.OnSelectionClick += DestroyAllInactive;
 
         if(biomeManger != null) 
         {
@@ -1438,7 +1438,31 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     }
 
-    public void DestroyCurrentPopUp() 
+    public void DestroyAllInactive(PopupScript popup) 
+    {
+        if (!HasPopupBubble) return;
+        if (HasPopupBubble)
+        {
+            foreach (var bubble in popupBubbles)
+            {
+                if(popup == null) 
+                {
+                    Destroy(bubble);
+                }
+                else if (bubble != popup.gameObject)
+                {
+                    Destroy(bubble);
+                }
+                else if (bubble == popup.gameObject) 
+                {
+                    return;
+                }
+            }
+            HasPopupBubble = false;
+        }
+    }
+
+    public void IntentionalyDestroyBubble() 
     {
         if (!HasPopupBubble) return;
         if (HasPopupBubble)
@@ -1450,6 +1474,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             HasPopupBubble = false;
         }
     }
+
 
     IEnumerator PopRemove(GameObject bubble) 
     {

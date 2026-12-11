@@ -119,11 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &89447502 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4388204363613784201, guid: c28093db3f3fc164c817751265095100, type: 3}
-  m_PrefabInstance: {fileID: 577010345}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &168995023 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4593437253649588703, guid: 86247b587e4c2c44b94db6cd7e1628c9, type: 3}
@@ -774,10 +769,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7361029169324942920, guid: c28093db3f3fc164c817751265095100, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1601344216}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c28093db3f3fc164c817751265095100, type: 3}
 --- !u!1001 &631922138
 PrefabInstance:
@@ -794,11 +786,11 @@ PrefabInstance:
     - target: {fileID: 1623426267153610148, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
       propertyPath: normalUI
       value: 
-      objectReference: {fileID: 1205895019}
+      objectReference: {fileID: 0}
     - target: {fileID: 1623426267153610148, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
       propertyPath: terraformUI
       value: 
-      objectReference: {fileID: 1361903715}
+      objectReference: {fileID: 0}
     - target: {fileID: 1623426267153610148, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
       propertyPath: tileSelectionManager
       value: 
@@ -846,15 +838,15 @@ PrefabInstance:
     - target: {fileID: 2133470284312076998, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
       propertyPath: inventoryPanel
       value: 
-      objectReference: {fileID: 89447502}
+      objectReference: {fileID: 0}
     - target: {fileID: 2133470284312076998, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
       propertyPath: terraformPanel
       value: 
-      objectReference: {fileID: 1321539844}
+      objectReference: {fileID: 0}
     - target: {fileID: 3456323649707270491, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
       propertyPath: gridParent
       value: 
-      objectReference: {fileID: 1601344214}
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1003,6 +995,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1933e722c4416ff49827fa2c4ef1aed7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TileSelectionManager
+  mask: 0200000003000000
   visibilityMode: 1
   doubleClickTime: 0.2
   mouseMoveThreshold: 20
@@ -1059,11 +1052,6 @@ Transform:
 Transform:
   m_CorrespondingSourceObject: {fileID: 1063262060099455569, guid: 4f73c42f67f92c840ac6cdff5556889a, type: 3}
   m_PrefabInstance: {fileID: 304303979}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &751710579 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7361029169324942920, guid: c28093db3f3fc164c817751265095100, type: 3}
-  m_PrefabInstance: {fileID: 577010345}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &946562603
 PrefabInstance:
@@ -1206,11 +1194,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da01ae59d0cf9004796ff8404a00b1a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WindCreationManager
---- !u!1 &1205895019 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6453027670666206484, guid: c28093db3f3fc164c817751265095100, type: 3}
-  m_PrefabInstance: {fileID: 577010345}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1225263738
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1268,11 +1251,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4e1cecde5776ea34e8713eff66009803, type: 3}
---- !u!1 &1321539844 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 927114727605207362, guid: c28093db3f3fc164c817751265095100, type: 3}
-  m_PrefabInstance: {fileID: 577010345}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1360664633
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1330,11 +1308,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e8812532e74ca0b41b1e2ce12cfcd91b, type: 3}
---- !u!1 &1361903715 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1411802166114943366, guid: c28093db3f3fc164c817751265095100, type: 3}
-  m_PrefabInstance: {fileID: 577010345}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1560061570
 GameObject:
   m_ObjectHideFlags: 0
@@ -1419,25 +1392,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6607589851295797748, guid: 8c045d0b0ac16054fadac69a8c1f14a1, type: 3}
   m_PrefabInstance: {fileID: 3490093917930742269}
   m_PrefabAsset: {fileID: 0}
---- !u!224 &1601344214 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 5348371199016110994, guid: c28093db3f3fc164c817751265095100, type: 3}
-  m_PrefabInstance: {fileID: 577010345}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1601344216
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 751710579}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 32af48897b3db474dbde38241bdb44ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventoryUI
-  gridParent: {fileID: 1601344214}
-  slotPrefab: {fileID: 0}
 --- !u!1001 &1785858073
 PrefabInstance:
   m_ObjectHideFlags: 0
