@@ -71,6 +71,8 @@ namespace Assets.Scripts.Environment
         [Header("Terrain")]
         [SerializeField] private bool generateTerrain = true;
         [SerializeField] private float baseHeight = 1f;
+        [SerializeField] private float defaultColorVariation = 0.05f;
+        
         [SerializeField] private NoiseDetailLevels terrainNoiseLevels = new NoiseDetailLevels(0.01f, 0, 0.03f, 100f, 0.08f, 200f);
 
         [Space]
@@ -81,6 +83,8 @@ namespace Assets.Scripts.Environment
         public int Seed => seed;
 
         public float MaxIslandRadius => islandRadius * (1 + coastlineVariation);
+
+        public float DefaultColorVariation => defaultColorVariation;
 
         protected override void Awake()
         {
@@ -306,6 +310,29 @@ namespace Assets.Scripts.Environment
             tileManager.GenerateSaltWater();
         }
 #endif
+
+
+        public static uint Hash(uint x, uint y, uint z, uint index)
+        {
+            uint h = x * 374761393u;
+            h += y * 668265263u;
+            h += z * 2147483647u;
+            h += index * 1274126177u;
+
+            h = (h ^ (h >> 13)) * 1274126177u;
+            h ^= h >> 16;
+
+            return h;
+        }
+
+        public static float Hash01(uint x, uint y, uint z, uint index)
+        {
+            return Hash(x, y, z, index) / (float)uint.MaxValue;
+        }
+        public static float Hash01(uint x, uint z, uint index)
+        {
+            return Hash(x, 0, z, index) / (float)uint.MaxValue;
+        }
     }
 }
 

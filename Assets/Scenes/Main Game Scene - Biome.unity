@@ -2064,8 +2064,12 @@ PrefabInstance:
     m_TransformParent: {fileID: 189979611}
     m_Modifications:
     - target: {fileID: 1288864631565877607, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
+      propertyPath: colorLerpTime
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1288864631565877607, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
       propertyPath: transitionSeconds
-      value: 30
+      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 1288864631565877607, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
       propertyPath: minutesBetweenChanges
@@ -2074,6 +2078,14 @@ PrefabInstance:
     - target: {fileID: 1288864631565877607, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
       propertyPath: minutesUntilFirstChange
       value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1288864631565877607, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
+      propertyPath: colorLerpTimeVariation.x
+      value: -0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1288864631565877607, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
+      propertyPath: colorLerpTimeVariation.y
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 4911588031760409501, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
       propertyPath: m_Name

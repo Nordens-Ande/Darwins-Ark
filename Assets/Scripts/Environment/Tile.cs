@@ -40,24 +40,8 @@ namespace Assets.Scripts.Environment
         private const float concreteDuration = 240; // 4 minutes
 
 
-        public int VertexStartIndex
-        {
-            get => vertexStartIndex;
-            set
-            {
-                if (vertexStartIndex == -1)
-                    vertexStartIndex = value;
-            }
-        }
-        public int VertexEndIndex
-        {
-            get => vertexEndIndex;
-            set
-            {
-                if (vertexEndIndex == -1)
-                    vertexEndIndex = value;
-            }
-        }
+        public int VertexStartIndex { get; set; }
+        public int VertexEndIndex { get; set; }
 
         public Vector3 Position => position;
         public Vector3 LocalPosition => localPosition;

@@ -12,6 +12,7 @@ namespace Assets.Scripts.Environment
     {
         private IslandNoise noise = null;
         private LakeGenerator lakeGenerator = null;
+        private BiomeManager biomeManager = null;
 
         private Tile[,] tiles;
         private Dictionary<TileType, HashSet<Vector2Int>> tileTypes;
@@ -44,6 +45,7 @@ namespace Assets.Scripts.Environment
         {
             noise = IslandNoise.Instance;
             lakeGenerator = LakeGenerator.Instance;
+            biomeManager = BiomeManager.Instance;
 
             this.position = position;
             this.size = size;
@@ -232,15 +234,19 @@ namespace Assets.Scripts.Environment
                     //Color tileColor = useNoise ? IslandNoise.Instance.GetColor(new Vector2(tilePos.x, tilePos.z)) : Color.white;
                     // we want to get the color from the BiomeManager instead of the IslandNoise
                     Color tileColor = Color.white;
-                    if (BiomeManager.Instance != null)
+                    float colorVariation = 0f;
+
+                    if (biomeManager != null)
                     {
                         // If BiomeManager is available, we get the color from it based on the tile type
-                        tileColor = BiomeManager.Instance.GetTileColor(tiles[x, z]);
+                        tileColor = biomeManager.GetTileColor(tiles[x, z]);
+                        colorVariation = biomeManager.GetColorVariation(tiles[x, z]);
                     }
                     else
                     {
                         // If BiomeManager is not available, we fall back to white color
                         tileColor = Color.white;
+                        colorVariation = noise.DefaultColorVariation;
                     }
 
                     if(tiles[x, z].Type == TileType.Concrete)
@@ -248,8 +254,10 @@ namespace Assets.Scripts.Environment
                         tileColor = Color.gray8;
                     }
 
+                    int startIndex = vertices.Count; 
+
                     // Assign start index, this will be used for biomes color
-                    tiles[x, z].VertexStartIndex = vertices.Count;
+                    tiles[x, z].VertexStartIndex = startIndex;
 
                     //Top face
                     AddFace(
@@ -257,7 +265,10 @@ namespace Assets.Scripts.Environment
                         new Vector3(+0.5f, 0, 0.5f) + tilePos,  // top-right
                         new Vector3(+0.5f, 0, -0.5f) + tilePos, // bottom-right
                         new Vector3(-0.5f, 0, -0.5f) + tilePos, // bottom-left
-                        tileColor
+                        tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 0)) * colorVariation),
+                        tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 1)) * colorVariation),
+                        tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 2)) * colorVariation),
+                        tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 3)) * colorVariation)
                     );
                     //gridMeshData.AddFace(
                     //    new Vector3(-0.5f, 0.01f, 0.5f) + tilePos,  // top-left
@@ -328,7 +339,7 @@ namespace Assets.Scripts.Environment
         }
 
         //Ideally we would not like to use abcd variables, but I cannot think of any other names that would work in this context
-        private void AddFace(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color color)
+        private void AddFace(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color colorA, Color colorB, Color colorC, Color colorD)
         {
             int index = vertices.Count;
 
@@ -337,10 +348,10 @@ namespace Assets.Scripts.Environment
             vertices.Add(c);
             vertices.Add(d);
 
-            colors.Add(color);
-            colors.Add(color);
-            colors.Add(color);
-            colors.Add(color);
+            colors.Add(colorA);
+            colors.Add(colorB);
+            colors.Add(colorC);
+            colors.Add(colorD);
 
             triangles.Add(index + 0);
             triangles.Add(index + 1);
@@ -350,6 +361,7 @@ namespace Assets.Scripts.Environment
             triangles.Add(index + 2);
             triangles.Add(index + 3);
         }
+        private void AddFace(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color color) => AddFace(a, b, c, d, color, color, color, color);
 
 
         // Returns true if the position is within the chunk, false if not
@@ -409,6 +421,5 @@ namespace Assets.Scripts.Environment
             else
                 mesh.SetColors(colors, 0, colors.Count);
         }
-
     }
 }
