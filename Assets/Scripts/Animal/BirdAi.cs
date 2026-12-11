@@ -1,3 +1,5 @@
+using Assets.Enums.GameTransitions;
+using Assets.Scripts.Managers;
 using System;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -18,6 +20,7 @@ public class BirdAi : MonoBehaviour
     
     private HappeningManager happeningManager;
     private VFXManager vFXManager;
+    private GameManager gameManager;
 
     //private Vector3 startPos = new Vector3(40, 15, 0);
 
@@ -50,6 +53,7 @@ public class BirdAi : MonoBehaviour
 
     void Start()
     {
+        gameManager = GameManager.Instance;
         happeningManager = HappeningManager.Instance;
         vFXManager = VFXManager.Instance;
         health = 1;
@@ -63,7 +67,10 @@ public class BirdAi : MonoBehaviour
 
     void Update()
     {
-        currentBirdState.Update(this);
+        if (gameManager.CurrentState == GameState.Playing && gameManager.CurrentMode != GameMode.Terraform)
+        {
+            currentBirdState.Update(this);
+        }
     }
 
     //When player clicks on the bird this will be called

@@ -1012,14 +1012,20 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 PathfindingWalk(); //If nothing the animal should walk around
                 return;
             }
+
+            Vector3 bossposition = nearestBoss.transform.position;
+            float distanceToBoss = Vector3.Distance(bossposition, transform.position);
+
+            if (distanceToBoss > seeBossRange) 
+            {
+                PathfindingWalk();
+                return;
+            }
             if(nearestBoss.IsLeaving)
             {
                 PathfindingWalk();
                 return;
             }
-            Vector3 bossposition = nearestBoss.transform.position;
-            float distanceToBoss = Vector3.Distance(bossposition, transform.position);
-
             if(bossposition == Vector3.zero) 
             {
                 PathfindingWalk();
