@@ -50,6 +50,11 @@ public class Inventory : MonoBehaviour
                     slot.count += amountToAdd;
                     amount -= amountToAdd;
 
+                    if (seedToAdd.IsMutated) 
+                    {
+                        slot.mutation = seedToAdd.Mutations[0];
+                    }
+
                     if (amount <= 0)
                     {
                         Debug.Log($"Successfully added seed to inventory");
@@ -71,6 +76,11 @@ public class Inventory : MonoBehaviour
                 slot.seed = seedToAdd;
                 slot.count = amountToAdd;
                 amount -= amountToAdd;
+
+                if (seedToAdd.IsMutated)
+                {
+                    slot.mutation = seedToAdd.Mutations[0];
+                }
 
                 if (amount <= 0)
                 {

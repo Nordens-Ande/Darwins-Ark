@@ -384,6 +384,7 @@ public class WaveFunctionCollapse
     {
         Renderer renderer = obj.GetComponent<Renderer>();
         newTexture.filterMode = FilterMode.Point;
+        newTexture.wrapMode = TextureWrapMode.Repeat;
         renderer.material.mainTexture = newTexture;
     }
 

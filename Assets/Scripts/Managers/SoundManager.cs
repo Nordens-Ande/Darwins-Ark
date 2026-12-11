@@ -4,6 +4,7 @@ using UnityEngine.Audio;
 
 using System.Collections.Generic;
 using System.Collections;
+using Assets.Scripts.Environment;
 
 public class SoundManager : SingletonManager<SoundManager>
 {
@@ -12,6 +13,8 @@ public class SoundManager : SingletonManager<SoundManager>
     [SerializeField] private AudioClip backgroundMusic = null;
     [SerializeField] private AudioSource backgroundMusicPlayer; //Where the backgroundmusic will be played 
     [SerializeField] private List<AudioClip> backgroundMusicList = new List<AudioClip>();
+    [SerializeField] private List<AudioClip> fireBackgroundList = new List<AudioClip>();
+    [SerializeField] private List<AudioClip> iceBackgroundList = new List<AudioClip>();
     [SerializeField]private List<AudioClip> tempBackgroundList = new List<AudioClip>();
     [SerializeField] private int silenceOffsetMin = 5;
     [SerializeField] private int silenceOffsetMax = 20;
@@ -31,8 +34,17 @@ public class SoundManager : SingletonManager<SoundManager>
     //Dictonary for mixertype, used in Playsoundeffectscript
     [SerializeField] private Dictionary<MixerType, AudioMixerGroup> mixerIndex = new Dictionary<MixerType, AudioMixerGroup>();
 
+    private BiomeManager biomeManager;
+
     private void Start()
     {
+        biomeManager = BiomeManager.Instance;
+
+        if(iceBackgroundList.Count > 0 && fireBackgroundList.Count > 0) 
+        {
+            biomeManager.OnBiomeChange += OnBiomeChangeSound;
+        }
+
         tempBackgroundList.AddRange(backgroundMusicList);
         foreach (SO_SoundEffect audio in soundEffectsList)
         {
@@ -42,6 +54,7 @@ public class SoundManager : SingletonManager<SoundManager>
 
         InstantiateShuffle();
     }
+
 
     void InstantiateShuffle() 
     {
@@ -72,6 +85,28 @@ public class SoundManager : SingletonManager<SoundManager>
 
             }
         
+        }
+    }
+
+    public void OnBiomeChangeSound(BiomeType type) 
+    {
+        if (type == BiomeType.fire)
+        {
+            isShuffling = true;
+            tempBackgroundList.Clear();
+            tempBackgroundList.AddRange(fireBackgroundList);
+            StartCoroutine(ShuffleSongs());
+        }
+        else if (type == BiomeType.Ice) 
+        {
+            isShuffling = true;
+            tempBackgroundList.Clear();
+            tempBackgroundList.AddRange(iceBackgroundList);
+            StartCoroutine(ShuffleSongs());
+        }
+        else 
+        {
+            return;
         }
     }
 

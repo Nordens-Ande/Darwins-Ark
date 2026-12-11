@@ -125,9 +125,10 @@ public class MutationManager : SingletonManager<MutationManager>
     //Mutates the seed and adds it to inventory
     public void MutatePlant_Random(Seed seed) 
     {
-        Seed mutatedSeed = Instantiate(seed);
-        Plant mutatedPlant = AssignNewPlantMutation(seed.plantPrefab);
-        mutatedSeed = AssingNewSeedMutation(mutatedSeed, mutatedPlant);
+        //Seed mutatedSeed = Instantiate(seed);
+        Seed mutatedSeed = ScriptableObject.CreateInstance<Seed>();
+
+        Plant mutatedPlant = AssignNewPlantMutation(mutatedSeed, seed.plantPrefab);
 
         if (mutatedSeed == null) 
         {
@@ -135,23 +136,24 @@ public class MutationManager : SingletonManager<MutationManager>
             seed.AddToInventory(Random.Range(0, 3));
         }
         else 
-        { 
+        {
+            mutatedSeed.IsMutated = true;
             mutatedSeed.AddToInventory(Random.Range(0, 3));
         }
     }
 
     //Mutates the scriptableobject so the inventory will show relevant data
     Seed AssingNewSeedMutation(Seed seed, Plant plant) 
-    { 
-        Seed newSeed = new Seed();
-        newSeed.plantPrefab = plant;
-        return newSeed;
+    {
+        //Seed newSeed = new Seed();
+        seed.plantPrefab = plant;
+        return seed;
 
         //Need values to be get and set for me to be able to change them here, rework the seed scriptable object
     }
 
     //Mutates the plant prefab so the visual effects and logic will be visualised
-    Plant AssignNewPlantMutation(Plant plant) 
+    Plant AssignNewPlantMutation(Seed s, Plant plant) 
     {
         Plant newplant = Instantiate(plant, dumpPostion, Quaternion.identity);
         //Renderer renderer = newplant.GetComponent<Renderer>();
@@ -162,6 +164,7 @@ public class MutationManager : SingletonManager<MutationManager>
         GameObject grown = Instantiate(plant.GrownPrefab, dumpPostion, Quaternion.identity);
 
         SO_PlantMutations choosenMutation = RandomPlantMutation();
+       
 
         newplant.SeedPrefab = seed;
         newplant.SproutPrefab = sprout;
@@ -200,6 +203,12 @@ public class MutationManager : SingletonManager<MutationManager>
         newplant.NewInitialValues(newplant.Health, newplant.IsCloseToWaterRange, newplant.IsFarFromWaterRange, newplant.GrowthSpeed, newplant.PlantSmellRadiusValue);
 
         Debug.Log("Sucsesfull seed mutation");
+
+        AssingNewSeedMutation(s, newplant);
+        //List<SO_PlantMutations> pMutate = new List<SO_PlantMutations> { choosenMutation };
+        
+        s.Mutations.Add(choosenMutation);
+
         return newplant;
     }
 

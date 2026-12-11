@@ -17,6 +17,12 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
     private TileManager tileManager;
 
     //[SerializeField] private float doubleTapTime = 0.3f;
+
+    [Tooltip("Tile types the user can select.")]
+    [SerializeField] private List<TileType> mask = new List<TileType>() { TileType.Grass, TileType.River };
+
+    [Space]
+
     [SerializeField] private TileGridVisibilityMode visibilityMode = TileGridVisibilityMode.AllTiles;
 
     [SerializeField] private float doubleClickTime = 0.2f;
@@ -109,6 +115,9 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
         Tile newTile = tileManager.GetTile(x, z);
 
         if (newTile == null)
+            return;
+
+        if (mask.Count > 0 && !mask.Contains(newTile.Type))
             return;
 
         if (!highlightedTile.HasValue)
@@ -231,6 +240,39 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
     }
 
 
+    private void AddSelectTile(Tile tile)
+    {
+        if (mask.Count > 0)
+        {
+            if (!selectedTiles.Contains(tile.GridPosition) && mask.Contains(tile.Type))
+                selectedTiles.Add(tile.GridPosition);
+        }
+        else
+        {
+            selectedTiles.Add(tile.GridPosition);
+        }
+    }
+    private void AddSelectTile(Vector2Int tile)
+    {
+        if (mask.Count > 0)
+        {
+            AddSelectTile(tileManager.GetTile(tile));
+        }
+        else
+        {
+            selectedTiles.Add(tile);
+        }
+    }
+
+    private void RemoveSelectTile(Tile tile)
+    {
+
+    }
+    private void RemoveSelectTile(Vector2Int tile)
+    {
+
+    }
+
     // Player Input Map
     public void OnTileSelect(InputAction.CallbackContext context)
     {
@@ -256,6 +298,7 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
                 else
                 {
                     selectedTiles.Add(highlightedTile.Value);
+                    //AddSelectTile(highlightedTile.Value);
                 }
 
                 RefreshGrids();
@@ -306,10 +349,8 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
         // Debug
         Debug.Log("Direction: " + direction);
 
-        int xDirection =
-            Mathf.RoundToInt(direction.x);
-        int zDirection =
-            Mathf.RoundToInt(direction.y);
+        int xDirection = Mathf.RoundToInt(direction.x);
+        int zDirection = Mathf.RoundToInt(direction.y);
 
         MoveHighlight(xDirection, zDirection);
     }
