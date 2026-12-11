@@ -246,7 +246,8 @@ namespace Assets.Scripts.Environment
                     {
                         // If BiomeManager is not available, we fall back to white color
                         tileColor = Color.white;
-                        colorVariation = noise.DefaultColorVariation;
+                        if (noise != null)
+                            colorVariation = noise.DefaultColorVariation;
                     }
 
                     if(tiles[x, z].Type == TileType.Concrete)
