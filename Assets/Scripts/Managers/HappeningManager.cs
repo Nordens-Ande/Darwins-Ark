@@ -45,6 +45,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
     private Happening currentHappening;
     [Header("UI info")]
     [SerializeField] private GameObject happeningInfo;
+    [SerializeField] string targetCanvasName = "Canvas"; // name of the canvas gameobject in the scene
     [SerializeField] private Canvas activeCanvas;
 
     //Debug values
@@ -118,6 +119,24 @@ public class HappeningManager : SingletonManager<HappeningManager>
             {
                 ClockCycle();
             }
+        }
+
+        //this is a fix for the canvas always disapairing for this script
+        FindTargetCanvas();
+        if (activeCanvas == null)
+        {
+            Debug.LogWarning($"GenernalVisualSelection: could not find an active canvas named '{activeCanvas}' in the scene.");
+        }
+
+    }
+
+
+    void FindTargetCanvas()
+    {
+        GameObject found = GameObject.Find(targetCanvasName); // has to be active
+        if (found != null)
+        {
+            activeCanvas = found.GetComponent<Canvas>();
         }
     }
 

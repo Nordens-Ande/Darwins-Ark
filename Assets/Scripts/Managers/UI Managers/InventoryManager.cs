@@ -1,6 +1,7 @@
 using Assets.Scripts.Environment;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class InventoryManager : SingletonManager<InventoryManager>
 {
@@ -15,6 +16,9 @@ public class InventoryManager : SingletonManager<InventoryManager>
     [Tooltip("randomly fill invenotry with seeds")]
     [SerializeField] bool debugAddRandomSeeds = false;
     [SerializeField] int amountToSpawn = 7; // the amount of seeds we try to add to the inventory
+    [SerializeField] bool addRandomMutateSeeds = false; 
+
+    private MutationManager mutationManager;
 
     protected override void Awake()
     {
@@ -36,6 +40,11 @@ public class InventoryManager : SingletonManager<InventoryManager>
 
     }
 
+    private void Start()
+    {
+        mutationManager = MutationManager.Instance;
+    }
+
 
     private void Update()
     {
@@ -48,8 +57,28 @@ public class InventoryManager : SingletonManager<InventoryManager>
                 AddRandomSeedsToInventory();
             }
         }
+        if (addRandomMutateSeeds) 
+        {
+            addRandomMutateSeeds = false;
+            MutateAllSeeds();
+        }
     }
 
+    private void MutateAllSeeds() 
+    { 
+        foreach(InventorySlot slot in playerInventory.Slots) 
+        {
+            if (!slot.IsEmpty) 
+            {
+                MutateSeedsFromInventory(slot.seed);
+            }
+        }
+    }
+
+    private void MutateSeedsFromInventory(Seed seed) 
+    {
+        mutationManager.MutatePlant_Random(seed);
+    }
 
     // helper function to test seeds in inventory, it spawns randoms seeds and adds them to the inventory
     private void AddRandomSeedsToInventory()

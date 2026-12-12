@@ -40,20 +40,23 @@ namespace Assets.Scripts.Environment
 
             //gameManager.OnGameModeChanged += HandleModeChanged;
 
+            gameManager.OnGameModeChanged += HandleModeChanged;
+            tileManager.ChunksCleaned += HandleChunksCleaned;
+
             HandleModeChanged(new GameModeChangedData(gameObject, GameMode.Game, gameManager.CurrentMode));
         }
 
-        private void OnEnable()
-        {
-            gameManager.OnGameModeChanged += HandleModeChanged;
-            tileManager.ChunksCleaned += HandleChunksCleaned;
-        }
+        //private void OnEnable()
+        //{
+        //    gameManager.OnGameModeChanged += HandleModeChanged;
+        //    tileManager.ChunksCleaned += HandleChunksCleaned;
+        //}
 
-        private void OnDisable()
-        {
-            gameManager.OnGameModeChanged -= HandleModeChanged;
-            tileManager.ChunksCleaned -= HandleChunksCleaned;
-        }
+        //private void OnDisable()
+        //{
+        //    gameManager.OnGameModeChanged -= HandleModeChanged;
+        //    tileManager.ChunksCleaned -= HandleChunksCleaned;
+        //}
 
         // Update is called once per frame
         void Update()

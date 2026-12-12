@@ -55,6 +55,11 @@ public class PopupScript : MonoBehaviour
     {
         if (target == null || rectTransform == null) return;
         rectTransform.position = Camera.main.WorldToScreenPoint(target.position + offset);
+
+        if(canvas == null) 
+        {
+            canvas = GameObject.Find("Canvas").GetComponent<Canvas>();
+        }
         //buttonBox = mutateButton.GetComponent<RectTransform>();
 
         //Vector2 mousePos = Mouse.current.position.ReadValue();
@@ -68,7 +73,7 @@ public class PopupScript : MonoBehaviour
         //    isOnButton = false;
         //}
 
-        
+
 
         //transform.rotation = Camera.main.transform.rotation;
 
@@ -79,7 +84,7 @@ public class PopupScript : MonoBehaviour
         AnimalAI animal = obj.GetComponent<AnimalAI>();
         mutateButton.onClick.AddListener(animal.InvokeMutation);
         mutateButton.onClick.AddListener(ButtonClickSound);
-        closeButton.onClick.AddListener(animal.DestroyCurrentPopUp);
+        closeButton.onClick.AddListener(animal.IntentionalyDestroyBubble);
         closeButton.onClick.AddListener(ButtonClickSound);
     }
 
