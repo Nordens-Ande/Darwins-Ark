@@ -14,7 +14,13 @@ public class BossParticleSystem : MonoBehaviour
     private BossHealth healthScript;
 
     private const float minRateOverTime = 0;
-    private const float maxRateOverTime = 2;
+    private const float maxRateOverTime = 2.5f;
+
+    private const float minParticleSize = 0.6f;
+    private const float maxParticleSize = 1.2f;
+
+    private Color minStartColor = new Color(0.75f, 0.75f, 0.75f);
+    private Color maxStartColor = new Color(0.08f, 0.08f, 0.08f);
 
     private void Start()
     {
@@ -27,14 +33,23 @@ public class BossParticleSystem : MonoBehaviour
 
         emission = partSystem.emission;
         main = partSystem.main;
+
+        emission.rateOverTime = minRateOverTime;
+        main.startSize = minParticleSize;
+        main.startColor = minStartColor;
     }
 
     private void BossTakeDamage(BossTakeDamageData data)
     {
         float healthRatio = data.NewHealth / data.MaxHealth;
-        emission.rateOverTime = 1 - Mathf.Lerp(minRateOverTime, maxRateOverTime, healthRatio);
-
-        //change size?
-        //change color?
+        float damage = 1 - healthRatio;
+        emission.rateOverTime = Mathf.Lerp(minRateOverTime, maxRateOverTime, damage);
+        main.startSize = Mathf.Lerp(minParticleSize, maxParticleSize, damage);
+        main.startColor = Color.Lerp(minStartColor, maxStartColor, damage);
+    }
+    private void OnDestroy()
+    {
+        if (healthScript != null)
+            healthScript.OnBossTakeDamage -= BossTakeDamage;
     }
 }
