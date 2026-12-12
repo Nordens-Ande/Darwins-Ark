@@ -16,6 +16,7 @@ public class BossHealth : MonoBehaviour
     private float damageFromLightning = 75;
 
     public event Action<BossDeathEventData> OnBossDeath;
+    public event Action<BossTakeDamageData> OnBossTakeDamage;
 
     public int DeityPoints
     {
@@ -68,5 +69,6 @@ public class BossHealth : MonoBehaviour
                 lightningDeityManager.OnLightningTriggered -= TakeLightningDamage;
             }
         }
+        OnBossTakeDamage?.Invoke(new BossTakeDamageData(damage, health, maxHealth));
     }
 }
