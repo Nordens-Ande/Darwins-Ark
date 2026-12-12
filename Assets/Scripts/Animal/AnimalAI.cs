@@ -57,7 +57,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     [Header("Boss")]
     [Space]
     //bossFight
-    [SerializeField] private float attackDistance = 0.5f;
+    [SerializeField] private float attackDistance = 0.1f;
     //private float seeBossRange = 10;
     private float seeBossRange = 30;
 
@@ -1014,7 +1014,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             }
 
             Vector3 bossposition = nearestBoss.transform.position;
-            float distanceToBoss = Vector3.Distance(bossposition, transform.position);
+            float distanceToBoss = Vector3.Distance(transform.position, bossposition);
 
             if (distanceToBoss > seeBossRange) 
             {
@@ -1078,6 +1078,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         {
             if (distanceToBoss < attackDistance)
             {
+                transform.LookAt(new Vector3(nearestBoss.transform.position.x, transform.position.y, nearestBoss.transform.position.z));
                 if (currentAttackTime >= maxAttackTime)
                 {
                     BossHealth bossHealth = nearestBoss.GetComponent<BossHealth>();
@@ -1087,6 +1088,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                         currentAttackTime = 0;
                     }
                 }
+                return;
             }
             else if(pathStage != activePath.Count)
             {
@@ -1318,8 +1320,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         Vector3 newPoint = new Vector3(point.x, currentTile.GetHeight() + transform.localScale.y / 2.5f, point.z);
 
         //Test speed
-        float activeSpeed = ActiveSpeed(currentTile);
-
+        float activeSpeed = speed;
         transform.position = Vector3.MoveTowards(transform.position, newPoint, activeSpeed * Time.deltaTime);
 
         //Makes sure the animal moves fast enough to the top of the tile, otherwise it will move through the tile
@@ -1335,21 +1336,21 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     }
 
     //Checks which speed that should be applied for movement
-    float ActiveSpeed(Tile tile) 
-    {
-        if(bossThreat >= 1) 
-        {
-            return runSpeed;
-        }
-        else if (tile.Type == TileType.Lake) 
-        {
-            return waterSpeed;
-        }
-        else 
-        {
-            return walkSpeed;
-        }
-    }
+    //float ActiveSpeed(Tile tile) 
+    //{
+    //    if(bossThreat >= 1) 
+    //    {
+    //        return runSpeed;
+    //    }
+    //    else if (tile.Type == TileType.Lake) 
+    //    {
+    //        return waterSpeed;
+    //    }
+    //    else 
+    //    {
+    //        return walkSpeed;
+    //    }
+    //}
 
     public void AnimalWalkInDirection(Vector3 direction) 
     {

@@ -53,13 +53,16 @@ public class PopupScript : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (target == null || rectTransform == null) return;
-        rectTransform.position = Camera.main.WorldToScreenPoint(target.position + offset);
 
-        if(canvas == null) 
+        if (canvas == null)
         {
             canvas = GameObject.Find("Canvas").GetComponent<Canvas>();
         }
+
+        if (target == null || rectTransform == null) return;
+        rectTransform.position = Camera.main.WorldToScreenPoint(target.position + offset);
+
+        
         //buttonBox = mutateButton.GetComponent<RectTransform>();
 
         //Vector2 mousePos = Mouse.current.position.ReadValue();
