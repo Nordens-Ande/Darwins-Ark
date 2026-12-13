@@ -288,7 +288,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     void Start()
     {
-        canvas = FindAnyObjectByType<Canvas>();
+        //canvas = FindAnyObjectByType<Canvas>();
+        canvas = GameObject.Find("Canvas").GetComponent<Canvas>();
         MutationRate = 10;
         walkSpeed = 0.75f;
         runSpeed = 1.3f;

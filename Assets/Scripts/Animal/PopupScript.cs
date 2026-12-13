@@ -53,7 +53,6 @@ public class PopupScript : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-
         if (canvas == null)
         {
             canvas = GameObject.Find("Canvas").GetComponent<Canvas>();
@@ -89,6 +88,7 @@ public class PopupScript : MonoBehaviour
         mutateButton.onClick.AddListener(ButtonClickSound);
         closeButton.onClick.AddListener(animal.IntentionalyDestroyBubble);
         closeButton.onClick.AddListener(ButtonClickSound);
+        
     }
 
     void ButtonClickSound() 
