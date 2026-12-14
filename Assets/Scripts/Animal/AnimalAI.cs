@@ -485,10 +485,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     List<Vector2Int> GetAllTileOfType(TileType type) 
     {
-        if (tileManager.chunks.Count == 0) return null;
+        if (tileManager.islandChunks.Count == 0) return null;
         List<Vector2Int> tileList = new List<Vector2Int>();
 
-        foreach (Chunk chunk in tileManager.chunks)
+        foreach (Chunk chunk in tileManager.islandChunks)
         {
             List<Vector2Int> temp = chunk.GetTiles(type).ToList();
             if (temp.Count != 0)
@@ -502,7 +502,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //Updated movement to chunk logic / will need modification if we want something other then square chunks so animals dont hoover between chunks 
     Vector3 FindWalkPoint()
     {
-        if (tileManager.chunks.Count > 0)
+        if (tileManager.islandChunks.Count > 0)
         {
             //New solution that takes in all possible grasspaths, instead of having to rekursion find another walkpoint
             //Now the issue seems to be fixed 
@@ -523,7 +523,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     Vector3 FindEdgeWalkPoint() 
     {
-        if (tileManager.chunks.Count > 0)
+        if (tileManager.islandChunks.Count > 0)
         {
             //New solution that takes in all possible grasspaths, instead of having to rekursion find another walkpoint
             //Now the issue seems to be fixed 
@@ -616,6 +616,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 activePath = PathfindingMovement(temp);
                 if (activePath != null)
                 {
+                    Debug.Log(walkPoint);
                     pathStage = 0;
                     activePathTarget = activePath[pathStage].Position;
                     hasSetPath = true;
@@ -992,8 +993,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             closestBoss = null;
             return closestBoss;
         }
-
-
         return closestBoss;
     }
 
@@ -1027,6 +1026,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 PathfindingWalk();
                 return;
             }
+            if(tileManager.GetTile(nearestBoss.transform.position).Type == TileType.Ocean) 
+            {
+                PathfindingWalk();
+                return;
+            }
             if(bossposition == Vector3.zero) 
             {
                 PathfindingWalk();
@@ -1040,7 +1044,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //New boss fight movement with pathfinding
     void PathFindingBossFight(Vector3 bossPosition, Boss nearestBoss, float distanceToBoss) 
     {
-        if (currentBossPosition != bossPosition || nearestBoss == null || currentBossPosition == null)
+        Vector3 failsafe = walkPoint;
+
+        if (currentBossPosition != bossPosition || nearestBoss == null)
         {
             hasSetBossPath = false;
             currentBossPosition = bossPosition;
@@ -1064,9 +1070,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             }
             else
             {
+                walkPoint = failsafe;
                 hasSetBossPath = false;
-                hasSetPath = false;
-                isIdle = true;
+                //hasSetPath = false;
+                //isIdle = true;
                 pathStage = 0;
                 PathfindingWalk();
                 return;
