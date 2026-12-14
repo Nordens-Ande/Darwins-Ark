@@ -46,7 +46,7 @@ public class BoatManager : SingletonManager<BoatManager>
 
         List<Tile> possibleTiles = new List<Tile>();
         
-        foreach (Chunk chunk in tileManager.chunks)
+        foreach (Chunk chunk in tileManager.islandChunks)
         {
             foreach (Vector2Int tilePos in chunk.GetTiles(TileType.Beach))
             {
@@ -120,6 +120,7 @@ public class BoatManager : SingletonManager<BoatManager>
 
         if(beachTile == null)
         {
+            Debug.Log("beach tile null");
             return null;
         }
 

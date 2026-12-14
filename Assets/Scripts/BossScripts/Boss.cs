@@ -157,7 +157,7 @@ public class Boss : MonoBehaviour, IBoatSpawning
     {
         List<Tile> possibleTiles = new List<Tile>();
 
-        foreach (Chunk chunk in tileManager.chunks)
+        foreach (Chunk chunk in tileManager.islandChunks)
         {
             foreach (Vector2Int tilePos in chunk.GetTiles(TileType.Beach))
             {

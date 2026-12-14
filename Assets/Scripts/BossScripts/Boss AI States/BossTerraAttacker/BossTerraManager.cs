@@ -80,7 +80,7 @@ public class BossTerraManager : BossTypeManager
     private List<Tile> FindAttackArea() // need to be remade so that each boss finds an own area. but some percentage of concrete in area to connect it?
     {
         HashSet<Vector2Int> concreteTiles = new HashSet<Vector2Int>();
-        foreach (Chunk chunk in tileManager.chunks)
+        foreach (Chunk chunk in tileManager.islandChunks)
         {
             concreteTiles.AddRange(chunk.GetTiles(TileType.Concrete));
         }
@@ -130,7 +130,7 @@ public class BossTerraManager : BossTypeManager
         }
 
         HashSet<Vector2Int> beachTiles = new HashSet<Vector2Int>();
-        foreach (Chunk chunk in tileManager.chunks)
+        foreach (Chunk chunk in tileManager.islandChunks)
         {
             beachTiles.AddRange(chunk.GetTiles(TileType.Beach));
         }

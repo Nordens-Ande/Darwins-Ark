@@ -67,7 +67,7 @@ public class WindDeityManager : SingletonManager<WindDeityManager>
     private List<Tile> FindTilesInWindZone(Tile anchorPoint, Vector2 direction)
     {
         List<Tile> tilesAffectedByWind = new List<Tile>();
-        foreach(Chunk chunk in tileManager.chunks)
+        foreach(Chunk chunk in tileManager.islandChunks)
         {
             foreach(Tile tile in chunk.Tiles)
             {

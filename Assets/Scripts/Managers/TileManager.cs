@@ -22,6 +22,7 @@ namespace Assets.Scripts.Environment
         [Space]
 
         [HideInInspector] public List<Chunk> chunks;
+        [HideInInspector] public List<Chunk> islandChunks;
         [HideInInspector] public List<GameObject> chunkObjects;
         //[HideInInspector] public List<>
 
@@ -126,8 +127,30 @@ namespace Assets.Scripts.Environment
             //}
 
             GenerateSweetWater();
+
+            FindIslandChunks();
         }
 
+        private void FindIslandChunks()
+        {
+            islandChunks = new List<Chunk>();
+            foreach(Chunk chunk in chunks)
+            {
+                bool found = false;
+                foreach(Tile tile in chunk.Tiles)
+                {
+                    if(tile.Type != TileType.Ocean)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                if(found)
+                {
+                    islandChunks.Add(chunk);
+                }
+            }
+        }
 
         //[SerializeField, ReadOnly] int updateCounter = 0;
         //[SerializeField, ReadOnly] int index = 0;
@@ -715,7 +738,7 @@ namespace Assets.Scripts.Environment
 
         private void Update()
         {
-            foreach(Chunk chunk in chunks)
+            foreach(Chunk chunk in islandChunks)
             {
                 foreach(Tile tile in chunk.Tiles)
                 {

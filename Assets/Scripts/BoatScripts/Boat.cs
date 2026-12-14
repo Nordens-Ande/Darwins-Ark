@@ -206,7 +206,7 @@ public class Boat : MonoBehaviour
     {
         List<Tile> path = new List<Tile>();
         
-        path = pathFinding.GetPathAStar(startTile, rotationTile, IsBoatTraversable, 10, 0);
+        path = pathFinding.GetPathAStarWithOcean(startTile, rotationTile, IsBoatTraversable, 10, 0);
 
         for (int i = path.Count - 1; i >= 0; i--) // remove all tiles except every 10th to make path more fluent
         {
