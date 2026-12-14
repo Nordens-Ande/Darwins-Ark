@@ -65,6 +65,7 @@ public class Boat : MonoBehaviour
 
     public bool AtBeachTile => atBeachTile;
     public bool BoatFinished => boatFinished;
+    public BoatType Type => type;
     public GameObject LoadPos => loadPos;
     public Quaternion InitialRotation => initialRotation;
     public IBoatSpawning LoadObject

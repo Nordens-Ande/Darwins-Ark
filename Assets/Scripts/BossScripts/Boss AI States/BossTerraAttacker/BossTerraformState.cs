@@ -41,7 +41,9 @@ public class BossTerraformState : BossAIState
 
     public override void Tick()
     {
-        if(!atStopTile)
+        canBeInterupted = false;
+        taskCompleted = false;
+        if (!atStopTile)
         {
             (bool reachedTarget, bool reachedNext) = boss.MovementScript.BossMove();
             if (reachedNext)
@@ -64,8 +66,8 @@ public class BossTerraformState : BossAIState
                 if (attackTile.GetHeight() < bossTerraManager.ConcreteHeight)
                 {
                     attackTile.Height = bossTerraManager.ConcreteHeight;
-                    TaskCompleted = true;
-                    CanBeInterupted = true;
+                    taskCompleted = true;
+                    canBeInterupted = true;
                 }
             }
             else if (attackTile.GetHeight() < bossTerraManager.ConcreteHeight)
@@ -74,14 +76,14 @@ public class BossTerraformState : BossAIState
                 if (attackTile.GetHeight() > bossTerraManager.ConcreteHeight)
                 {
                     attackTile.Height = bossTerraManager.ConcreteHeight;
-                    TaskCompleted = true;
-                    CanBeInterupted = true;
+                    taskCompleted = true;
+                    canBeInterupted = true;
                 }
             }
             else
             {
-                TaskCompleted = true;
-                CanBeInterupted = true;
+                taskCompleted = true;
+                canBeInterupted = true;
             }
         }
         else

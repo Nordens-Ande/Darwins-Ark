@@ -149,13 +149,13 @@ public class BoatManager : SingletonManager<BoatManager>
 
             if(boat.BoatFinished)
             {
-                if(boat.LoadObject != null)
+                if(boat.Type == Boat.BoatType.PickUp && boat.LoadObject != null)
                 {
                     if(boat.LoadObject is Boss boss)
                     {
                         if(boss == null)
                         {
-                            Debug.Log("boss null when boss leaves with boat");
+                            //Debug.Log("boss null when boss leaves with boat");
                         }
                         else
                         {
