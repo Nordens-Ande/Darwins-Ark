@@ -68,6 +68,11 @@ public class Boss : MonoBehaviour, IBoatSpawning
 
     public bool DebugScores => false;
 
+
+    private static readonly Unity.Profiling.ProfilerMarker BossUpdateMarker =
+    new Unity.Profiling.ProfilerMarker("Boss.Update");
+
+
     void Awake()
     {
         healthScript = gameObject.GetComponent<BossHealth>();
@@ -152,7 +157,7 @@ public class Boss : MonoBehaviour, IBoatSpawning
     {
         List<Tile> possibleTiles = new List<Tile>();
 
-        foreach (Chunk chunk in tileManager.chunks)
+        foreach (Chunk chunk in tileManager.islandChunks)
         {
             foreach (Vector2Int tilePos in chunk.GetTiles(TileType.Beach))
             {
@@ -272,82 +277,86 @@ public class Boss : MonoBehaviour, IBoatSpawning
 
     void Update()
     {
-        if(!unloaded || isLoaded) return;
-
-        if(!isLeaving && bossTypeManager.CheckToLeave())
+        using(BossUpdateMarker.Auto())
         {
-            Leave();
-        }
+            if (!unloaded || isLoaded) return;
 
-        if(isLeaving && !isLoaded)
-        {
-            leaveState.Tick();
-            return;
-        }
-
-        if(currentState == null) // as the boss arrives on beach, hopefully not after that (:
-        {
-            bossTypeManager.OnTick();
-            List<BossAIState> statesOrdered = EvaluateStates();
-
-            for (int i = 0; i < statesOrdered.Count; i++)
+            if (!isLeaving && bossTypeManager.CheckToLeave())
             {
-                if (statesOrdered[i].OnEnterState())
+                Leave();
+            }
+
+            if (isLeaving && !isLoaded)
+            {
+                leaveState.Tick();
+                return;
+            }
+
+            if (currentState == null) // as the boss arrives on beach, hopefully not after that (:
+            {
+                bossTypeManager.OnTick();
+                List<BossAIState> statesOrdered = EvaluateStates();
+
+                for (int i = 0; i < statesOrdered.Count; i++)
                 {
-                    currentState = statesOrdered[i];
-                    
-                    return;
+                    if (statesOrdered[i].OnEnterState())
+                    {
+                        currentState = statesOrdered[i];
+
+                        return;
+                    }
                 }
             }
-        }
 
-        if (currentState == null)
-        {
-            Debug.Log("bossAI state null");
-            return;
-        }
-
-        if (!currentState.CanBeInterupted)
-        {
-            currentState.Tick();
-            return;
-        }
-
-        bossTypeManager.OnTick();
-        List<BossAIState> statesOrderedByScore = EvaluateStates();
-
-        for (int i = 0; i < statesOrderedByScore.Count; i++)
-        {
-            if (currentState == statesOrderedByScore[i]) //if first iteration is same state as current no need to continue;
+            if (currentState == null)
             {
-                if(currentState.TaskCompleted)
+                Debug.Log("bossAI state null");
+                return;
+            }
+            //Debug.Log("current state can be interupted: " + currentState.CanBeInterupted);
+            if (!currentState.CanBeInterupted)
+            {
+                currentState.Tick();
+                return;
+            }
+
+            bossTypeManager.OnTick();
+            List<BossAIState> statesOrderedByScore = EvaluateStates();
+
+            for (int i = 0; i < statesOrderedByScore.Count; i++)
+            {
+                if (currentState == statesOrderedByScore[i]) //if first iteration is same state as current no need to continue;
                 {
-                    currentState.OnExitState();
-                    if(currentState.OnEnterState())
+                    if (currentState.TaskCompleted)
                     {
-                        //Debug.Log("reentered same state " + currentState.ToString());   
+                        currentState.OnExitState();
+                        if (currentState.OnEnterState())
+                        {
+                            //Debug.Log("reentered same state " + currentState.ToString());   
+                            break;
+                        }
+                    }
+                    else
+                    {
+                        currentState.Tick();
                         break;
                     }
                 }
-                else
+                else if (statesOrderedByScore[i].OnEnterState())
                 {
-                    currentState.Tick();
+                    //Debug.Log("new boss state " + statesOrderedByScore[i].ToString());
+                    currentState.OnExitState();
+                    currentState = statesOrderedByScore[i];
+                    //Debug.Log("currentState changed to: " + currentState.ToString());
                     break;
                 }
-            }
-            else if (statesOrderedByScore[i].OnEnterState())
-            {
-                //Debug.Log("new boss state " + statesOrderedByScore[i].ToString());
-                currentState.OnExitState();
-                currentState = statesOrderedByScore[i];
-                //Debug.Log("currentState changed to: " + currentState.ToString());
-                break;
-            }
-            else
-            {
-                //Debug.Log("cant enter state " + statesOrderedByScore[i].ToString());
+                else
+                {
+                    //Debug.Log("cant enter state " + statesOrderedByScore[i].ToString());
+                }
             }
         }
+        
     }
 
     public void OnDestroy()

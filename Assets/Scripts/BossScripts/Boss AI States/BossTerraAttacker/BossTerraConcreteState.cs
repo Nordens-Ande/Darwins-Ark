@@ -37,6 +37,8 @@ public class BossTerraConcreteState : BossAIState
 
     public override void Tick()
     {
+        canBeInterupted = false;
+        taskCompleted = false;
         if (!atTarget)
         {
             (bool reachedTarget, bool reachedNext) = boss.MovementScript.BossMove();

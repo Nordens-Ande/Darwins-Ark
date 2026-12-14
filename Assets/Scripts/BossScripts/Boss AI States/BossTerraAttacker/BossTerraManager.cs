@@ -28,6 +28,10 @@ public class BossTerraManager : BossTypeManager
 
     Vector2Int[] directions = { Vector2Int.down, Vector2Int.up, Vector2Int.right, Vector2Int.left };
 
+
+    private static readonly Unity.Profiling.ProfilerMarker FindAttackTileMarker =
+    new Unity.Profiling.ProfilerMarker("FindAttackTile");
+
     public override void Initialize(Boss boss)
     {
         this.boss = boss;
@@ -44,33 +48,39 @@ public class BossTerraManager : BossTypeManager
             return 1;
         }
 
-        HashSet<Vector2Int> concreteTiles = new HashSet<Vector2Int>();
-        HashSet<Vector2Int> beachTiles = new HashSet<Vector2Int>();
-        foreach (Chunk chunk in tileManager.chunks)
-        {
-            concreteTiles = chunk.GetTiles(TileType.Concrete);
-            if (concreteTiles.Count > 0)
-            {
-                return tileManager.GetTile(concreteTiles.First()).GetHeight();
-            }
+        //HashSet<Vector2Int> concreteTiles = new HashSet<Vector2Int>();
+        //HashSet<Vector2Int> beachTiles = new HashSet<Vector2Int>();
+        //foreach (Chunk chunk in tileManager.chunks)
+        //{
+        //    concreteTiles = chunk.GetTiles(TileType.Concrete);
+        //    if (concreteTiles.Count > 0)
+        //    {
+        //        return tileManager.GetTile(concreteTiles.First()).GetHeight();
+        //    }
 
-            beachTiles.AddRange(chunk.GetTiles(TileType.Beach));
-        }
+        //    beachTiles.AddRange(chunk.GetTiles(TileType.Beach));
+        //}
 
-        float highest = -1;
-        foreach (Vector2Int beachTile in beachTiles)
+        //float highest = -1;
+        //foreach (Vector2Int beachTile in beachTiles)
+        //{
+        //    Tile tile = tileManager.GetTile(beachTile);
+        //    float height = tile.GetHeight();
+        //    if(height > highest) highest = height;
+        //}
+        //return highest + 0.1f; // 0.1 higher than the highest beach tile
+
+        if(IslandNoise.Instance != null)
         {
-            Tile tile = tileManager.GetTile(beachTile);
-            float height = tile.GetHeight();
-            if(height > highest) highest = height;
+            return IslandNoise.Instance.BaseHeight;
         }
-        return highest + 0.1f; // 0.1 higher than the highest beach tile
+        return 1f; // changed now that all grass tiles start at a height of 1.
     }
 
     private List<Tile> FindAttackArea() // need to be remade so that each boss finds an own area. but some percentage of concrete in area to connect it?
     {
         HashSet<Vector2Int> concreteTiles = new HashSet<Vector2Int>();
-        foreach (Chunk chunk in tileManager.chunks)
+        foreach (Chunk chunk in tileManager.islandChunks)
         {
             concreteTiles.AddRange(chunk.GetTiles(TileType.Concrete));
         }
@@ -87,7 +97,7 @@ public class BossTerraManager : BossTypeManager
             while (!foundTile)
             {
                 iterations++;
-                if(iterations > 20)
+                if (iterations > 20)
                 {
                     break;
                 }
@@ -99,8 +109,8 @@ public class BossTerraManager : BossTypeManager
 
                 foundTile = true;
             }
-            
-            if(foundTile)
+
+            if (foundTile)
             {
                 int radInt = Mathf.CeilToInt(areaRadius);
                 float radSquared = areaRadius * areaRadius;
@@ -120,17 +130,17 @@ public class BossTerraManager : BossTypeManager
         }
 
         HashSet<Vector2Int> beachTiles = new HashSet<Vector2Int>();
-        foreach (Chunk chunk in tileManager.chunks)
+        foreach (Chunk chunk in tileManager.islandChunks)
         {
             beachTiles.AddRange(chunk.GetTiles(TileType.Beach));
         }
         List<Vector2Int> shuffledBeachTiles = beachTiles.OrderBy(x => Random.value).ToList();
         foreach (Vector2Int vec2 in shuffledBeachTiles)
         {
-            foreach(Vector2Int dir in directions)
+            foreach (Vector2Int dir in directions)
             {
                 Tile tile = tileManager.GetTile(vec2 + dir);
-                if(tile == null) continue;
+                if (tile == null) continue;
                 if (tile.Type != TileType.Grass && tile.Type != TileType.River) continue;
 
                 int radInt = Mathf.CeilToInt(areaRadius);
@@ -174,7 +184,10 @@ public class BossTerraManager : BossTypeManager
 
     public override void OnTick()
     {
-        currentAttackTile = FindAttackTile(tileManager.GetTile(transform.position));
+        using(FindAttackTileMarker.Auto())
+        {
+            currentAttackTile = FindAttackTile(tileManager.GetTile(transform.position));
+        }
     }
 
     private Vector2Int[] GetDirectionArrayRandomized()

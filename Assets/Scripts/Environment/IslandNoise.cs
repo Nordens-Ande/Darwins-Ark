@@ -86,6 +86,8 @@ namespace Assets.Scripts.Environment
 
         public float DefaultColorVariation => defaultColorVariation;
 
+        public float BaseHeight => baseHeight; // for concrete boss
+
         protected override void Awake()
         {
             base.Awake();

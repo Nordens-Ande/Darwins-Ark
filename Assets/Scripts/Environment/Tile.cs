@@ -207,7 +207,12 @@ namespace Assets.Scripts.Environment
 
         public void Update(float dt)
         {
-            if(isWetFromRain && activeRainInstances == 0)
+
+            //this update is only called for tiles in chunks that contain island elements (not for chunks that are fully saltwater)
+
+            if (type == TileType.Ocean) return;
+            
+            if (isWetFromRain && activeRainInstances == 0)
             {
                 if (wetTimer >= wetDuration)
                 {
