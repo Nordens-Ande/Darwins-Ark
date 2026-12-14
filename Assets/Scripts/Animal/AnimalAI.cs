@@ -1087,7 +1087,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                     {
                         bossHealth.TakeDamage(damage, true);
                         currentAttackTime = 0;
-                    }
+                        Vector3 rotation = Quaternion.LookRotation(-transform.position).eulerAngles;
+                        vfxManager.GetSetAndDestroyVFX(VFXenum.animal_Attack, nearestBoss.transform.position, rotation);
+                    } 
                 }
                 return;
             }

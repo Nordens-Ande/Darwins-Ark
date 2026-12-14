@@ -10,6 +10,7 @@ public enum VFXenum
    animal_sleep,
    animal_eat,
    anima_Mutation,
+   animal_Attack,
 
    happening_WilfFire,
    happening_FogOfWar,
