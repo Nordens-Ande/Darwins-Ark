@@ -22,6 +22,7 @@ public class PlantWilt : MonoBehaviour
     private float amount = 0f;
     private float height = 1f;
     private float radius = 0.5f;
+    private Vector3 appliedPosition;
 
     private Renderer[] renderers = new Renderer[0];
     private Material[][] healthyMaterials;
@@ -60,13 +61,20 @@ public class PlantWilt : MonoBehaviour
         Apply();
     }
 
-    private void Update()
+    // LateUpdate, so the plant has already been moved this frame if its tile changed height
+    private void LateUpdate()
     {
+        float previous = amount;
         amount = Mathf.MoveTowards(amount, target, Time.deltaTime / secondsToWilt);
-        Apply();
 
-        // nothing more to do until the water state changes again
-        if (amount == target) enabled = false;
+        // the shader needs the plant's position, so a wilted plant has to update when it moves
+        if (amount != previous || (amount > 0f && transform.position != appliedPosition))
+        {
+            Apply();
+        }
+
+        // a healthy plant has nothing to do until the water state changes again
+        if (amount == 0f && target == 0f) enabled = false;
     }
 
     private void Apply()
@@ -83,7 +91,8 @@ public class PlantWilt : MonoBehaviour
         if (block == null) block = new MaterialPropertyBlock();
         // amount counts up evenly, the smoothstep makes the plant ease in and out
         block.SetFloat(wiltId, Mathf.SmoothStep(0f, 1f, amount));
-        block.SetVector(baseId, transform.position);
+        appliedPosition = transform.position;
+        block.SetVector(baseId, appliedPosition);
         block.SetFloat(heightId, height);
         block.SetFloat(radiusId, radius);
 
