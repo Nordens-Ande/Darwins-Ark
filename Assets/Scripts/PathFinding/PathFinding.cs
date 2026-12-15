@@ -117,6 +117,17 @@ public class PathFinding
         return diagonal * Mathf.Sqrt(2f) + straight;
     }
 
+    private TileNodeAStar GetOrCreateNode(Vector2Int position, Dictionary<Vector2Int, TileNodeAStar> tileNodes)
+    {
+        if (!tileNodes.TryGetValue(position, out TileNodeAStar node))
+        {
+            node = new TileNodeAStar();
+            tileNodes.Add(position, node);
+        }
+
+        return node;
+    }
+
     /// <summary>
     /// Gives a path of tiles to a specified target tile.
     /// </summary>
@@ -148,21 +159,24 @@ public class PathFinding
         );
 
         HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
-        
-        foreach (Chunk chunk in tileManager.islandChunks)
-        {
-            foreach(Tile tile in chunk.Tiles)
-            {
-                tileNodes[TileToVector2Int(tile)] = new TileNodeAStar();
-            }
-        }
 
-        TileNodeAStar startNode = tileNodes[TileToVector2Int(startTile)];
+        //foreach (Chunk chunk in tileManager.islandChunks) // expensive, now i create when needed
+        //{
+        //    foreach(Tile tile in chunk.Tiles)
+        //    {
+        //        tileNodes[TileToVector2Int(tile)] = new TileNodeAStar();
+        //    }
+        //}
+
+        Vector2Int startTilePos = TileToVector2Int(startTile);
+        Vector2Int targetTilePos = TileToVector2Int(targetTile);
+
+        TileNodeAStar startNode = GetOrCreateNode(startTilePos, tileNodes);
         startNode.g = 0;
-        startNode.h = DistanceToTargetTile(TileToVector2Int(startTile), TileToVector2Int(targetTile));
+        startNode.h = DistanceToTargetTile(startTilePos, targetTilePos);
         startNode.f = startNode.g + startNode.h;
 
-        openSet.Add(TileToVector2Int(startTile));
+        openSet.Add(startTilePos);
 
         bool foundTarget = false;
         int iterations = 0;
@@ -175,44 +189,47 @@ public class PathFinding
                     return null;
                 }
             }
-            Vector2Int currentTile = openSet.Min;
-            openSet.Remove(currentTile);
-            visited.Add(currentTile);
+            Vector2Int currentTilePos = openSet.Min;
+            Tile currentTile = tileManager.GetTile(currentTilePos);
+            openSet.Remove(currentTilePos);
+            visited.Add(currentTilePos);
 
-            if (currentTile == TileToVector2Int(targetTile))
+            if (currentTilePos == targetTilePos)
             {
                 foundTarget = true;
                 break;
             }
 
-            List<Vector2Int> neighbourTiles = GetNeighbours(currentTile);
-            foreach(Vector2Int tile in neighbourTiles)
+            foreach (Vector2Int direction in directions)
             {
-                if(visited.Contains(tile))
+                Vector2Int neighbourPos = currentTilePos + direction;
+                Tile tile = tileManager.GetTile(neighbourPos);
+                if (tile == null) continue;
+
+                if (visited.Contains(neighbourPos))
                 {
                     continue;
                 }
-                if(!traversable(tileManager.GetTile(tile)))
+                if(!traversable(tile))
                 {
                     continue;
                 }
-                if(Mathf.Abs(tileManager.GetTile(currentTile).Position.y - tileManager.GetTile(tile).Position.y) > maxHeightDifference)
+                if(Mathf.Abs(currentTile.Position.y - tile.Position.y) > maxHeightDifference)
                 {
                     continue;
                 }
 
-                Vector2 direction = tile - currentTile;
                 float movementCost;
 
                 //check if diagonal movement
                 if(direction.x != 0 && direction.y != 0)
                 {
                     //make sure both of the orthogonal tiles are traversable aswell regarding height, prevents clipping the corner hopefully
-                    Tile tileXDir = tileManager.GetTile(currentTile.x + direction.x, currentTile.y);
-                    Tile tileZDir = tileManager.GetTile(currentTile.x, currentTile.y + direction.y);
+                    Tile tileXDir = tileManager.GetTile(currentTilePos.x + direction.x, currentTilePos.y);
+                    Tile tileZDir = tileManager.GetTile(currentTilePos.x, currentTilePos.y + direction.y);
 
-                    if (Mathf.Abs(tileManager.GetTile(currentTile).Position.y - tileXDir.Position.y) > maxHeightDifference) continue;
-                    if (Mathf.Abs(tileManager.GetTile(currentTile).Position.y - tileZDir.Position.y) > maxHeightDifference) continue;
+                    if (Mathf.Abs(currentTile.Position.y - tileXDir.Position.y) > maxHeightDifference) continue;
+                    if (Mathf.Abs(currentTile.Position.y - tileZDir.Position.y) > maxHeightDifference) continue;
 
                     movementCost = Mathf.Sqrt(2f);
                 }
@@ -222,24 +239,24 @@ public class PathFinding
                 }
 
                 //add additional cost to height difference movement
-                float heightDifference = Mathf.Abs(tileManager.GetTile(currentTile).Position.y - tileManager.GetTile(tile).Position.y);
+                float heightDifference = Mathf.Abs(currentTile.Position.y - tile.Position.y);
                 if(heightDifference != 0f)
                 {
                     movementCost += heightDifference / maxHeightDifference;
                 }
 
-                TileNodeAStar node = tileNodes[tile];
-                float g = tileNodes[currentTile].g + movementCost;
-                float h = DistanceToTargetTile(tile, TileToVector2Int(targetTile));
+                TileNodeAStar node = GetOrCreateNode(neighbourPos, tileNodes);
+                float g = GetOrCreateNode(currentTilePos, tileNodes).g + movementCost;
+                float h = DistanceToTargetTile(neighbourPos, targetTilePos);
                 float f = g + h;
                 if(g < node.g)
                 {
-                    openSet.Remove(tile);
+                    openSet.Remove(neighbourPos);
                     node.g = g;
                     node.h = h;
                     node.f = f;
-                    node.prevTile = currentTile;
-                    openSet.Add(tile);
+                    node.prevTile = currentTilePos;
+                    openSet.Add(neighbourPos);
                 }
             }
             iterations++;
@@ -249,7 +266,7 @@ public class PathFinding
         return BuildPath(targetTile, startTile, tileNodes);
     }
 
-    public List<Tile> GetPathAStarWithOcean(Tile startTile, Tile targetTile, Func<Tile, bool> traversable, float maxHeightDifference, int maxIterations)
+    public List<Tile> GetPathAStarWithOcean(Tile startTile, Tile targetTile, Func<Tile, bool> traversable, float maxHeightDifference, int maxIterations) // basically the same now with the change of node initialization
     {
         if (tileManager == null) tileManager = TileManager.Instance;
 
@@ -272,20 +289,23 @@ public class PathFinding
 
         HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
 
-        foreach (Chunk chunk in tileManager.chunks)
-        {
-            foreach (Tile tile in chunk.Tiles)
-            {
-                tileNodes[TileToVector2Int(tile)] = new TileNodeAStar();
-            }
-        }
+        //foreach (Chunk chunk in tileManager.chunks)
+        //{
+        //    foreach (Tile tile in chunk.Tiles)
+        //    {
+        //        tileNodes[TileToVector2Int(tile)] = new TileNodeAStar();
+        //    }
+        //}
 
-        TileNodeAStar startNode = tileNodes[TileToVector2Int(startTile)];
+        Vector2Int startTilePos = TileToVector2Int(startTile);
+        Vector2Int targetTilePos = TileToVector2Int(targetTile);
+
+        TileNodeAStar startNode = GetOrCreateNode(startTilePos, tileNodes);
         startNode.g = 0;
-        startNode.h = DistanceToTargetTile(TileToVector2Int(startTile), TileToVector2Int(targetTile));
+        startNode.h = DistanceToTargetTile(startTilePos, targetTilePos);
         startNode.f = startNode.g + startNode.h;
 
-        openSet.Add(TileToVector2Int(startTile));
+        openSet.Add(startTilePos);
 
         bool foundTarget = false;
         int iterations = 0;
@@ -298,44 +318,48 @@ public class PathFinding
                     return null;
                 }
             }
-            Vector2Int currentTile = openSet.Min;
-            openSet.Remove(currentTile);
-            visited.Add(currentTile);
+            Vector2Int currentTilePos = openSet.Min;
+            Tile currentTile = tileManager.GetTile(currentTilePos);
+            openSet.Remove(currentTilePos);
+            visited.Add(currentTilePos);
 
-            if (currentTile == TileToVector2Int(targetTile))
+            if (currentTilePos == targetTilePos)
             {
                 foundTarget = true;
                 break;
             }
 
-            List<Vector2Int> neighbourTiles = GetNeighbours(currentTile);
-            foreach (Vector2Int tile in neighbourTiles)
+            //List<Vector2Int> neighbourTiles = GetNeighbours(currentTile);
+            foreach (Vector2Int direction in directions)
             {
-                if (visited.Contains(tile))
+                Vector2Int neighbourPos = currentTilePos + direction;
+                Tile tile = tileManager.GetTile(neighbourPos);
+                if (tile == null) continue;
+
+                if (visited.Contains(neighbourPos))
                 {
                     continue;
                 }
-                if (!traversable(tileManager.GetTile(tile)))
+                if (!traversable(tile))
                 {
                     continue;
                 }
-                if (Mathf.Abs(tileManager.GetTile(currentTile).Position.y - tileManager.GetTile(tile).Position.y) > maxHeightDifference)
+                if (Mathf.Abs(currentTile.Position.y - tile.Position.y) > maxHeightDifference)
                 {
                     continue;
                 }
 
-                Vector2 direction = tile - currentTile;
                 float movementCost;
 
                 //check if diagonal movement
                 if (direction.x != 0 && direction.y != 0)
                 {
                     //make sure both of the orthogonal tiles are traversable aswell regarding height, prevents clipping the corner hopefully
-                    Tile tileXDir = tileManager.GetTile(currentTile.x + direction.x, currentTile.y);
-                    Tile tileZDir = tileManager.GetTile(currentTile.x, currentTile.y + direction.y);
+                    Tile tileXDir = tileManager.GetTile(currentTilePos.x + direction.x, currentTilePos.y);
+                    Tile tileZDir = tileManager.GetTile(currentTilePos.x, currentTilePos.y + direction.y);
 
-                    if (Mathf.Abs(tileManager.GetTile(currentTile).Position.y - tileXDir.Position.y) > maxHeightDifference) continue;
-                    if (Mathf.Abs(tileManager.GetTile(currentTile).Position.y - tileZDir.Position.y) > maxHeightDifference) continue;
+                    if (Mathf.Abs(currentTile.Position.y - tileXDir.Position.y) > maxHeightDifference) continue;
+                    if (Mathf.Abs(currentTile.Position.y - tileZDir.Position.y) > maxHeightDifference) continue;
 
                     movementCost = Mathf.Sqrt(2f);
                 }
@@ -345,24 +369,24 @@ public class PathFinding
                 }
 
                 //add additional cost to height difference movement
-                float heightDifference = Mathf.Abs(tileManager.GetTile(currentTile).Position.y - tileManager.GetTile(tile).Position.y);
+                float heightDifference = Mathf.Abs(currentTile.Position.y - tile.Position.y);
                 if (heightDifference != 0f)
                 {
                     movementCost += heightDifference / maxHeightDifference;
                 }
 
-                TileNodeAStar node = tileNodes[tile];
-                float g = tileNodes[currentTile].g + movementCost;
-                float h = DistanceToTargetTile(tile, TileToVector2Int(targetTile));
+                TileNodeAStar node = GetOrCreateNode(neighbourPos, tileNodes);
+                float g = GetOrCreateNode(currentTilePos, tileNodes).g + movementCost;
+                float h = DistanceToTargetTile(neighbourPos, targetTilePos);
                 float f = g + h;
                 if (g < node.g)
                 {
-                    openSet.Remove(tile);
+                    openSet.Remove(neighbourPos);
                     node.g = g;
                     node.h = h;
                     node.f = f;
-                    node.prevTile = currentTile;
-                    openSet.Add(tile);
+                    node.prevTile = currentTilePos;
+                    openSet.Add(neighbourPos);
                 }
             }
             iterations++;
