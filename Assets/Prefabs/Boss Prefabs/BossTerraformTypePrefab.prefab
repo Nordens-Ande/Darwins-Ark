@@ -55,9 +55,9 @@ MonoBehaviour:
   bossType: 2
   boatPrefab: {fileID: 2619492436767295197, guid: bfe217e51e0b7ee4ab5362d0c4f5d43b, type: 3}
   currentState: {fileID: 0}
-  sightDistanceToAnimals: 0
-  sightDistanceToTiles: 0
-  attackTime: 0
+  sightDistanceToAnimals: 10
+  sightDistanceToTiles: 20
+  attackTime: 2.5
 --- !u!114 &-3056380986867366638
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -37,7 +37,7 @@ namespace Assets.Scripts.Environment
 
         //concrete
         private float concreteTimer;
-        private const float concreteDuration = 240; // 4 minutes
+        private const float concreteDuration = 600; // 10 minutes
 
 
         public int VertexStartIndex { get; set; }

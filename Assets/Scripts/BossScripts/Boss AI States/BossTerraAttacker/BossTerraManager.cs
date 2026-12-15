@@ -173,7 +173,7 @@ public class BossTerraManager : BossTypeManager
             for (int z = -radInt; z <= radInt; z++)
             {
                 if (x * x + z * z > radSquared) continue;
-                Tile otherTile = tileManager.GetTile(tile.Position.x + x, tile.Position.y + z);
+                Tile otherTile = tileManager.GetTile(tile.Position.x + x, tile.Position.z + z);
                 if (otherTile == null) continue;
                 if (otherTile.Type == TileType.Concrete || otherTile.Type == TileType.Beach || otherTile.Type == TileType.Ocean) continue; //lake???
                 area.Add(otherTile);

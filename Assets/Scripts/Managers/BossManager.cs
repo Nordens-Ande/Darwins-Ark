@@ -14,6 +14,7 @@ public class BossManager : SingletonManager<BossManager>
         AnimalAttacker
     }
 
+    private BiomeManager biomeManager;
     private PlantManager plantManager;
     private AnimalManager animalManager;
     private TileManager tileManager;
@@ -32,7 +33,7 @@ public class BossManager : SingletonManager<BossManager>
     private List<Boss> bossList;
 
     private float reevaluateNextWaveTimer;
-    private int reevaluateNextWaveTimerThreshold = 30; // 30 seconds
+    private int reevaluateNextWaveTimerThreshold = 10; // 10 seconds
     private List<BossTypes> nextWave;
     private int minBossesPerWave = 1;
     private int maxBossesPerWave = 6;
@@ -43,6 +44,13 @@ public class BossManager : SingletonManager<BossManager>
 
     void Start()
     {
+        biomeManager = BiomeManager.Instance;
+
+        if(biomeManager != null )
+        {
+            biomeManager.OnBiomeChange += BiomeChanged;
+        }
+
         plantManager = PlantManager.Instance;
         animalManager = AnimalManager.Instance;
         tileManager = TileManager.Instance;
@@ -55,8 +63,14 @@ public class BossManager : SingletonManager<BossManager>
 
     private IEnumerator InitialBossWave()
     {
-        yield return new WaitForSeconds(1);
+        yield return new WaitForSeconds(2);
         nextWave = DecideNextBossWave();
+    }
+
+    private void BiomeChanged(BiomeType biomeType)
+    {
+        DecideNextBossWave();
+        reevaluateNextWaveTimer = 0;
     }
 
     public void SpawnBossWave()
@@ -152,7 +166,7 @@ public class BossManager : SingletonManager<BossManager>
         int concreteTiles = 0;
         int riverTiles = 0;
 
-        foreach (Chunk chunk in tileManager.chunks)
+        foreach (Chunk chunk in tileManager.islandChunks)
         {
             playableTiles += chunk.GetTiles(TileType.Grass).Count;
             concreteTiles += chunk.GetTiles(TileType.Concrete).Count;
@@ -171,15 +185,15 @@ public class BossManager : SingletonManager<BossManager>
         int amountOfBosses = Mathf.RoundToInt(Mathf.Lerp(minBossesPerWave, maxBossesPerWave, playerProgressEval));
 
         //balancing
-        float animalsWeight = 1;
-        float plantsWeight = 4f; //having plants on every fourth tile = 1
-        float concreteWeight = 4f; 
+        float animalsWeight = 1f;
+        float plantsWeight = 10f; 
+        float concreteWeight = 4f; //higher = less chance on this one
 
         Dictionary<BossTypes, float> bossProbability = new Dictionary<BossTypes, float>();
         //maybe add additional weights here for balancing later
-        bossProbability[BossTypes.PlantAttacker] = plantsPerTile * plantsWeight; 
-        bossProbability[BossTypes.ConcreteMaker] = 1 - concreteTilesPercentage * concreteWeight; // weigth?
-        bossProbability[BossTypes.AnimalAttacker] = animalsPercentage * animalsWeight;
+        bossProbability[BossTypes.PlantAttacker] = Math.Max(plantsPerTile * plantsWeight, 0); 
+        bossProbability[BossTypes.ConcreteMaker] = Math.Max(1 - concreteTilesPercentage * concreteWeight, 0);
+        bossProbability[BossTypes.AnimalAttacker] = Math.Max(animalsPercentage * animalsWeight, 0);
 
         float totalWeight = 0;
         foreach(float prob in bossProbability.Values)

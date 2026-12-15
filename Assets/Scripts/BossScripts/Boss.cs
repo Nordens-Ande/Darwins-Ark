@@ -86,9 +86,6 @@ public class Boss : MonoBehaviour, IBoatSpawning
         pathFinder = new PathFinding();
         movementScript.PathFinder = pathFinder;
         unloaded = false;
-        sightDistanceToAnimals = 10;
-        sightDistanceToTiles = 20;
-        attackTime = 3;
 
         switch(bossType)
         {

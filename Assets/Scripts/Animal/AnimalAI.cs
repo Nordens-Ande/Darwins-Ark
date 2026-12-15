@@ -59,7 +59,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //bossFight
     [SerializeField] private float attackDistance = 0.1f;
     //private float seeBossRange = 10;
-    private float seeBossRange = 30;
+    private float seeBossRange = 15;
 
     //Seeds that animal can spawn
     [Header("Seeds that can spawn")]
