@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class AnimalChild : MonoBehaviour
 {
-    private float growthTimerMax = 150;
+    [SerializeField]private float growthTimerMax = 150;
     private float currentTime = 0;
     private TileManager tileManager;
     private GameObject parent;
@@ -63,6 +63,7 @@ public class AnimalChild : MonoBehaviour
         else if (currentTime > growthTimerMax) //Grew up
         {
             GrowUp();
+            return;
         }
         else if (CheckDistanceToParent()) //Far away from parent
         {
@@ -96,22 +97,24 @@ public class AnimalChild : MonoBehaviour
     void GrowUp() 
     { 
         AnimalAI childAI = transform.GetComponent<AnimalAI>();
-        childAI = MixParentStats(parent1, parent2);
-        childAI.enabled = true;
+        MixParentStats(childAI, parent1, parent2);
+        childAI.GrewUpOnIsland = true;
+        childAI.GrewUpPosition = transform.position;
+        childAI.LocalGrewUpPosition = transform.localPosition;
+        childAI.MatingSeason = 0;
         transform.localScale *= 3;
+        childAI.enabled = true;
         Destroy(this);
     }
 
     //Simulate mutations from the parents with offset for randomazation
-    AnimalAI MixParentStats(AnimalAI father, AnimalAI mother) 
+    void MixParentStats(AnimalAI temp, AnimalAI father, AnimalAI mother) 
     { 
-        AnimalAI temp = new AnimalAI();
-        temp.DMG = (father.DMG - mother.DMG + Random.Range(-mutationOffset, mutationOffset)) / 2;
-        temp.HungerDeteration = (father.HungerDeteration - mother.HungerDeteration + Random.Range(-mutationOffset, mutationOffset)) / 2;
-        temp.MutationRatefloat = (father.MutationRatefloat - mother.MutationRatefloat + Random.Range(-mutationOffset, mutationOffset)) / 2;
-        temp.WalkSpeed = (father.WalkSpeed - mother.WalkSpeed + Random.Range(-mutationOffset, mutationOffset)) / 2;
-        temp.RunSpeed = (father.WalkSpeed - mother.WalkSpeed + Random.Range(-mutationOffset, mutationOffset)) / 2;
-        return temp;
+        temp.DMG = father.DMG + (father.DMG - mother.DMG + Random.Range(-mutationOffset, mutationOffset)) / 2;
+        temp.HungerDeteration = father.HungerDeteration + (father.HungerDeteration - mother.HungerDeteration + Random.Range(-mutationOffset, mutationOffset)) / 2;
+        temp.MutationRatefloat = father.MutationRatefloat + (father.MutationRatefloat - mother.MutationRatefloat + Random.Range(-mutationOffset, mutationOffset)) / 2;
+        temp.WalkSpeed = father.WalkSpeed + (father.WalkSpeed - mother.WalkSpeed + Random.Range(-mutationOffset, mutationOffset)) / 2;
+        temp.RunSpeed = father.WalkSpeed + (father.WalkSpeed - mother.WalkSpeed + Random.Range(-mutationOffset, mutationOffset)) / 2;
     }
 
     bool CheckDistanceToParent() 
@@ -165,11 +168,11 @@ public class AnimalChild : MonoBehaviour
         {
             resetJump = true;
         }
-        if (transform.position.y < tileManager.GetTile(transform.position).GetHeight() + 1 && resetJump)
+        if (transform.position.y < tileManager.GetTile(transform.position).GetHeight() + 0.1 && resetJump)
         {
             transform.position += new Vector3(0, 0.5f, 0) * Time.deltaTime;
         }
-        else if (transform.position.y > tileManager.GetTile(transform.position).GetHeight() + 1) 
+        else if (transform.position.y > tileManager.GetTile(transform.position).GetHeight()) 
         {
             resetJump = false;
         }

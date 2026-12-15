@@ -256,7 +256,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
         currentHappening = fogOfWar;
         
         possibleHappinings.Add(fogOfWar);
-        //possibleHappinings.Add(wildFire);
+        possibleHappinings.Add(wildFire);
         possibleHappinings.Add(birdAttack);
         possibleHappinings.Add(earthQuake);
         possibleHappinings.Add(drought);
@@ -569,7 +569,7 @@ public class WildFire : Happening
             {
                 if (effectedPlantsList.Count > 0)
                 {
-                    ParticleSystem effect = UnityEngine.Object.Instantiate(fireEffect, activePlant.transform);
+                    ParticleSystem effect = UnityEngine.Object.Instantiate(fireEffect, activePlant.transform.position, Quaternion.Euler(-90,0,0));
                     effect.Play();
                     EffectsDictonary.TryAdd(activePlant, effect);
                 }
@@ -590,12 +590,17 @@ public class WildFire : Happening
                         EffectsDictonary.TryGetValue(plant, out var obj);
                         if (obj != null) 
                         {
-                            EffectsDictonary.Remove(plant);
+                            //EffectsDictonary.Remove(plant);
+                            //UnityEngine.Object.Destroy(obj);
                             UnityEngine.Object.Destroy(obj.gameObject);
+                            EffectsDictonary.Remove(plant);
                         }
                     }
                     if (plant != null)
                     {
+                        EffectsDictonary.TryGetValue(plant, out ParticleSystem obj);
+                        UnityEngine.Object.Destroy(obj.gameObject);
+                        EffectsDictonary.Remove(plant);
                         plant.DamagePlant(100f);
                     }
                     if (plant == null) 
@@ -609,6 +614,7 @@ public class WildFire : Happening
     }
     public override void Stop(ref bool reset)
     {
+
         if(effectedPlantsList.Count < 1) 
         {
             foreach(Plant plant in effectedPlantsList) 

@@ -120,6 +120,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     private bool awaitMate = false;
     private bool hasSearchedForMate = false;
     private AnimalAI assignedMate = null;
+    private bool grewUpOnIsland = false;
+    private Vector3 grewUpPostion = Vector3.zero;
+    private Vector3 localGrewUpPosition = Vector3.zero;
 
     //Utility AI
     private UtilityBrain<AnimalAI> utilityBrain;
@@ -286,6 +289,24 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         set => currentValues = value;
     }
 
+    public bool GrewUpOnIsland 
+    {
+        get => grewUpOnIsland;
+        set => grewUpOnIsland = value;
+    }
+
+    public Vector3 GrewUpPosition 
+    {
+        get => grewUpPostion;
+        set => grewUpPostion = value;
+    }
+
+    public Vector3 LocalGrewUpPosition 
+    {
+        get => localGrewUpPosition;
+        set => localGrewUpPosition = value;
+    }
+
     void Start()
     {
         //canvas = FindAnyObjectByType<Canvas>();
@@ -346,6 +367,14 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 boss.HealthScript.OnBossDeath += BossDied;
             }
         }
+
+        if (grewUpOnIsland) 
+        {
+            transform.position = grewUpPostion;
+            transform.localPosition = localGrewUpPosition;
+            unloaded = true;
+        }
+
     }
 
     private void OnDestroy()
@@ -616,7 +645,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 activePath = PathfindingMovement(temp);
                 if (activePath != null)
                 {
-                    Debug.Log(walkPoint);
                     pathStage = 0;
                     activePathTarget = activePath[pathStage].Position;
                     hasSetPath = true;
@@ -1279,7 +1307,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             walkPoint = assignedMate.gameObject.transform.position;
             float distance = Vector3.Distance(transform.position, assignedMate.transform.position);
 
-            if (distance < 1.5f)
+            if (distance < 2f)
             {
                 vfxManager.GetSetAndDestroyVFX(VFXenum.animal_mate, transform.position);
                 soundManager.PlaySoundEffectAtVec3(transform.position, soundManager.GetAudioClipFromIndex(AudioType.cowMoo), 1, 100, 0.1f);
