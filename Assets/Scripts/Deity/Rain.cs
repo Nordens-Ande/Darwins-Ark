@@ -27,6 +27,7 @@ public class Rain
 
     private bool rainComplete = false;
 
+    public GameObject RainParticleSystemObject => rainParticleSystemHolder;
     public bool RainComplete => rainComplete;
 
     public Rain(float radius, Tile tile, List<Tile> affectedTiles)

@@ -163,7 +163,7 @@ namespace Assets.Scripts.Environment
 
                 return null;
             }
-
+            if (tiles[x, z] == null) Debug.Log($"tile X: {x} Z: {z} is null but is still being returned from chunk.GetTile");
             return tiles[x, z];
         }
         public Tile GetTile(Vector2Int positionXZ, Space space = Space.World) => GetTile(positionXZ.x, positionXZ.y, space);

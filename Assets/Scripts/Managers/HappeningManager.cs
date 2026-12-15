@@ -555,7 +555,7 @@ public class WildFire : Happening
             PlantManager plant = PlantManager.Instance;
             foreach(Plant activePlant in plant.Plants) 
             {
-                if (activePlant.CanBeEaten && effectedPlants > effectedPlantsList.Count) 
+                if (activePlant.CanBeEaten && !activePlant.CurrentTile.IsWetFromRain && effectedPlants > effectedPlantsList.Count) 
                 { 
                     effectedPlantsList.Add(activePlant);
                 }
@@ -582,8 +582,9 @@ public class WildFire : Happening
             currentTime += Time.deltaTime;
             if (currentTime > deterioationTime) 
             { 
-                foreach(Plant plant in effectedPlantsList) 
+                for(int i = effectedPlantsList.Count - 1; i >= 0; i--)
                 {
+                    Plant plant = effectedPlantsList[i];
                     if (tileManager.GetTile(plant.transform.position).IsWetFromRain && plant != null) //Is this how rain was assured?
                     {
                         effectedPlantsList.Remove(plant);
@@ -599,9 +600,11 @@ public class WildFire : Happening
                     if (plant != null)
                     {
                         EffectsDictonary.TryGetValue(plant, out ParticleSystem obj);
-                        UnityEngine.Object.Destroy(obj.gameObject);
+                        if (obj != null)
+                            UnityEngine.Object.Destroy(obj.gameObject);
                         EffectsDictonary.Remove(plant);
                         plant.DamagePlant(100f);
+                        effectedPlantsList.Remove(plant);
                     }
                     if (plant == null) 
                     { 

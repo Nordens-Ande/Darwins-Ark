@@ -55,6 +55,10 @@ public class WindCreationManager : MonoBehaviour
                 SetGridVisible(false);
                 isActive = false;
                 break;
+            case GameMode.Boss:
+                SetGridVisible(false);
+                isActive = false;
+                break;
         }
     }
 

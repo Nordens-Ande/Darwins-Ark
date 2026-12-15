@@ -71,6 +71,11 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
                 isActive = false;
                 state = RainCreationState.None;
                 break;
+            case GameMode.Boss:
+                SetGridVisible(false);
+                isActive = false;
+                state = RainCreationState.None;
+                break;
         }
     }
 
@@ -107,6 +112,7 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
         if (context.performed)
         {
             TriggerRain(tile, FindAffectedTiles(tile));
+            SetGridVisible(false);
         }
     }
 
@@ -199,6 +205,7 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
 
             if (rain.RainComplete == true)
             {
+                Destroy(rainInstances[i].RainParticleSystemObject);
                 rainInstances.RemoveAt(i);
                 continue;
             }

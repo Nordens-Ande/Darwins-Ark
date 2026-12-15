@@ -63,6 +63,16 @@ public class BossManager : SingletonManager<BossManager>
     {
         //debug stuff
         //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
         //return;
         //
 

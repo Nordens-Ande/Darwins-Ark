@@ -74,6 +74,10 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
                 SetGridVisible(false);
                 isActive = false;
                 break;
+            case GameMode.Boss:
+                SetGridVisible(false);
+                isActive = false;
+                break;
         }
     }
 

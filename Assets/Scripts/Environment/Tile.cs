@@ -124,6 +124,8 @@ namespace Assets.Scripts.Environment
         }
         public Tile(Chunk owner, Vector2Int index, Vector3 position, Vector3 localPosition, float lakeWaterHeight)
         {
+            tileManager = TileManager.Instance;
+
             this.owner = owner;
             this.index = index;
             this.position = position;
@@ -187,7 +189,7 @@ namespace Assets.Scripts.Environment
 
         public void RainStopped()
         {
-            if (activeRainInstances >= 0) return;
+            if (activeRainInstances <= 0) return;
             activeRainInstances--;
             if(activeRainInstances == 0)
                 wetTimer = 0;
