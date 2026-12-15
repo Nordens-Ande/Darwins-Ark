@@ -861,6 +861,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                     hasSetPath = false;
                 }
             }
+            else if(choosenPlant == null) 
+            {
+                SurroundingPlants();
+                currentTile = tileManager.GetTile(transform.position);
+            }
         }
     }
 
@@ -1008,6 +1013,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
         BossMovement bossMovement = closestBoss.GetComponent<BossMovement>();
 
+        if (closestBoss.IsLoaded) 
+        {
+            return null;
+        }
         //If distance is to high then the animal shouldent "see" the boss
         if (Vector3.Distance(transform.position, closestBoss.transform.position) > seeBossRange)
         {
