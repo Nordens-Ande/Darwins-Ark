@@ -207,7 +207,11 @@ public class GeneralVisualSelection : MonoBehaviour
         if (selectable == null)
             return; // clicked UI that isn't selectable, keep the current selection
 
-        SelectObject(selectable);
+        // clicking the already selected object again deselects it
+        if (selectable == selectedObject)
+            ClearSelection();
+        else
+            SelectObject(selectable);
     }
 
 
