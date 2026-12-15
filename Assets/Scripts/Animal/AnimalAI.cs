@@ -1102,7 +1102,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 hasSetBossPath = false;
                 //hasSetPath = false;
                 //isIdle = true;
-                pathStage = 0;
+                //pathStage = 0;
                 PathfindingWalk();
                 return;
             }
