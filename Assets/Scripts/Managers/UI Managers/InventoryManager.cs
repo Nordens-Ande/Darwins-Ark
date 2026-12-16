@@ -43,6 +43,31 @@ public class InventoryManager : SingletonManager<InventoryManager>
     private void Start()
     {
         mutationManager = MutationManager.Instance;
+
+        if (SeedManager.Instance == null)
+        {
+            Debug.LogError(
+                "InventoryManager: SeedManager.Instance is null!"
+            );
+            return;
+        }
+
+        availableSeeds =
+            new List<Seed>(
+                SeedManager.Instance.AllSeeds
+            );
+
+        Debug.Log(
+            $"InventoryManager {gameObject.name} received " +
+            $"{availableSeeds.Count} seeds from SeedManager."
+        );
+
+        foreach (Seed seed in availableSeeds)
+        {
+            Debug.Log(
+                $"InventoryManager available seed: {seed.SeedName}"
+            );
+        }
     }
 
 
@@ -112,8 +137,6 @@ public class InventoryManager : SingletonManager<InventoryManager>
             Debug.LogWarning("<color=red> could not add seed to inventory </color>");
         }
     }
-
-
 
     //returns true if it managed to plant, and false if it didnt
     public bool TryPlantFromSlot(int slotIndex, Tile tile)
