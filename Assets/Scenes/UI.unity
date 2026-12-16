@@ -649,7 +649,7 @@ PrefabInstance:
       objectReference: {fileID: 1077366067}
     - target: {fileID: 3379092785515229669, guid: c28093db3f3fc164c817751265095100, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -9.000366
+      value: -9.000305
       objectReference: {fileID: 0}
     - target: {fileID: 3379092785515229669, guid: c28093db3f3fc164c817751265095100, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -745,11 +745,15 @@ PrefabInstance:
       objectReference: {fileID: 631922139}
     - target: {fileID: 6135665052837806944, guid: c28093db3f3fc164c817751265095100, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7199079725259759060, guid: c28093db3f3fc164c817751265095100, type: 3}
       propertyPath: m_Name
       value: Canvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 7368684106891901450, guid: c28093db3f3fc164c817751265095100, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7458908780093594810, guid: c28093db3f3fc164c817751265095100, type: 3}
       propertyPath: m_Color.a

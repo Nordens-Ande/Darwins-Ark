@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -34,12 +35,8 @@ public class SeedEntryUI : MonoBehaviour,
         else
         {
             SO_PlantMutations mutation = slot.seed.Mutations[0];
-            ////_-----------------------------
-            //Debug.Log("Seed: " + slot.seed.SeedName +
-            //" | IsMutated: " + slot.seed.IsMutated +
-            //" | Mutation: " + mutation.MutationName);
-            ////----------------------------------
-            nameText.text = mutation.MutationName + " " + slot.seed.SeedName;
+
+            nameText.text = mutation.name + " " + slot.seed.SeedName;
 
             icon.color = mutation.Color;
         }
