@@ -13,6 +13,8 @@ public class SeedDropdownUI : MonoBehaviour
 
     [SerializeField] private Button headerButton;
 
+    private static SeedDropdownUI currentlyOpen;
+
     private Seed currentSeed;
     private Inventory inventory;
 
@@ -27,7 +29,12 @@ public class SeedDropdownUI : MonoBehaviour
 
         seedIcon.sprite = seed.Icon;
 
-        dropdownContent.SetActive(false);
+        isOpen = false;
+
+        if(dropdownContent != null )
+        {
+            dropdownContent.SetActive(false);
+        }
 
         headerButton.onClick.RemoveAllListeners();
         headerButton.onClick.AddListener(ToggleDropdown);
@@ -35,17 +42,44 @@ public class SeedDropdownUI : MonoBehaviour
 
     public void ToggleDropdown()
     {
-        isOpen = !isOpen;
-
+        // Om denna redan är öppen -> stäng den
         if (isOpen)
         {
-            RebuildDropdown();
-        }
-        if (dropdownContent != null)
-        {
-            dropdownContent.SetActive(isOpen);
+            CloseDropdown();
+            return;
         }
 
+        // Stäng tidigare öppen dropdown
+        if (currentlyOpen != null && currentlyOpen != this)
+        {
+            currentlyOpen.CloseDropdown();
+        }
+
+        // Öppna denna
+        isOpen = true;
+        currentlyOpen = this;
+
+        RebuildDropdown();
+
+        if(dropdownContent != null)
+        {
+            dropdownContent.SetActive(true);
+        }
+    }
+
+    private void CloseDropdown()
+    {
+        isOpen = false;
+
+        if (dropdownContent != null)
+        {
+            dropdownContent.SetActive(false);
+        }
+
+        if (currentlyOpen == this)
+        {
+            currentlyOpen = null;
+        }
     }
 
     private void RebuildDropdown()
