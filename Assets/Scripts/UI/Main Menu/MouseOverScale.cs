@@ -3,6 +3,7 @@ using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
+[RequireComponent(typeof(BoxCollider))]
 public class MouseOverScale : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     private MousePositionManager mouseManager;
@@ -18,6 +19,11 @@ public class MouseOverScale : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     [SerializeField, ReadOnly] private Vector3 startScale;
     [SerializeField] private Vector3 endScale;
+
+    //[Space]
+
+    //[SerializeField] private bool resizeSubSigns = true;
+    //[SerializeField] private float subSignScale = 1.1f;
 
     [Space]
 
