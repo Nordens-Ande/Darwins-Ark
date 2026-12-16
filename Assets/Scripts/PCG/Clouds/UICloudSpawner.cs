@@ -12,8 +12,13 @@ public class UICloudSpawner : MonoBehaviour
     [SerializeField] private bool decorateButtons = true;
     [SerializeField] private bool decoratePanels = true;
 
-    [Tooltip("Makes panel images invisible so the clouds are the background")]
-    [SerializeField] private bool hidePanelBackground = true;
+    [Header("Cloud Fill")]
+    [SerializeField] private bool fillInside = true;
+
+    [Tooltip("Higher value = fewer clouds inside the UI element")]
+    [SerializeField] private float pixelsPerFillCloud = 100f;
+
+    [SerializeField] private float fillPadding = 10f;
 
     [Tooltip("Objects containing this word are considered panels.")]
     [SerializeField] private string panelNameContains = "Panel";
@@ -23,42 +28,37 @@ public class UICloudSpawner : MonoBehaviour
     private Vector2 minimumPanelSize =
         new Vector2(100f, 60f);
 
-    [Header("Edge Puffs")]
-    [Tooltip("Height of the bumps around the edge. Shrinks on small elements.")]
-    [SerializeField] private float edgePuffSize = 70f;
+    [Header("Cloud Count")]
+    [SerializeField] private int minimumClouds = 3;
 
-    [Tooltip("Distance between bumps relative to their size. Higher = more separate bumps")]
-    [Range(0.3f, 0.9f)]
-    [SerializeField] private float edgeSpacing = 0.6f;
+    [Tooltip("Higher value = fewer clouds")]
+    [SerializeField] private float pixelsPerCloud = 120f;
 
-    [Tooltip("How far outside the edge the bumps are centered, relative to their size")]
-    [Range(0f, 0.5f)]
-    [SerializeField] private float edgeOutset = 0.1f;
+    [Header("Cloud Edge Size")]                  // Cloud Size Edge?
+    [SerializeField]
+    private Vector2 minCloudSize =
+        new Vector2(60f, 40f);
 
-    [Header("Fill")]
-    [Tooltip("Height of the clouds covering the inside")]
-    [SerializeField] private float fillPuffSize = 160f;
+    [SerializeField]
+    private Vector2 maxCloudSize =
+        new Vector2(120f, 80f);
 
-    [Header("Cloud Look")]
-    [Tooltip("Width of a cloud compared to its height")]
-    [SerializeField] private float cloudStretch = 1.3f;
+    [Header("Cloud Fill Size")]
+    [SerializeField]                      // Different clouds depending on fill or edge?
+    private Vector2 minFillCloudSize =
+        new Vector2(100f, 70f);
 
-    [Range(0f, 0.4f)]
-    [SerializeField] private float sizeVariation = 0.15f;
+    [SerializeField]
+    private Vector2 maxFillCloudSize =
+        new Vector2(200f, 150f);
 
-    [Tooltip("How much of its rectangle the shader actually fills")]
-    [Range(0.3f, 1f)]
-    [SerializeField] private float visibleFraction = 0.75f;
+    [Header("Cloud Placement")]
+    [SerializeField] private float edgeOffset = 15f;
 
-    [Tooltip("Number of different cloud shapes shared by all clouds")]
-    [SerializeField] private int shapeVariants = 8;
+    private int lastScreenWidth;
+    private int lastScreenHeight;
 
-    private const float MinPuffSize = 24f;
-
-    private readonly List<Material> edgeMaterials =
-        new List<Material>();
-
-    private readonly List<Material> fillMaterials =
+    private readonly List<Material> generatedMaterials =
         new List<Material>();
 
     private readonly List<CloudDecoration> decorations =
@@ -76,6 +76,9 @@ public class UICloudSpawner : MonoBehaviour
     private void Start()
     {
         GenerateAllClouds();
+
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
     }
 
 
@@ -90,6 +93,14 @@ public class UICloudSpawner : MonoBehaviour
                 continue;
             }
 
+            bool resolutionChanged = HasResolutionChanged();
+            if (resolutionChanged)
+            {
+                UpdateCloudGroupPosition(decoration);
+
+                continue;
+            }
+
             bool shouldBeVisible =
                 decoration.target.gameObject.activeInHierarchy &&
                 decoration.sortingTarget.gameObject.activeInHierarchy;
@@ -100,6 +111,9 @@ public class UICloudSpawner : MonoBehaviour
                     shouldBeVisible
                 );
             }
+
+            if (!shouldBeVisible)
+                continue;
         }
     }
 
@@ -111,11 +125,6 @@ public class UICloudSpawner : MonoBehaviour
 
     private void GenerateAllClouds()
     {
-        CreateMaterials();
-
-        // Layout groups need to have sized their children first
-        Canvas.ForceUpdateCanvases();
-
         if (decoratePanels)
         {
             SpawnCloudsForPanels();
@@ -147,22 +156,6 @@ public class UICloudSpawner : MonoBehaviour
 
         generatedMaterials.Clear();
     }
-
-    private void CreateMaterials()
-    {
-        for (int i = 0; i < Mathf.Max(1, shapeVariants); i++)
-        {
-            Material edge = new Material(cloudMaterial);
-            edge.SetFloat("_Seed", UnityEngine.Random.Range(0f, 1000f));
-            edgeMaterials.Add(edge);
-
-            // No shading inside, so the fill reads as one surface
-            Material fill = new Material(edge);
-            fill.SetFloat("_ShadowStrength", 0f);
-            fillMaterials.Add(fill);
-        }
-    }
-
 
     // -------------------------------------------------------
     // BUTTONS
@@ -233,14 +226,6 @@ public class UICloudSpawner : MonoBehaviour
                 target,
                 target
             );
-
-            if (hidePanelBackground)
-            {
-                // Alpha instead of disabling, so it still blocks clicks
-                Color color = image.color;
-                color.a = 0f;
-                image.color = color;
-            }
         }
     }
 
@@ -294,8 +279,8 @@ public class UICloudSpawner : MonoBehaviour
     // -------------------------------------------------------
 
     private void CreateCloudsForTarget(
-        RectTransform target,
-        RectTransform sortingTarget)
+    RectTransform target,
+    RectTransform sortingTarget)
     {
         if (target == null || sortingTarget == null)
             return;
@@ -309,11 +294,8 @@ public class UICloudSpawner : MonoBehaviour
         GameObject cloudGroupObject =
             new GameObject(
                 target.name + "_Clouds",
-                typeof(RectTransform),
-                typeof(LayoutElement)
+                typeof(RectTransform)
             );
-
-        cloudGroupObject.GetComponent<LayoutElement>().ignoreLayout = true;
 
         RectTransform cloudGroup =
             cloudGroupObject.GetComponent<RectTransform>();
@@ -327,6 +309,24 @@ public class UICloudSpawner : MonoBehaviour
         // PLACE CLOUD GROUP AT TARGET POSITION
         // ------------------------------------------------
 
+        Vector3[] corners = new Vector3[4];
+        target.GetWorldCorners(corners);
+
+        Vector3 centerWorld =
+            (corners[0] + corners[2]) * 0.5f;
+
+        Vector2 centerLocal;
+
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            parent,
+            RectTransformUtility.WorldToScreenPoint(
+                null,
+                centerWorld
+            ),
+            null,
+            out centerLocal
+        );
+
         cloudGroup.anchorMin =
             new Vector2(0.5f, 0.5f);
 
@@ -336,11 +336,17 @@ public class UICloudSpawner : MonoBehaviour
         cloudGroup.pivot =
             new Vector2(0.5f, 0.5f);
 
+        cloudGroup.anchoredPosition =
+            centerLocal;
+
         cloudGroup.sizeDelta =
             target.rect.size;
 
-        cloudGroup.position =
-            target.TransformPoint(target.rect.center);
+        cloudGroup.localScale =
+            Vector3.one;
+
+        cloudGroup.localRotation =
+            Quaternion.identity;
 
         // Clouds behind panel/button
         cloudGroup.SetSiblingIndex(
@@ -362,152 +368,210 @@ public class UICloudSpawner : MonoBehaviour
 
 
     // -------------------------------------------------------
-    // PLACEMENT
+    // CORRECT UI POSITION
     // -------------------------------------------------------
 
-    private void SpawnClouds(RectTransform cloudGroup)
+    private void UpdateCloudGroupPosition(
+        CloudDecoration decoration)
     {
-        Vector2 size = cloudGroup.rect.size;
-        float shortSide = Mathf.Min(size.x, size.y);
+        RectTransform parent =
+            decoration.cloudGroup.parent as RectTransform;
 
-        float edgePuff =
-            Mathf.Min(edgePuffSize, Mathf.Max(MinPuffSize, shortSide * 0.8f));
+        if (parent == null)
+            return;
 
-        float fillPuff =
-            Mathf.Min(fillPuffSize, Mathf.Max(MinPuffSize, shortSide));
+        Bounds bounds =
+            RectTransformUtility.CalculateRelativeRectTransformBounds(
+                parent,
+                decoration.target
+            );
 
-        // Edge first, so the fill covers the inner half of the bumps
-        SpawnEdgeClouds(cloudGroup, size, edgePuff);
-        SpawnFillClouds(cloudGroup, size, edgePuff, fillPuff);
+        decoration.cloudGroup.localPosition =
+            new Vector3(
+                bounds.center.x,
+                bounds.center.y,
+                0f
+            );
+
+        decoration.cloudGroup.sizeDelta =
+            new Vector2(
+                bounds.size.x,
+                bounds.size.y
+            );
     }
 
 
-    private void SpawnEdgeClouds(
-        RectTransform cloudGroup,
-        Vector2 size,
-        float puff)
+    // -------------------------------------------------------
+    // CLOUD COUNT
+    // -------------------------------------------------------
+
+    private void SpawnClouds(
+    RectTransform cloudGroup)
     {
-        float outset = puff * edgeOutset;
-        Vector2 half = size * 0.5f + new Vector2(outset, outset);
+        float width =
+            cloudGroup.rect.width;
 
-        Vector2[] corners =
+        float height =
+            cloudGroup.rect.height;
+
+        // -------------------------
+        // EDGE CLOUDS
+        // -------------------------
+
+        float perimeter =
+            width * 2f +
+            height * 2f;
+
+        int edgeCloudCount =
+            Mathf.Max(
+                minimumClouds,
+                Mathf.RoundToInt(
+                    perimeter / pixelsPerCloud
+                )
+            );
+
+        for (int i = 0; i < edgeCloudCount; i++)
         {
-            new Vector2(-half.x, half.y),
-            new Vector2(half.x, half.y),
-            new Vector2(half.x, -half.y),
-            new Vector2(-half.x, -half.y)
-        };
-
-        var puffs = new List<(Vector2 position, float height)>();
-
-        for (int side = 0; side < 4; side++)
-        {
-            Vector2 from = corners[side];
-            Vector2 to = corners[(side + 1) % 4];
-
-            // Sides 0 and 2 are horizontal, where clouds are wider
-            float step =
-                puff * edgeSpacing * (side % 2 == 0 ? cloudStretch : 1f);
-
-            int count =
-                Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(from, to) / step));
-
-            // Starts on a corner, the next side places the other corner
-            for (int i = 0; i < count; i++)
-            {
-                // Alternating big and small bumps gives a cloud outline
-                float height =
-                    puff * (i % 2 == 0 ? 1.15f : 0.9f) * RandomScale();
-
-                puffs.Add((Vector2.Lerp(from, to, i / (float)count), height));
-            }
-        }
-
-        // Top to bottom, so lower bumps overlap the shading of upper ones
-        puffs.Sort((a, b) => b.position.y.CompareTo(a.position.y));
-
-        foreach (var cloud in puffs)
-        {
-            CreateCloud(
+            SpawnEdgeCloud(
                 cloudGroup,
-                "EdgeCloud",
-                edgeMaterials,
-                cloud.position,
-                cloud.height
+                i,
+                edgeCloudCount
             );
         }
-    }
 
+        // -------------------------
+        // FILL CLOUDS
+        // -------------------------
 
-    private void SpawnFillClouds(
-        RectTransform cloudGroup,
-        Vector2 size,
-        float edgePuff,
-        float fillPuff)
-    {
-        // Keeps the fill from reaching far past the edge and hiding the bumps
-        float overhang = edgePuff * 0.2f;
-
-        float areaWidth =
-            Mathf.Max(0f, size.x - fillPuff * cloudStretch + overhang * 2f);
-
-        float areaHeight =
-            Mathf.Max(0f, size.y - fillPuff + overhang * 2f);
-
-        // Spacing below the cloud size, so neighbours overlap without gaps
-        int columns =
-            Mathf.CeilToInt(areaWidth / (fillPuff * cloudStretch * 0.6f)) + 1;
-
-        int rows =
-            Mathf.CeilToInt(areaHeight / (fillPuff * 0.6f)) + 1;
-
-        float jitter = fillPuff * 0.04f;
-
-        for (int row = 0; row < rows; row++)
+        if (fillInside)
         {
-            for (int column = 0; column < columns; column++)
-            {
-                Vector2 position = new Vector2(
-                    GridPosition(column, columns, areaWidth),
-                    GridPosition(row, rows, areaHeight)
+            float area =
+                width * height;
+
+            int fillCloudCount =
+                Mathf.Max(
+                    1,
+                    Mathf.RoundToInt(
+                        area /
+                        (pixelsPerFillCloud *
+                         pixelsPerFillCloud)
+                    )
                 );
 
-                position +=
-                    UnityEngine.Random.insideUnitCircle * jitter;
-
-                CreateCloud(
-                    cloudGroup,
-                    "FillCloud",
-                    fillMaterials,
-                    position,
-                    fillPuff * RandomScale()
+            for (int i = 0; i < fillCloudCount; i++)
+            {
+                SpawnFillCloud(
+                    cloudGroup
                 );
             }
         }
     }
 
 
-    private static float GridPosition(int index, int count, float length)
+    // -------------------------------------------------------
+    // INDIVIDUAL CLOUD
+    // -------------------------------------------------------
+    private void SpawnEdgeCloud(
+    RectTransform cloudGroup,
+    int index,
+    int totalClouds)
     {
-        if (count <= 1)
-            return 0f;
+        RectTransform cloudRect =
+            CreateCloud(
+                cloudGroup,
+                $"EdgeCloud_{index}"
+                , minCloudSize,
+                maxCloudSize
+            );
 
-        return Mathf.Lerp(-length * 0.5f, length * 0.5f, index / (count - 1f));
+        float t =
+            index /
+            (float)totalClouds;
+
+        cloudRect.anchoredPosition =
+            GetPositionAroundEdge(
+                cloudGroup.rect.size,
+                t
+            );
     }
 
 
-    private float RandomScale()
+    // -------------------------------------------------------
+    // POSITION AROUND EDGE
+    // -------------------------------------------------------
+
+    private Vector2 GetPositionAroundEdge(
+        Vector2 size,
+        float t)
     {
-        return UnityEngine.Random.Range(1f - sizeVariation, 1f + sizeVariation);
+        float width =
+            size.x;
+
+        float height =
+            size.y;
+
+        float perimeter =
+            width * 2f +
+            height * 2f;
+
+        float distance =
+            t * perimeter;
+
+        float halfWidth =
+            width * 0.5f;
+
+        float halfHeight =
+            height * 0.5f;
+
+
+        // Top
+        if (distance < width)
+        {
+            return new Vector2(
+                -halfWidth + distance,
+                halfHeight + edgeOffset
+            );
+        }
+
+        distance -= width;
+
+
+        // Right
+        if (distance < height)
+        {
+            return new Vector2(
+                halfWidth + edgeOffset,
+                halfHeight - distance
+            );
+        }
+
+        distance -= height;
+
+
+        // Bottom
+        if (distance < width)
+        {
+            return new Vector2(
+                halfWidth - distance,
+                -halfHeight - edgeOffset
+            );
+        }
+
+        distance -= width;
+
+
+        // Left
+        return new Vector2(
+            -halfWidth - edgeOffset,
+            -halfHeight + distance
+        );
     }
 
-
-    private void CreateCloud(
-        RectTransform cloudGroup,
-        string cloudName,
-        List<Material> materials,
-        Vector2 position,
-        float visibleHeight)
+    private RectTransform CreateCloud(
+    RectTransform cloudGroup,
+    string cloudName,
+    Vector2 minSize, Vector2 maxSize
+    )
     {
         GameObject cloud =
             new GameObject(
@@ -519,45 +583,124 @@ public class UICloudSpawner : MonoBehaviour
         RectTransform cloudRect =
             cloud.GetComponent<RectTransform>();
 
-        cloudRect.SetParent(cloudGroup, false);
+        cloudRect.SetParent(
+            cloudGroup,
+            false
+        );
 
-        cloudRect.anchorMin = new Vector2(0.5f, 0.5f);
-        cloudRect.anchorMax = new Vector2(0.5f, 0.5f);
-        cloudRect.pivot = new Vector2(0.5f, 0.5f);
-        cloudRect.anchoredPosition = position;
+        cloudRect.anchorMin =
+            new Vector2(0.5f, 0.5f);
 
-        // The rectangle is larger than the cloud drawn inside it
-        float height = visibleHeight / visibleFraction;
+        cloudRect.anchorMax =
+            new Vector2(0.5f, 0.5f);
 
-        cloudRect.sizeDelta =
-            new Vector2(height * cloudStretch, height);
+        cloudRect.pivot =
+            new Vector2(0.5f, 0.5f);
 
         RawImage image =
             cloud.GetComponent<RawImage>();
 
         image.raycastTarget = false;
+        image.color = Color.white;
+
+        Material instance =
+            new Material(cloudMaterial);
+
+        generatedMaterials.Add(instance);
 
         image.material =
-            materials[UnityEngine.Random.Range(0, materials.Count)];
+            instance;
 
-        // Mirroring doubles the number of shapes
-        if (UnityEngine.Random.value < 0.5f)
-        {
-            image.uvRect = new Rect(1f, 0f, -1f, 1f);
-        }
+        instance.SetFloat(
+            "_Seed",
+            UnityEngine.Random.Range(
+                0f,
+                1000f
+            )
+        );
+
+        instance.SetColor(
+            "_CloudColor",
+            Color.white
+        );
+
+        float width =
+            UnityEngine.Random.Range(
+                minCloudSize.x,
+                maxCloudSize.x
+            );
+
+        float height =
+            UnityEngine.Random.Range(
+                minCloudSize.y,
+                maxCloudSize.y
+            );
+
+        cloudRect.sizeDelta =
+            new Vector2(
+                width,
+                height
+            );
+
+        return cloudRect;
     }
 
+    private void SpawnFillCloud(
+    RectTransform cloudGroup)
+    {
+        RectTransform cloudRect =
+            CreateCloud(
+                cloudGroup,
+                "FillCloud"
+                , minFillCloudSize,
+                maxFillCloudSize
+            );
+
+        float halfWidth =
+            cloudGroup.rect.width * 0.5f;
+
+        float halfHeight =
+            cloudGroup.rect.height * 0.5f;
+
+        float x =
+            UnityEngine.Random.Range(
+                -halfWidth + fillPadding,
+                halfWidth - fillPadding
+            );
+
+        float y =
+            UnityEngine.Random.Range(
+                -halfHeight + fillPadding,
+                halfHeight - fillPadding
+            );
+
+        cloudRect.anchoredPosition =
+            new Vector2(x, y);
+    }
 
     private void OnDestroy()
     {
-        foreach (Material material in edgeMaterials)
+        foreach (Material material
+                 in generatedMaterials)
         {
-            Destroy(material);
-        }
-
-        foreach (Material material in fillMaterials)
-        {
-            Destroy(material);
+            if (material != null)
+            {
+                Destroy(material);
+            }
         }
     }
+
+    private bool HasResolutionChanged()
+    {
+        if (Screen.width == lastScreenWidth && Screen.height == lastScreenHeight)
+        {
+            return false;
+        }
+
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
+
+        return true;
+    }
+
 }
