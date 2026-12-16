@@ -8,6 +8,8 @@ public class BossMainMenu : MonoBehaviour
     Chunk concreteChunk;
     Vector2Int signTile;
 
+    [SerializeField] private bool ignoreSign = false;
+
     private Tile targetTile;
     private Tile currentTile;
 
@@ -95,7 +97,7 @@ public class BossMainMenu : MonoBehaviour
         {
             Vector2Int nextPosition = currentPosition + direction * i;
 
-            if (nextPosition == signTile) // avoid the sign
+            if (ignoreSign && nextPosition == signTile) // avoid the sign
                 break;
 
             Tile nextTile = concreteChunk.GetTile(nextPosition); // dont go out of chunk
