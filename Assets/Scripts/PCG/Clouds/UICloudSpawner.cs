@@ -103,6 +103,11 @@ public class UICloudSpawner : MonoBehaviour
         }
     }
 
+    public void RegenerateClouds()
+    {
+        ClearGeneratedClouds();
+        GenerateAllClouds();
+    }
 
     private void GenerateAllClouds()
     {
