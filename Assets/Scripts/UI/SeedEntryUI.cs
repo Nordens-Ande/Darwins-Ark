@@ -14,6 +14,9 @@ public class SeedEntryUI : MonoBehaviour,
     public void Setup(
         InventorySlot slot)
     {
+        // Hide text by default
+        nameText.gameObject.SetActive(false);
+
         icon.sprite = slot.seed.Icon;
 
         amountText.text =
@@ -30,15 +33,16 @@ public class SeedEntryUI : MonoBehaviour,
         }
         else
         {
-            SO_PlantMutations mutations = slot.seed.Mutations[0];
+            SO_PlantMutations mutation = slot.seed.Mutations[0];
+            //_-----------------------------
+            Debug.Log("Seed: " + slot.seed.SeedName +
+            " | IsMutated: " + slot.seed.IsMutated +
+            " | Mutation: " + mutation.MutationName);
+            //----------------------------------
+            nameText.text = mutation.MutationName + " " + slot.seed.SeedName;
 
-            nameText.text = mutations.MutationName + " " + slot.seed.SeedName;
-
-            icon.color = mutations.Color;
+            icon.color = mutation.Color;
         }
-            
-        // Hide text by default
-        nameText.gameObject.SetActive(false);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
