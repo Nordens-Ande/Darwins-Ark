@@ -236,6 +236,8 @@ namespace Assets.Scripts.Environment
                     Color tileColor = Color.white;
                     float colorVariation = 0f;
 
+                    int currentVertexIndex = 0;
+
                     if (biomeManager != null)
                     {
                         // If BiomeManager is available, we get the color from it based on the tile type
@@ -260,17 +262,30 @@ namespace Assets.Scripts.Environment
                     // Assign start index, this will be used for biomes color
                     tiles[x, z].VertexStartIndex = startIndex;
 
+                    Color VertexColor() => CalculateVertexColor(tileColor, colorVariation, x, z, currentVertexIndex++);
+
                     //Top face
+                    //AddFace(
+                    //    new Vector3(-0.5f, 0, 0.5f) + tilePos,  // top-left
+                    //    new Vector3(+0.5f, 0, 0.5f) + tilePos,  // top-right
+                    //    new Vector3(+0.5f, 0, -0.5f) + tilePos, // bottom-right
+                    //    new Vector3(-0.5f, 0, -0.5f) + tilePos, // bottom-left
+                    //    tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 0)) * colorVariation),
+                    //    tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 1)) * colorVariation),
+                    //    tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 2)) * colorVariation),
+                    //    tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 3)) * colorVariation)
+                    //);
                     AddFace(
                         new Vector3(-0.5f, 0, 0.5f) + tilePos,  // top-left
                         new Vector3(+0.5f, 0, 0.5f) + tilePos,  // top-right
                         new Vector3(+0.5f, 0, -0.5f) + tilePos, // bottom-right
                         new Vector3(-0.5f, 0, -0.5f) + tilePos, // bottom-left
-                        tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 0)) * colorVariation),
-                        tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 1)) * colorVariation),
-                        tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 2)) * colorVariation),
-                        tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, 3)) * colorVariation)
+                        VertexColor(), 
+                        VertexColor(), 
+                        VertexColor(),
+                        VertexColor()
                     );
+
                     //gridMeshData.AddFace(
                     //    new Vector3(-0.5f, 0.01f, 0.5f) + tilePos,  // top-left
                     //    new Vector3(+0.5f, 0.01f, 0.5f) + tilePos,  // top-right
@@ -298,7 +313,10 @@ namespace Assets.Scripts.Environment
                                     new Vector3(tilePos.x + 0.5f, low, tilePos.z + 0.5f),
                                     new Vector3(tilePos.x + 0.5f, high, tilePos.z + 0.5f),
                                     new Vector3(tilePos.x - 0.5f, high, tilePos.z + 0.5f),
-                                    tileColor
+                                    VertexColor(),
+                                    VertexColor(),
+                                    VertexColor(),
+                                    VertexColor()
                                 );
                                 break;
 
@@ -308,7 +326,10 @@ namespace Assets.Scripts.Environment
                                     new Vector3(tilePos.x - 0.5f, low, tilePos.z + 0.5f),
                                     new Vector3(tilePos.x - 0.5f, high, tilePos.z + 0.5f),
                                     new Vector3(tilePos.x - 0.5f, high, tilePos.z - 0.5f),
-                                    tileColor
+                                    VertexColor(),
+                                    VertexColor(),
+                                    VertexColor(),
+                                    VertexColor()
                                 );
                                 break;
 
@@ -318,7 +339,10 @@ namespace Assets.Scripts.Environment
                                     new Vector3(tilePos.x - 0.5f, low, tilePos.z - 0.5f),
                                     new Vector3(tilePos.x - 0.5f, high, tilePos.z - 0.5f),
                                     new Vector3(tilePos.x + 0.5f, high, tilePos.z - 0.5f),
-                                    tileColor
+                                    VertexColor(),
+                                    VertexColor(),
+                                    VertexColor(),
+                                    VertexColor()
                                 );
                                 break;
 
@@ -328,7 +352,10 @@ namespace Assets.Scripts.Environment
                                     new Vector3(tilePos.x + 0.5f, low, tilePos.z - 0.5f),
                                     new Vector3(tilePos.x + 0.5f, high, tilePos.z - 0.5f),
                                     new Vector3(tilePos.x + 0.5f, high, tilePos.z + 0.5f),
-                                    tileColor
+                                    VertexColor(),
+                                    VertexColor(),
+                                    VertexColor(),
+                                    VertexColor()
                                 );
                                 break;
                         }
@@ -336,6 +363,11 @@ namespace Assets.Scripts.Environment
 
                     tiles[x, z].VertexEndIndex = vertices.Count;
                 }
+            }
+
+            Color CalculateVertexColor(Color tileColor, float colorVariation, float x, float z, int index)
+            {
+                return tileColor * (1f + (1f - 2f * IslandNoise.Hash01((uint)x, (uint)z, (uint)index)) * colorVariation);
             }
         }
 
