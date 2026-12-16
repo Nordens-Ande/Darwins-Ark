@@ -13,7 +13,6 @@ public class SO_PlantMutations : ScriptableObject
     [SerializeField] private float health;
     [SerializeField] private float plantSmellRadiusValue;
     [SerializeField] private float isCloseToWaterRange;
-    [SerializeField] private float isFarFromWaterRange;
 
     public string MutationName
     {
@@ -46,10 +45,5 @@ public class SO_PlantMutations : ScriptableObject
     { 
         get => isCloseToWaterRange;
         set => isCloseToWaterRange = value;
-    }
-    public float IsFarFromWaterRange
-    {
-        get => isFarFromWaterRange;
-        set => IsFarFromWaterRange = value;
     }
 }

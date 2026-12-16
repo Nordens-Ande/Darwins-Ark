@@ -1,30 +1,22 @@
-using Assets.Scripts.Environment;
-using Assets.Scripts.Events.Data;
-using Assets.Scripts.Managers;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
+using Assets.Scripts.Environment;
+using System.Linq;
+using System.Collections;
 
-public enum WaterProximity { Unknown, Normal, Close, Far } // this is to solve the issue of plants always refreshing even though they dont have to
 
 public class PlantManager : SingletonManager<PlantManager>
 {
     //public static PlantManager Instance = null; // we dont need this anymore since we inherit from SingletonManager
     TileManager tileManager;
 
+
     [Header("Varibles")]
     [SerializeField] float secondsForPlantToGrow = 10.0f;
     [Header("close to water tiles")]
-    [SerializeField] ParticleSystem closeToWaterParticles; 
-    [SerializeField, ReadOnly] float WaterModifier = 1.0f;
-    [SerializeField] float closeToWaterModiferFastGrowth = 1.25f; 
-    [SerializeField] float normalGrowingSpeed = 1.0f;
-    [Header("Far from water tiles")]
-    [SerializeField] ParticleSystem farFromWaterParticles;
-    [SerializeField] float farFromwaterModiferGrowth = 0.4f;
-    [SerializeField] float farFromWaterHungerEffectiveness = 0.5f;
-    [SerializeField] Shader wiltShader; // makes plants far from water sag and lose color
+    [SerializeField, ReadOnly] float closeToWaterModifier = 1.0f;
+    [SerializeField] float waterModiferFastGrowth = 1.25f; 
+    [SerializeField] float waterModiferSlowGrowth = 1.0f;
     [Header("rain diety tiles")]
     [SerializeField,ReadOnly] float rainTileModifier = 1.0f;
     [SerializeField] float rainModifierFastGrowth = 1.25f;
@@ -55,9 +47,7 @@ public class PlantManager : SingletonManager<PlantManager>
     [SerializeField] float maxTileOffset = 0.25f;
     [Space]
     [SerializeField] bool massPlantPlantsAsGrown = true;
-
     private bool massSpawning = false; // this is a varible to know if we're mass spawning plants or not
-    private bool waterProximityDirty = true;
 
     [Header("List of all Plants")]
     [SerializeField] private List<Plant> plants = new List<Plant>();
@@ -66,34 +56,21 @@ public class PlantManager : SingletonManager<PlantManager>
 
     BiomeManager biomeManager;
 
+    // we dont need this anymore since we inherit from SingletonManager
+    //private void Awake()
+    //{
+    //    if (Instance == null)
+    //        PlantManager.Instance = this;
+    //}
 
     void Start()
     {
         tileManager = TileManager.Instance;
-        StartCoroutine(SpawnPlantsAfter1Frame());
-
         biomeManager = BiomeManager.Instance;
-        if (biomeManager != null)
-        {
-            biomeManager.OnBiomeChange += DestroySmallPlants;
-            biomeManager.OnBiomeChange += OnBiomeChanged;
-        }
+        biomeManager.OnBiomeChange += DestroySmallPlants;
 
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.OnGameModeChanged += OnGameModeChanged;
-        }   
-        else
-        {
-            Debug.LogWarning("PlantManager: no GameManager in scene");
-        }
+        StartCoroutine(SpawnPlantsAfter1Frame());
     }
-
-
-    // Anything that might have changed where the water is just sets this flag
-    private void OnBiomeChanged(BiomeType type) => MarkWaterDirty();
-    private void OnGameModeChanged(GameModeChangedData data) => MarkWaterDirty();
-    public void MarkWaterDirty() => waterProximityDirty = true;
 
     IEnumerator SpawnPlantsAfter1Frame()
     {
@@ -102,167 +79,62 @@ public class PlantManager : SingletonManager<PlantManager>
     }
 
 
-    void FixedUpdate()
+    void Update()
     {
-        if (waterProximityDirty)
-        {
-            waterProximityDirty = false;
-            foreach (Plant plant in plants)
-                if (plant != null) UpdateWaterProximity(plant);
-        }
-
+        //loop all plants
         for (int i = plants.Count - 1; i >= 0; i--)
         {
-            Plant plant = plants[i];
-            if (plant == null)
+            // if the plant is null, remove it from the list
+            if (plants[i] == null)
             {
                 plants.RemoveAt(i);
                 continue;
             }
 
-            // rain changes at runtime and is a cheap check, so it stays per-tick
-            float rainModifier = plant.CurrentTile.IsWetFromRain ? rainModifierFastGrowth : rainModifierSlowGrowth;
-            float waterModifier = GetWaterModifier(plant.waterProximity);
-
-            // multiply: a higher speed/modifier now means faster growth
-            if (plant.TimeSinceLastGrowth * plant.GrowthSpeed * waterModifier * rainModifier >= secondsForPlantToGrow)
+            // check if the tile is wet from diety
+            if (plants[i].CurrentTile.IsWetFromRain)
             {
-                plant.GrowPlant();
+                rainTileModifier = rainModifierFastGrowth;
+            }
+            else
+            {
+                rainTileModifier = rainModifierSlowGrowth;
+            }
+
+            // check if the plant is close to water
+            if (IsPlantCloseToWater(plants[i]))
+            {
+                // if the plant is close to water, we make it grow faster
+                closeToWaterModifier = waterModiferFastGrowth;
+            }
+            else
+            {
+                closeToWaterModifier = waterModiferSlowGrowth;
+            }
+
+            // check if the plant is ready to grow, depnding on
+            // growth speed of the indivudual plant
+            // time since last growth
+            // modifier is it's close to water or not
+            // modifier is it's on a tile that is wet from rain or not
+            if (plants[i].TimeSinceLastGrowth / (plants[i].GrowthSpeed * closeToWaterModifier * rainTileModifier) >= secondsForPlantToGrow)
+            {
+                plants[i].GrowPlant();
             }
         }
 
+
+
+        // try to spawn plants on all tiles
         if (spawnPlantAllTiles)
         {
             MassPlantPlants();
             spawnPlantAllTiles = false;
         }
-    }
 
-    // returns the modifier for the plant growth speed based on how close or far the plant is from water
-    private float GetWaterModifier(WaterProximity proximity)
-    {
-        switch (proximity)
-        {
-            case WaterProximity.Close: return closeToWaterModiferFastGrowth;
-            case WaterProximity.Far: return farFromwaterModiferGrowth;
-            default: return normalGrowingSpeed;
-        }
     }
 
 
-    private void UpdateWaterProximity(Plant plant)
-    {
-        WaterProximity newState = CalculateWaterProximity(plant);
-        if (newState == plant.waterProximity) return; // nothing changed, leave particles alone
-
-        plant.waterProximity = newState;
-        // if the plant is far away from water, animals doesnt gain as much from eating them
-        if (newState == WaterProximity.Far)
-        {
-            plant.hungerEffectivenessModifier = farFromWaterHungerEffectiveness;
-        }
-        else
-        {
-            plant.hungerEffectivenessModifier = 1f;
-        }
-
-        plant.SetWilted(newState == WaterProximity.Far, wiltShader);
-
-        StopPlantParticles(plant); // clear the old effect (handles null safely)
-
-        ParticleSystem prefab = null;
-        if (newState == WaterProximity.Close) prefab = closeToWaterParticles;
-        else if (newState == WaterProximity.Far) prefab = farFromWaterParticles;
-
-        if (prefab != null)
-        {
-            ParticleSystem particles = Instantiate(prefab, plant.transform);
-            particles.transform.localPosition = Vector3.zero;
-            particles.transform.localRotation = Quaternion.identity;
-            particles.Play();
-
-            plant.waterParticles = particles;
-            plant.activeParticles = true;
-        }
-    }
-
-    private WaterProximity CalculateWaterProximity(Plant plant)
-    {
-        if (plant == null || plant.CurrentTile == null || tileManager == null)
-            return WaterProximity.Normal;
-
-        float nearest = GetDistanceToNearestWater(plant.CurrentTile.Position);
-
-        if (nearest <= plant.IsCloseToWaterRange) return WaterProximity.Close;
-        if (nearest >= plant.IsFarFromWaterRange) return WaterProximity.Far;
-        return WaterProximity.Normal;
-    }
-
-    private float GetDistanceToNearestWater(Vector3 position)
-    {
-        float nearestSqr = float.MaxValue;
-
-        foreach (Chunk chunk in tileManager.chunks)
-        {
-            nearestSqr = Mathf.Min(nearestSqr, NearestSqrInSet(chunk, chunk[TileType.River], position));
-            nearestSqr = Mathf.Min(nearestSqr, NearestSqrInSet(chunk, chunk[TileType.Lake], position));
-        }
-
-        return nearestSqr == float.MaxValue ? float.MaxValue : Mathf.Sqrt(nearestSqr);
-    }
-
-    private float NearestSqrInSet(Chunk chunk, HashSet<Vector2Int> tiles, Vector3 position)
-    {
-        float best = float.MaxValue;
-        if (tiles == null) return best;
-
-        foreach (Vector2Int pos in tiles)
-        {
-            Tile tile = chunk.GetTile(pos.x, pos.y);
-            if (tile == null) continue;
-
-            float sqr = (tile.Position - position).sqrMagnitude; // skips the sqrt per tile
-            if (sqr < best) best = sqr;
-        }
-        return best;
-    }
-
-
-    private void StopPlantParticles(Plant plant)
-    {
-        if (plant.waterParticles == null)
-        {
-            plant.activeParticles = false;
-            return;
-        }
-
-        plant.waterParticles.Stop(
-            true,
-            ParticleSystemStopBehavior.StopEmitting
-        );
-
-        StartCoroutine(DestroyParticleSystem(plant.waterParticles));
-        
-        plant.waterParticles = null;
-        plant.activeParticles = false;
-    }
-
-    private IEnumerator DestroyParticleSystem(ParticleSystem particle)
-    {
-        if (particle == null)
-        {
-            yield break;
-        }
-
-        particle.Stop(true,ParticleSystemStopBehavior.StopEmitting);
-
-        while (particle.IsAlive(true))
-        {
-            yield return null;
-        }
-
-        Destroy(particle.gameObject);
-    }
 
     public void MassPlantPlants()
     {
@@ -378,9 +250,6 @@ public class PlantManager : SingletonManager<PlantManager>
         // couple the plant to the tile
         newPlant.OccupyTile(tile);
 
-        //update the water proximity of the plant
-        UpdateWaterProximity(newPlant);
-
         // Register in the manager
         RegisterPlant(newPlant);
 
@@ -395,6 +264,55 @@ public class PlantManager : SingletonManager<PlantManager>
         {
             plants.Add(newPlant);
         }
+    }
+
+
+    private bool IsPlantCloseToWater(Plant plant)
+    {
+        if (plant == null || plant.CurrentTile == null || tileManager == null)
+            return false;
+
+
+        // this isn't the best way to do this, but it works for now.
+        // if we need to optimize we can look at this later.
+
+        foreach (Chunk chunk in tileManager.chunks)
+        {
+            // we get all rivertiles to check if the plant is close to water
+            HashSet<Vector2Int> riverTiles = chunk[TileType.River];
+            // we get all source tiles to check if the plant is close to water
+            HashSet<Vector2Int> lakeTiles = chunk[TileType.Lake];
+
+            // we combine the two sets of tiles into one list
+            List<Vector2Int> waterTiles = new List<Vector2Int>();
+            if (riverTiles != null)
+                waterTiles.AddRange(riverTiles);
+            if (lakeTiles != null)
+                waterTiles.AddRange(lakeTiles);
+
+            if (waterTiles == null || waterTiles.Count == 0)
+            {
+                continue;
+            }
+
+            // we check if the plant is close to any of the water tiles
+            foreach (Vector2Int pos in waterTiles)
+            {
+                Tile thisTile = chunk.GetTile(pos.x, pos.y);
+
+                if (thisTile == null)
+                    continue;
+
+                float distanceToWater = Vector3.Distance(plant.CurrentTile.Position, thisTile.Position);
+                if (distanceToWater <= plant.IsCloseToWaterRange)
+                {
+                    return true;
+                }
+            }
+
+        }
+
+        return false;
     }
 
 
