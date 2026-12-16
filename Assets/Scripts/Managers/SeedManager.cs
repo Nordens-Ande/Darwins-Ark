@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+
 public class SeedManager : SingletonManager<SeedManager>
 {
     [SerializeField, ReadOnly] private List<Seed> allSeeds = new List<Seed>();
