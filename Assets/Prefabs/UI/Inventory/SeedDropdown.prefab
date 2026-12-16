@@ -104,6 +104,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3058292970296601704, guid: 7858aef762f16a64590ef7b56d6ae4f4, type: 3}
+      propertyPath: m_TagString
+      value: Selectable
+      objectReference: {fileID: 0}
     - target: {fileID: 3425614031682698734, guid: 7858aef762f16a64590ef7b56d6ae4f4, type: 3}
       propertyPath: m_Pivot.x
       value: 1
@@ -394,6 +398,10 @@ PrefabInstance:
     - target: {fileID: 8025124743168768415, guid: 7726ab7b8137fb04e973215c7ffa21cf, type: 3}
       propertyPath: m_Name
       value: HeaderButton
+      objectReference: {fileID: 0}
+    - target: {fileID: 8025124743168768415, guid: 7726ab7b8137fb04e973215c7ffa21cf, type: 3}
+      propertyPath: m_TagString
+      value: Selectable
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
