@@ -6,12 +6,12 @@ public class SeedDropdownUI : MonoBehaviour
     [Header("Main Seed Icon")]
     [SerializeField] private Image seedIcon;
 
-    private InventoryManager inventoryManager;
-
     [Header("Dropdown")]
     [SerializeField] private GameObject dropdownContent;
     [SerializeField] private Transform dropdownParent;
     [SerializeField] private GameObject seedEntryPrefab;
+
+    [SerializeField] private Button headerButton;
 
     private Seed currentSeed;
     private Inventory inventory;
@@ -27,11 +27,13 @@ public class SeedDropdownUI : MonoBehaviour
 
         seedIcon.sprite = seed.Icon;
 
-        isOpen = false;
         dropdownContent.SetActive(false);
+
+        headerButton.onClick.RemoveAllListeners();
+        headerButton.onClick.AddListener(ToggleDropdown);
     }
 
-    private void ToggleDropdown()
+    public void ToggleDropdown()
     {
         isOpen = !isOpen;
 
@@ -39,12 +41,40 @@ public class SeedDropdownUI : MonoBehaviour
         {
             RebuildDropdown();
         }
+        if (dropdownContent != null)
+        {
+            dropdownContent.SetActive(isOpen);
+        }
 
-        dropdownContent.SetActive(isOpen);
     }
 
     private void RebuildDropdown()
     {
+        Debug.Log("RebuildDropdown running");
+        if (inventory == null)
+        {
+            Debug.LogError($"{name}: Inventory is NULL");
+            return;
+        }
+
+        if (currentSeed == null)
+        {
+            Debug.LogError($"{name}: CurrentSeed is NULL");
+            return;
+        }
+
+        if (dropdownParent == null)
+        {
+            Debug.LogError($"{name}: DropdownParent is NULL");
+            return;
+        }
+
+        if (seedEntryPrefab == null)
+        {
+            Debug.LogError($"{name}: SeedEntryPrefav is NULL");
+            return;
+        }
+
         ClearDropDown();
 
         foreach (InventorySlot slot in inventory.Slots)
@@ -52,7 +82,10 @@ public class SeedDropdownUI : MonoBehaviour
             if (slot.IsEmpty)
                 continue;
 
-            if (slot.seed != currentSeed)
+            Debug.Log(slot.seed.SeedName + " " + currentSeed.SeedName);
+
+            // Only entries belonging to this header seed
+            if (slot.seed.SeedName != currentSeed.SeedName)
                 continue;
 
             CreateDropdownEntry(slot);
@@ -70,6 +103,12 @@ public class SeedDropdownUI : MonoBehaviour
         SeedEntryUI entry =
           entryObject.GetComponent<SeedEntryUI>();
 
+        if (entry == null)
+        {
+            Debug.LogError("SeedEntry prefab is missing SeedEntryUI");
+            return;
+        }
+
         entry.Setup(slot);
     }
 
@@ -80,4 +119,5 @@ public class SeedDropdownUI : MonoBehaviour
             Destroy(child.gameObject);
         }
     }
+
 }
