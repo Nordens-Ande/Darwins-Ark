@@ -361,7 +361,8 @@ public class FogOfWar : Happening
             ///
 
             particleEffect = vfxManager.GetParticleSystem(VFXenum.happening_FogOfWar);
-            ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, new Vector3(-25,20,-25), Quaternion.Euler(new Vector3(-90,0,0)));
+            //ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, new Vector3(-25,20,-25), Quaternion.Euler(new Vector3(-90,0,0)));
+            ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, new Vector3(0,15,0), Quaternion.Euler(new Vector3(-90,0,0)));
             HasInstatiatedEffect = true;
             ParticleSystem sys = effect;
             instantiatedOBJ.Add(sys);

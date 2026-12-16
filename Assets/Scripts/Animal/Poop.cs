@@ -6,11 +6,18 @@ public class Poop : MonoBehaviour
     Seed seed;
     private bool shouldMutate;
     MutationManager mutationManager = MutationManager.Instance;
+    private Plant eatenPlant; 
 
     public bool ShouldMutate 
     { 
         get => shouldMutate; 
         set => shouldMutate = value;
+    }
+
+    public Plant EatenPlant 
+    {
+        get => eatenPlant;
+        set => eatenPlant = value;
     }
 
     private void Start()
