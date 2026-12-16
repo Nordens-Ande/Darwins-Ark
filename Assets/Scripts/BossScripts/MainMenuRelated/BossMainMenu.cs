@@ -75,14 +75,10 @@ public class BossMainMenu : MonoBehaviour
         }
 
         int index = Random.Range(0, possibleDirections.Count);
-
         Vector2Int selectedDirection = possibleDirections[index];
-
-        // Choose a random distance within the safe range.
         int distance = Random.Range(1, possibleRanges[index] + 1);
 
-        Vector2Int targetPosition =
-            currentTile.GridPosition + selectedDirection * distance;
+        Vector2Int targetPosition = currentTile.GridPosition + selectedDirection * distance;
 
         previousDirection = selectedDirection;
 
