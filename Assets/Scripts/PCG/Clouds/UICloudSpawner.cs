@@ -127,6 +127,26 @@ public class UICloudSpawner : MonoBehaviour
         }
     }
 
+    private void ClearGeneratedClouds()
+    {
+        foreach (CloudDecoration decoration in decorations)
+        {
+            if (decoration.cloudGroup != null)
+            {
+                Destroy(decoration.cloudGroup.gameObject);
+            }
+        }
+
+        decorations.Clear();
+
+        foreach (Material material in generatedMaterials)
+        {
+            if (material != null)
+                Destroy(material);
+        }
+
+        generatedMaterials.Clear();
+    }
 
     private void CreateMaterials()
     {
