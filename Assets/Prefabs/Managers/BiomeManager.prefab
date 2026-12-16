@@ -64,9 +64,9 @@ MonoBehaviour:
     colorVariation: 0.05
   compactness: 6
   fillHoles: 1
-  minutesUntilFirstChange: 5
-  minutesBetweenChanges: 4
-  transitionSeconds: 15
+  minutesUntilFirstChange: 3
+  minutesBetweenChanges: 2.5
+  transitionSeconds: 5
   timerSeconds: 0
   triggerChangeNow: 0
   colorLerpTime: 1
