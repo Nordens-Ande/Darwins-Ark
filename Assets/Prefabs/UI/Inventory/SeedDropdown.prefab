@@ -106,7 +106,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3425614031682698734, guid: 7858aef762f16a64590ef7b56d6ae4f4, type: 3}
       propertyPath: m_Pivot.x
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3425614031682698734, guid: 7858aef762f16a64590ef7b56d6ae4f4, type: 3}
       propertyPath: m_Pivot.y
@@ -114,7 +114,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3425614031682698734, guid: 7858aef762f16a64590ef7b56d6ae4f4, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3425614031682698734, guid: 7858aef762f16a64590ef7b56d6ae4f4, type: 3}
       propertyPath: m_AnchorMax.y
@@ -122,7 +122,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3425614031682698734, guid: 7858aef762f16a64590ef7b56d6ae4f4, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3425614031682698734, guid: 7858aef762f16a64590ef7b56d6ae4f4, type: 3}
       propertyPath: m_AnchorMin.y
@@ -166,7 +166,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3425614031682698734, guid: 7858aef762f16a64590ef7b56d6ae4f4, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: -50
       objectReference: {fileID: 0}
     - target: {fileID: 3425614031682698734, guid: 7858aef762f16a64590ef7b56d6ae4f4, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -233,7 +233,7 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 2
+  m_ChildAlignment: 5
   m_Spacing: 5
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
@@ -241,7 +241,7 @@ MonoBehaviour:
   m_ChildControlHeight: 0
   m_ChildScaleWidth: 1
   m_ChildScaleHeight: 1
-  m_ReverseArrangement: 0
+  m_ReverseArrangement: 1
 --- !u!114 &7499518424757797838
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -255,7 +255,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
   m_HorizontalFit: 2
-  m_VerticalFit: 2
+  m_VerticalFit: 0
 --- !u!1001 &5684026510064260994
 PrefabInstance:
   m_ObjectHideFlags: 0
