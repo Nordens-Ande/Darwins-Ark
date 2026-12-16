@@ -47,6 +47,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Environment.TerraformManager
   isActive: 0
   modifySelectionEnabled: 0
+  maxHeight: 4
+  minRelativeHeight: 0.5
 --- !u!114 &5547338016526990173
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -59,6 +61,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1933e722c4416ff49827fa2c4ef1aed7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TileSelectionManager
+  mask: 0200000003000000
   visibilityMode: 1
   doubleClickTime: 0.2
   mouseMoveThreshold: 20

@@ -904,6 +904,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 5842827387484725755, guid: c28093db3f3fc164c817751265095100, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 696148898}
     - targetCorrespondingSourceObject: {fileID: 5424726457925625892, guid: c28093db3f3fc164c817751265095100, type: 3}
       insertIndex: -1
       addedObject: {fileID: 286677695}
@@ -1232,6 +1235,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1063262060099455569, guid: 4f73c42f67f92c840ac6cdff5556889a, type: 3}
   m_PrefabInstance: {fileID: 670173042}
   m_PrefabAsset: {fileID: 0}
+--- !u!224 &696148898 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2302323250303813143, guid: 2ce8f114b90996d46900a600eeaeb66c, type: 3}
+  m_PrefabInstance: {fileID: 1341982379}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &696510951
 GameObject:
   m_ObjectHideFlags: 0
@@ -1415,10 +1423,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: HappeningsManager
       objectReference: {fileID: 0}
-    - target: {fileID: 2276551989686499329, guid: 8c045d0b0ac16054fadac69a8c1f14a1, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
+    - target: {fileID: 3728589427800294098, guid: 8c045d0b0ac16054fadac69a8c1f14a1, type: 3}
+      propertyPath: activeCanvas
+      value: 
+      objectReference: {fileID: 1744623725}
     - target: {fileID: 6607589851295797748, guid: 8c045d0b0ac16054fadac69a8c1f14a1, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.54539
@@ -1988,6 +1996,11 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5842827387484725755, guid: c28093db3f3fc164c817751265095100, type: 3}
   m_PrefabInstance: {fileID: 577010345}
   m_PrefabAsset: {fileID: 0}
+--- !u!223 &1744623725 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 4835766281986416581, guid: c28093db3f3fc164c817751265095100, type: 3}
+  m_PrefabInstance: {fileID: 577010345}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1776771523 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3815221067607828310, guid: c28093db3f3fc164c817751265095100, type: 3}
@@ -2063,18 +2076,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 189979611}
     m_Modifications:
-    - target: {fileID: 1288864631565877607, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
-      propertyPath: transitionSeconds
-      value: 30
-      objectReference: {fileID: 0}
-    - target: {fileID: 1288864631565877607, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
-      propertyPath: minutesBetweenChanges
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 1288864631565877607, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
-      propertyPath: minutesUntilFirstChange
-      value: 5
-      objectReference: {fileID: 0}
     - target: {fileID: 4911588031760409501, guid: 796d50e49c43658419bdd58b7211bf97, type: 3}
       propertyPath: m_Name
       value: BiomeManager
@@ -2782,4 +2783,3 @@ SceneRoots:
   - {fileID: 906424419826848620}
   - {fileID: 189979611}
   - {fileID: 2144296029}
-  - {fileID: 1341982379}

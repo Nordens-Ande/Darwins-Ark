@@ -1,3 +1,4 @@
+using Assets.Enums.GameTransitions;
 using Assets.Scripts.Environment;
 using Assets.Scripts.Managers;
 using System;
@@ -45,6 +46,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
     private Happening currentHappening;
     [Header("UI info")]
     [SerializeField] private GameObject happeningInfo;
+    [SerializeField] string targetCanvasName = "Canvas"; // name of the canvas gameobject in the scene
     [SerializeField] private Canvas activeCanvas;
 
     //Debug values
@@ -67,6 +69,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
     private bool hasPopulatedList = false;
     //Managers
     TileManager tileManager;
+    GameManager gameManager;
 
     public event System.Action<Chunk[]> OnEarthQuake;
 
@@ -84,6 +87,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
     void Start()
     {
         vfx = VFXManager.Instance;
+        gameManager = GameManager.Instance;
         //fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
         //fogOfWarEffect = vfx.GetParticleSystem(VFXenum.happening_FogOfWar);
         possibleHappinings = new List<Happening>();
@@ -102,22 +106,43 @@ public class HappeningManager : SingletonManager<HappeningManager>
     {
         if (ActivateHappening)
         {
-            if (!hasPopulatedList)
+            if (gameManager.CurrentState == GameState.Playing && gameManager.CurrentMode != GameMode.Terraform)
             {
-                //fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
-                //fogOfWarEffect = vfx.GetParticleSystem(VFXenum.happening_FogOfWar);
-                PopulateHappenings();
-                hasPopulatedList = true;
+                if (!hasPopulatedList)
+                {
+                    //fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
+                    //fogOfWarEffect = vfx.GetParticleSystem(VFXenum.happening_FogOfWar);
+                    PopulateHappenings();
+                    hasPopulatedList = true;
+                }
+                //ClockCycle();
+                if (DebugModeActive)
+                {
+                    DebugCheck();
+                }
+                else
+                {
+                    ClockCycle();
+                }
             }
-            //ClockCycle();
-            if (DebugModeActive)
-            {
-                DebugCheck();
-            }
-            else
-            {
-                ClockCycle();
-            }
+        }
+
+        //this is a fix for the canvas always disapairing for this script
+        FindTargetCanvas();
+        if (activeCanvas == null)
+        {
+            Debug.LogWarning($"GenernalVisualSelection: could not find an active canvas named '{activeCanvas}' in the scene.");
+        }
+
+    }
+
+
+    void FindTargetCanvas()
+    {
+        GameObject found = GameObject.Find(targetCanvasName); // has to be active
+        if (found != null)
+        {
+            activeCanvas = found.GetComponent<Canvas>();
         }
     }
 
@@ -321,6 +346,7 @@ public class FogOfWar : Happening
 
     public override void Update()
     {
+
         if (!HasInstatiatedEffect) 
         {
             //particleEffect = vfxManager.GetParticleSystem(VFXenum.happening_FogOfWar);
@@ -335,7 +361,7 @@ public class FogOfWar : Happening
             ///
 
             particleEffect = vfxManager.GetParticleSystem(VFXenum.happening_FogOfWar);
-            ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, new Vector3(-25,0,-25), Quaternion.identity);
+            ParticleSystem effect = UnityEngine.Object.Instantiate(particleEffect, new Vector3(-25,20,-25), Quaternion.Euler(new Vector3(-90,0,0)));
             HasInstatiatedEffect = true;
             ParticleSystem sys = effect;
             instantiatedOBJ.Add(sys);

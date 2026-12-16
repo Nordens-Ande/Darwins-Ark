@@ -57,7 +57,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     [Header("Boss")]
     [Space]
     //bossFight
-    [SerializeField] private float attackDistance = 0.5f;
+    [SerializeField] private float attackDistance = 0.1f;
     //private float seeBossRange = 10;
     private float seeBossRange = 30;
 
@@ -288,7 +288,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     void Start()
     {
-        canvas = FindAnyObjectByType<Canvas>();
+        //canvas = FindAnyObjectByType<Canvas>();
+        canvas = GameObject.Find("Canvas").GetComponent<Canvas>();
         MutationRate = 10;
         walkSpeed = 0.75f;
         runSpeed = 1.3f;
@@ -328,7 +329,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
         if(happeningsManager != null)
             happeningsManager.OnEarthQuake += IslandIsTerraformed;
-        //selectionManager.OnSelectionClick += DestroyCurrentPopUp;
+        selectionManager.OnSelectionClick += DestroyAllInactive;
 
         if(biomeManger != null) 
         {
@@ -589,7 +590,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     //Upgraded walk method, with pathfinding 
     void PathfindingWalk()
-    { 
+    {
+
         //If animal is idle then idle and return
         if (isIdle)
         {
@@ -673,11 +675,17 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             else 
             {
                 ////float seperationPower = 0.2f;
-                float seperationPower = 0.2f;
-                //Needs improvement but works
+                //float seperationPower = 0.2f;
+                ////Needs improvement but works
+                //Vector3 seperationDir = (transform.position - hit.transform.position).normalized;
+                //transform.position += (transform.right * seperationPower + seperationDir) * Time.deltaTime;
+                //hit.transform.position += (-hit.transform.right * seperationPower - seperationDir) * Time.deltaTime;
+
+                //New seperation
+                float seperationPower = 0.01f;
                 Vector3 seperationDir = (transform.position - hit.transform.position).normalized;
-                transform.position += (transform.right * seperationPower + seperationDir) * Time.deltaTime;
-                hit.transform.position += (-hit.transform.right * seperationPower - seperationDir) * Time.deltaTime;
+                transform.position = new Vector3(transform.position.x + seperationDir.x * seperationPower, transform.position.y, transform.position.z + seperationDir.z * seperationPower);
+                hit.transform.position = new Vector3(hit.transform.position.x - seperationDir.x * seperationPower, hit.transform.position.y, hit.transform.position.z - seperationDir.z * seperationPower);
 
                 return true;
             }
@@ -833,7 +841,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         plant.EatPlant();
         soundManager.PlaySoundEffectAtVec3(transform.position, soundManager.GetAudioClipFromIndex(AudioType.cowEat), 1, 100, 0.1f);
         vfxManager.GetSetAndDestroyVFX(VFXenum.animal_eat, transform.position, new Vector3(-90, 0, 0));
-        hunger = 0;
+
+        //animal will never have negative hunger, how much hunger they get back is based on the plants effectiveness modifier
+        hunger = Mathf.Max(0, hunger - 50f * plant.hungerEffectivenessModifier); 
         choosenPlant = null;
         Poop();
     }
@@ -984,7 +994,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         }
 
 
-            return closestBoss;
+        return closestBoss;
     }
 
     void BossFigth() 
@@ -1003,37 +1013,27 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 PathfindingWalk(); //If nothing the animal should walk around
                 return;
             }
+
+            Vector3 bossposition = nearestBoss.transform.position;
+            float distanceToBoss = Vector3.Distance(transform.position, bossposition);
+
+            if (distanceToBoss > seeBossRange) 
+            {
+                PathfindingWalk();
+                return;
+            }
             if(nearestBoss.IsLeaving)
             {
                 PathfindingWalk();
                 return;
             }
-            Vector3 bossposition = nearestBoss.transform.position;
-            //Vector3 directionToBoss = Vector3.Normalize(bossposition - transform.position);
-            //transform.LookAt(new Vector3(bossposition.x, transform.position.y, bossposition.z));
-            float distanceToBoss = Vector3.Distance(bossposition, transform.position);
-
+            if(bossposition == Vector3.zero) 
+            {
+                PathfindingWalk();
+                return;
+            }
 
             PathFindingBossFight(bossposition, nearestBoss, distanceToBoss); 
-
-            //float distanceToBoss = Vector3.Distance(bossposition, transform.position);
-
-            //if (distanceToBoss > 1)
-            //{
-            //    AnimalWalkMoveTowards((bossposition), runSpeed);
-            //}
-            //if (distanceToBoss < attackDistance)
-            //{
-            //    if (currentAttackTime >= maxAttackTime)
-            //    {
-            //        BossHealth bossHealth = nearestBoss.GetComponent<BossHealth>();
-            //        if (bossHealth != null)
-            //        {
-            //            bossHealth.TakeDamage(damage, true);
-            //            currentAttackTime = 0;
-            //        }
-            //    }
-            //}
         }
     }
 
@@ -1053,6 +1053,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             vfxManager.UnSubscribe_StopContiniousPlay(this.gameObject);
             Vector3 temp = bossPosition;
             walkPoint = temp;
+
             activePath = PathfindingMovement(temp);
             if (activePath != null)
             {
@@ -1078,6 +1079,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         {
             if (distanceToBoss < attackDistance)
             {
+                transform.LookAt(new Vector3(nearestBoss.transform.position.x, transform.position.y, nearestBoss.transform.position.z));
                 if (currentAttackTime >= maxAttackTime)
                 {
                     BossHealth bossHealth = nearestBoss.GetComponent<BossHealth>();
@@ -1087,6 +1089,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                         currentAttackTime = 0;
                     }
                 }
+                return;
             }
             else if(pathStage != activePath.Count)
             {
@@ -1318,8 +1321,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         Vector3 newPoint = new Vector3(point.x, currentTile.GetHeight() + transform.localScale.y / 2.5f, point.z);
 
         //Test speed
-        float activeSpeed = ActiveSpeed(currentTile);
-
+        float activeSpeed = speed;
         transform.position = Vector3.MoveTowards(transform.position, newPoint, activeSpeed * Time.deltaTime);
 
         //Makes sure the animal moves fast enough to the top of the tile, otherwise it will move through the tile
@@ -1335,21 +1337,21 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     }
 
     //Checks which speed that should be applied for movement
-    float ActiveSpeed(Tile tile) 
-    {
-        if(bossThreat >= 1) 
-        {
-            return runSpeed;
-        }
-        else if (tile.Type == TileType.Lake) 
-        {
-            return waterSpeed;
-        }
-        else 
-        {
-            return walkSpeed;
-        }
-    }
+    //float ActiveSpeed(Tile tile) 
+    //{
+    //    if(bossThreat >= 1) 
+    //    {
+    //        return runSpeed;
+    //    }
+    //    else if (tile.Type == TileType.Lake) 
+    //    {
+    //        return waterSpeed;
+    //    }
+    //    else 
+    //    {
+    //        return walkSpeed;
+    //    }
+    //}
 
     public void AnimalWalkInDirection(Vector3 direction) 
     {
@@ -1446,7 +1448,31 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     }
 
-    public void DestroyCurrentPopUp() 
+    public void DestroyAllInactive(PopupScript popup) 
+    {
+        if (!HasPopupBubble) return;
+        if (HasPopupBubble)
+        {
+            foreach (var bubble in popupBubbles)
+            {
+                if(popup == null) 
+                {
+                    Destroy(bubble);
+                }
+                else if (bubble != popup.gameObject)
+                {
+                    Destroy(bubble);
+                }
+                else if (bubble == popup.gameObject) 
+                {
+                    return;
+                }
+            }
+            HasPopupBubble = false;
+        }
+    }
+
+    public void IntentionalyDestroyBubble() 
     {
         if (!HasPopupBubble) return;
         if (HasPopupBubble)
@@ -1458,6 +1484,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             HasPopupBubble = false;
         }
     }
+
 
     IEnumerator PopRemove(GameObject bubble) 
     {

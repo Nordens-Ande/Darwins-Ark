@@ -1779,6 +1779,22 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 759182926985286546, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.a
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 759182926985286546, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 759182926985286546, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 759182926985286546, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 759182926985286546, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1602130139}
@@ -1834,6 +1850,42 @@ PrefabInstance:
       propertyPath: spawnPosition
       value: 
       objectReference: {fileID: 1262089352}
+    - target: {fileID: 6581136658713123019, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.a
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6581136658713123019, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6581136658713123019, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6581136658713123019, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6581136658713123019, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_ColorMultiplier
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7277445789983592308, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.a
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7277445789983592308, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7277445789983592308, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7277445789983592308, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
+      propertyPath: m_Colors.m_PressedColor.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7277445789983592308, guid: 525a96ba9e488a847a0ee862d9c9006e, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 

@@ -1,6 +1,9 @@
+using NUnit.Framework;
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 //public class AnimalSelection : MonoBehaviour
 public class AnimalSelection : MonoBehaviour
@@ -9,7 +12,7 @@ public class AnimalSelection : MonoBehaviour
     private string actionMapPath = "Selecting";
     private InputAction rightclick;
 
-    public event Action OnSelectionClick;
+    public event Action<PopupScript> OnSelectionClick;
     public static AnimalSelection instance;
     private HappeningManager happeningManager;
 
@@ -69,6 +72,7 @@ public class AnimalSelection : MonoBehaviour
 
     private void Select(InputAction.CallbackContext context)
     {
+        WhatWasHitUI(GetUIHits());
         ShotRayFromCamera();
     }
 
@@ -82,13 +86,59 @@ public class AnimalSelection : MonoBehaviour
         }
     }
 
+    private GameObject GetUIHits() 
+    { 
+        if(EventSystem.current == null) 
+        {
+            Debug.Log("Eventsystem null");
+            return null;
+        }
+        PointerEventData data = new PointerEventData(EventSystem.current)
+        {
+            position = Mouse.current.position.ReadValue()
+            
+        };
+        List<RaycastResult> hits = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(data, hits);
+        if (hits.Count > 0) 
+        {
+            foreach (RaycastResult hit in hits) 
+            {
+                if (hit.gameObject.GetComponentInChildren<PopupScript>() != null) 
+                {
+                    return hit.gameObject;
+                }
+            }
+            return hits[0].gameObject;
+        }
+        return null;
+    }
+
+    private void WhatWasHitUI(GameObject obj) 
+    {
+        if (obj == null)
+        {
+            OnSelectionClick?.Invoke(null);
+            return;
+        }
+        PopupScript popup = obj.transform.GetComponentInParent<PopupScript>();
+        if (popup != null)
+        {
+            OnSelectionClick?.Invoke(popup);
+        }
+        else if(popup == null) 
+        {
+            OnSelectionClick?.Invoke(null);
+        }
+
+    }
+
     private void WhatWasHit(RaycastHit hit) 
     {
-        OnSelectionClick?.Invoke();
-
         AnimalAI isAnimal = hit.transform.GetComponent<AnimalAI>();
         Popup_customButton isButton = hit.transform.GetComponent<Popup_customButton>();
         BirdAi isBird = hit.transform.GetComponent<BirdAi>();
+
         if (isAnimal != null && !happeningManager.IsFoWActive) 
         { 
             isAnimal.InstantiatePopUp();
@@ -97,7 +147,7 @@ public class AnimalSelection : MonoBehaviour
         {
             isButton.Onclick();
         }
-        else if(isBird != null) 
+        else if (isBird != null)
         {
             isBird.BirdTakeDMG(1);
         }
