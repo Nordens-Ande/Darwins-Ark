@@ -34,11 +34,11 @@ public class SeedEntryUI : MonoBehaviour,
         else
         {
             SO_PlantMutations mutation = slot.seed.Mutations[0];
-            //_-----------------------------
-            Debug.Log("Seed: " + slot.seed.SeedName +
-            " | IsMutated: " + slot.seed.IsMutated +
-            " | Mutation: " + mutation.MutationName);
-            //----------------------------------
+            ////_-----------------------------
+            //Debug.Log("Seed: " + slot.seed.SeedName +
+            //" | IsMutated: " + slot.seed.IsMutated +
+            //" | Mutation: " + mutation.MutationName);
+            ////----------------------------------
             nameText.text = mutation.MutationName + " " + slot.seed.SeedName;
 
             icon.color = mutation.Color;
