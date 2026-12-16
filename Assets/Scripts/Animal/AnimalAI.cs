@@ -867,6 +867,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //eatplant 
     void EatFood(Plant plant) 
     {
+        Poop(plant);
         plant.EatPlant();
         soundManager.PlaySoundEffectAtVec3(transform.position, soundManager.GetAudioClipFromIndex(AudioType.cowEat), 1, 100, 0.1f);
         vfxManager.GetSetAndDestroyVFX(VFXenum.animal_eat, transform.position, new Vector3(-90, 0, 0));
@@ -874,16 +875,16 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         //animal will never have negative hunger, how much hunger they get back is based on the plants effectiveness modifier
         hunger = Mathf.Max(0, hunger - 50f * plant.hungerEffectivenessModifier); 
         choosenPlant = null;
-        Poop();
     }
 
     //Will spawn plantseeds
-    void Poop()
+    void Poop(Plant plant)
     {
         GameObject poopObj = Instantiate(poopPrefab, transform.position, Quaternion.identity);
         Poop poop = poopObj.GetComponent<Poop>();
         if(poop != null) 
         {
+            poop.EatenPlant = plant;
             poop.ShouldMutate = isMutated;
         }
         return;
