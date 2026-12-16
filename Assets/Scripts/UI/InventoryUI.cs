@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class InventoryUI : MonoBehaviour
 {
     [SerializeField] private Transform seedGridParent;
     [SerializeField] private GameObject seedDropdownPrefab;
-    [SerializeField] private UICloudSpawner cloudSpawner;
+    [SerializeField] private UICloudSpawner inventoryCloudSpawner;
 
     private Inventory inventory;
 
@@ -16,11 +17,8 @@ public class InventoryUI : MonoBehaviour
     {
         if (InventoryManager.Instance == null ||
             InventoryManager.Instance.playerInventory == null)
-        {
-
-            return;
-        }
-
+                return;
+        
         inventory = InventoryManager.Instance.playerInventory;
 
         inventory.OnInventoryChanged += QueueRefresh;
@@ -36,6 +34,7 @@ public class InventoryUI : MonoBehaviour
             RefreshInventory();
             needsRefresh = false;
         }
+
     }
 
     private void OnDestroy()
@@ -80,9 +79,20 @@ public class InventoryUI : MonoBehaviour
 
         Canvas.ForceUpdateCanvases();
 
-        if (cloudSpawner != null)
+        if (seedGridParent is RectTransform rect)
         {
-            cloudSpawner.RegenerateClouds();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+        }
+
+        Canvas.ForceUpdateCanvases();
+
+        //if (cloudSpawner != null)
+        //{
+        //    cloudSpawner.RequestRegenerate();
+        //}
+        if (inventoryCloudSpawner != null)
+        {
+            inventoryCloudSpawner.RequestRegenerate();
         }
     }
 

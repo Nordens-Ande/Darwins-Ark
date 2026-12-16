@@ -7,6 +7,7 @@ public class UICloudSpawner : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Material cloudMaterial;
+    [SerializeField] private RectTransform cloudLayer;
 
     [Header("What To Decorate")]
     [SerializeField] private bool decorateButtons = true;
@@ -59,6 +60,8 @@ public class UICloudSpawner : MonoBehaviour
     private int lastScreenWidth;
     private int lastScreenHeight;
 
+    private bool regenerateRequested;
+
     private readonly List<Material> edgeMaterials =
         new List<Material>();
 
@@ -88,6 +91,15 @@ public class UICloudSpawner : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (regenerateRequested)
+        {
+            regenerateRequested = false;
+
+            Canvas.ForceUpdateCanvases();
+            RegenerateClouds();
+            return;
+        }
+
         bool resolutionChanged = HasResolutionChanged();
 
         foreach (CloudDecoration decoration in decorations)
@@ -103,8 +115,6 @@ public class UICloudSpawner : MonoBehaviour
             if (resolutionChanged)
             {
                 UpdateCloudGroupPosition(decoration);
-
-                continue;
             }
 
             bool shouldBeVisible =
@@ -120,10 +130,21 @@ public class UICloudSpawner : MonoBehaviour
         }
     }
 
+    public void RequestRegenerate()
+    {
+        regenerateRequested = true;
+    }
+
     public void RegenerateClouds()
     {
         ClearGeneratedClouds();
+
+        Canvas.ForceUpdateCanvases();
+
         GenerateAllClouds();
+
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
     }
 
     private void GenerateAllClouds()
@@ -225,12 +246,14 @@ public class UICloudSpawner : MonoBehaviour
 
     private void SpawnCloudsForPanels()
     {
+
         Image[] images =
             GetComponentsInChildren<Image>(true);
 
         foreach (Image image in images)
         {
-            // Buttons are handled separately.
+
+            // Buttons are handled separately
             if (image.GetComponent<Button>() != null)
                 continue;
 
@@ -240,7 +263,6 @@ public class UICloudSpawner : MonoBehaviour
             if (target == null)
                 continue;
 
-            // Avoid decorating icons and random Images.
             bool looksLikePanel =
                 image.gameObject.name.IndexOf(
                     panelNameContains,
@@ -250,12 +272,6 @@ public class UICloudSpawner : MonoBehaviour
             if (!looksLikePanel)
                 continue;
 
-            if (target.rect.width < minimumPanelSize.x ||
-                target.rect.height < minimumPanelSize.y)
-            {
-                continue;
-            }
-
             CreateCloudsForTarget(
                 target,
                 target
@@ -263,12 +279,12 @@ public class UICloudSpawner : MonoBehaviour
 
             if (hidePanelBackground)
             {
-                // Alpha instead of disabling, so it still blocks clicks
                 Color color = image.color;
                 color.a = 0f;
                 image.color = color;
             }
         }
+       
     }
 
 
@@ -321,16 +337,10 @@ public class UICloudSpawner : MonoBehaviour
     // -------------------------------------------------------
 
     private void CreateCloudsForTarget(
-           RectTransform target,
-           RectTransform sortingTarget)
+    RectTransform target,
+    RectTransform sortingTarget)
     {
-        if (target == null || sortingTarget == null)
-            return;
-
-        RectTransform parent =
-            sortingTarget.parent as RectTransform;
-
-        if (parent == null)
+        if (target == null || cloudLayer == null)
             return;
 
         GameObject cloudGroupObject =
@@ -340,19 +350,14 @@ public class UICloudSpawner : MonoBehaviour
                 typeof(LayoutElement)
             );
 
-        cloudGroupObject.GetComponent<LayoutElement>().ignoreLayout = true;
+        cloudGroupObject
+            .GetComponent<LayoutElement>()
+            .ignoreLayout = true;
 
         RectTransform cloudGroup =
             cloudGroupObject.GetComponent<RectTransform>();
 
-        cloudGroup.SetParent(
-            parent,
-            false
-        );
-
-        // ------------------------------------------------
-        // PLACE CLOUD GROUP AT TARGET POSITION
-        // ------------------------------------------------
+        cloudGroup.SetParent(cloudLayer, false);
 
         cloudGroup.anchorMin =
             new Vector2(0.5f, 0.5f);
@@ -363,16 +368,21 @@ public class UICloudSpawner : MonoBehaviour
         cloudGroup.pivot =
             new Vector2(0.5f, 0.5f);
 
+        Bounds bounds =
+            RectTransformUtility.CalculateRelativeRectTransformBounds(
+                cloudLayer,
+                target
+            );
+
+        cloudGroup.localPosition =
+            new Vector3(
+                bounds.center.x,
+                bounds.center.y,
+                0f
+            );
+
         cloudGroup.sizeDelta =
-            target.rect.size;
-
-        cloudGroup.position =
-            target.TransformPoint(target.rect.center);
-
-        // Clouds behind panel/button
-        cloudGroup.SetSiblingIndex(
-            sortingTarget.GetSiblingIndex()
-        );
+            bounds.size;
 
         CloudDecoration decoration =
             new CloudDecoration
