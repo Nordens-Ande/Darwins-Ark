@@ -203,7 +203,12 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
 
         Tile tile = tileManager.GetTile(worldMousePos);
         if (tile == null) return;
-        if (tile.Type == TileType.Ocean) return;
+        if (tile.Type == TileType.Ocean)
+        {
+            highlightedTilePrev = tile.GridPosition;
+            tileManager.SetHighlightGridTiles(new HashSet<Vector2Int> { });
+            return;
+        }
 
         highlightedTile = tile.GridPosition;
 
