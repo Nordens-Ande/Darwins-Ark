@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Assets.Scripts.Managers;
+using System.Linq;
 
 public class BossManager : SingletonManager<BossManager>
 {
@@ -31,11 +32,18 @@ public class BossManager : SingletonManager<BossManager>
 
     private List<Boss> bossList;
 
-    private float reevaluateNextWaveTimer;
-    private int reevaluateNextWaveTimerThreshold = 10; // 10 seconds
+    private bool initialValuesSet = false;
+
     private List<BossTypes> nextWave;
     private int minBossesPerWave = 1;
     private int maxBossesPerWave = 6;
+
+    private int animalCount = 0;
+    private int concreteCount = 0;
+    private int plantCount = 0;
+
+    private int playableTiles = 0;
+    private float highAnimalCount = 12; //what is considered a large amount of animals.
 
     public event Action<BossSpawnedEventData> OnBossSpawned;
 
@@ -44,6 +52,13 @@ public class BossManager : SingletonManager<BossManager>
     void Start()
     {
         plantManager = PlantManager.Instance;
+
+        if(plantManager != null )
+        {
+            plantManager.OnPlantSpawned += PlantSpawned;
+            plantManager.OnPlantDied += PlantDied;
+        }
+
         animalManager = AnimalManager.Instance;
 
         if(animalManager != null )
@@ -53,11 +68,45 @@ public class BossManager : SingletonManager<BossManager>
         }
 
         tileManager = TileManager.Instance;
+
+        if(tileManager != null)
+        {
+            foreach(Chunk chunk in tileManager.islandChunks)
+            {
+                foreach(Tile tile in chunk.Tiles)
+                {
+                    tile.OnConcreteTurnedGrass += ConcreteTurnedGrass;
+                }
+            }
+        }
+
         uiStateManager = UIStateManager.Instance;
         gameManager = GameManager.Instance;
         uiMessageManager = UIMessageManager.Instance;
         bossList = new List<Boss>();
+        StartCoroutine(InitialWaveContributors());
         StartCoroutine(InitialBossWave());
+    }
+
+    private IEnumerator InitialWaveContributors()
+    {
+        yield return new WaitForSeconds(1.5f); // make sure this is after plantManager spawns their plants, and animalManager spawns the animals. otherwise we have incorrect number forever hehe
+        //get plant count
+        plantCount = plantManager.Plants.Count;
+
+        //get animal count
+        animalCount = animalManager.Animals.Count;
+
+        //concrete hmm starts 0, then update separately after boss fight is over, this is when concrete tiles are added
+
+        foreach (Chunk chunk in tileManager.islandChunks)
+        {
+            playableTiles += chunk.GetTiles(TileType.Grass).Count;
+            playableTiles += chunk.GetTiles(TileType.Concrete).Count;
+            playableTiles += chunk.GetTiles(TileType.River).Count;
+            playableTiles += chunk.GetTiles(TileType.Lake).Count;
+        }
+        initialValuesSet = true;
     }
 
     private IEnumerator InitialBossWave()
@@ -66,24 +115,46 @@ public class BossManager : SingletonManager<BossManager>
         nextWave = DecideNextBossWave();
     }
 
+    private void PlantSpawned()
+    {
+        plantCount++;
+        nextWave = DecideNextBossWave();
+    }
+
+    private void PlantDied()
+    {
+        plantCount--;
+        nextWave = DecideNextBossWave();
+    }
+
+    private void ConcreteTurnedGrass()
+    {
+        if(concreteCount > 0)
+            concreteCount--;
+        nextWave = DecideNextBossWave();
+    }
+
     private void AnimalWaveSpawned()
     {
-        DecideNextBossWave();
+        nextWave = DecideNextBossWave();
     }
 
     private void AnimalSpawned(AnimalSpawnedEventData data)
     {
+        animalCount++;
         data.Animal.OnAnimalLeaveIsland += AnimalLeft;
     }
 
     private void AnimalLeft(AnimalLeaveEventData data)
     {
+        animalCount--;
         data.Animal.OnAnimalLeaveIsland -= AnimalLeft;
     }
 
     public void SpawnBossWave()
     {
         //debug stuff
+
         //SpawnBoss(bossTerraformPrefab);
         //SpawnBoss(bossTerraformPrefab);
         //SpawnBoss(bossTerraformPrefab);
@@ -95,6 +166,7 @@ public class BossManager : SingletonManager<BossManager>
         //SpawnBoss(bossTerraformPrefab);
         //SpawnBoss(bossTerraformPrefab);
         //SpawnBoss(bossTerraformPrefab);
+
         //return;
         //
 
@@ -124,7 +196,6 @@ public class BossManager : SingletonManager<BossManager>
             }
         }
         nextWave = DecideNextBossWave();
-        reevaluateNextWaveTimer = 0;
         gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Boss);
     }
 
@@ -166,27 +237,11 @@ public class BossManager : SingletonManager<BossManager>
 
     private List<BossTypes> DecideNextBossWave()
     {
-        const int highAnimalCount = 12; //what is considered a large amount of animals.
-        int animalCount = animalManager.Animals.Count;
-        int plantCount = plantManager.Plants.Count;
+        if (!initialValuesSet) return null;
 
-        int playableTiles = 0;
-        int concreteTiles = 0;
-        int riverTiles = 0;
-
-        foreach (Chunk chunk in tileManager.islandChunks)
-        {
-            playableTiles += chunk.GetTiles(TileType.Grass).Count;
-            concreteTiles += chunk.GetTiles(TileType.Concrete).Count;
-            playableTiles += concreteTiles;
-            riverTiles += chunk.GetTiles(TileType.River).Count;
-            playableTiles += riverTiles;
-            playableTiles += chunk.GetTiles(TileType.Lake).Count;
-        }
-        
         float animalsPercentage = (float)animalCount / highAnimalCount;
         float plantsPerTile = (float)plantCount / playableTiles;
-        float concreteTilesPercentage = (float)concreteTiles / playableTiles;
+        float concreteTilesPercentage = (float)concreteCount / playableTiles;
 
         float playerProgressEval = Mathf.Clamp01(animalsPercentage);
         //Debug.Log("Player Progress Evaluation: " + playerProgressEval + "(BossManager:136)");
@@ -194,53 +249,78 @@ public class BossManager : SingletonManager<BossManager>
 
         //balancing
         float animalsWeight = 1f;
-        float plantsWeight = 10f; 
+        float plantsWeight = 8f; 
         float concreteWeight = 4f; //higher = less chance on this one
 
-        Dictionary<BossTypes, float> bossProbability = new Dictionary<BossTypes, float>();
-        //maybe add additional weights here for balancing later
-        bossProbability[BossTypes.PlantAttacker] = Math.Max(plantsPerTile * plantsWeight, 0); 
-        bossProbability[BossTypes.ConcreteMaker] = Math.Max(1 - concreteTilesPercentage * concreteWeight, 0);
-        bossProbability[BossTypes.AnimalAttacker] = Math.Max(animalsPercentage * animalsWeight, 0);
-
-        float totalWeight = 0;
-        foreach(float prob in bossProbability.Values)
+        Dictionary<BossTypes, float> bossScores = new Dictionary<BossTypes, float>()
         {
-            totalWeight += prob;
+            { BossTypes.AnimalAttacker, Mathf.Max(animalsPercentage * animalsWeight, 0) },
+            { BossTypes.PlantAttacker, Mathf.Max(plantsPerTile * plantsWeight, 0) },
+            { BossTypes.ConcreteMaker, Mathf.Max(0.7f - concreteTilesPercentage * concreteWeight, 0) },
+        };
+
+        float totalScore = bossScores.Values.Sum();
+        float highestScore = bossScores.Values.Max();
+
+        float scoreExponent = 1.5f; //used to increase the difference in score, higher value = less randomness based on game state(animal count, plant count and concrete tile count)
+
+        Dictionary<BossTypes, float> bossWeights = new Dictionary<BossTypes, float>();
+        foreach (var boss in bossScores)
+        {
+            if (boss.Value <= 0f)
+            {
+                bossWeights[boss.Key] = 0f;
+                continue;
+            }
+            bossWeights[boss.Key] = Mathf.Pow(boss.Value, scoreExponent);
         }
 
+        Debug.Log("concrete maker weight " + bossWeights[BossTypes.ConcreteMaker] + "  BossManager.DecideNextBossWave()");
+        Debug.Log("plant attacker weight " + bossWeights[BossTypes.PlantAttacker] + "  BossManager.DecideNextBossWave()");
+        Debug.Log("animal attacker weight " + bossWeights[BossTypes.AnimalAttacker] + "  BossManager.DecideNextBossWave()");
+
+        float totalWeight = bossWeights.Values.Sum();
+
         List<BossTypes> bossTypesToSpawn = new List<BossTypes>();
-        for(int i = 0; i < amountOfBosses; i++)
+        for (int i = 0; i < amountOfBosses; i++)
         {
-            float randomValue = UnityEngine.Random.Range(0, totalWeight);
+            float randomValue = UnityEngine.Random.Range(0f, totalWeight);
+
             BossTypes bossType = BossTypes.PlantAttacker;
-            foreach(var boss in bossProbability)
+
+            foreach (var boss in bossWeights)
             {
                 randomValue -= boss.Value;
-                if(randomValue <= 0)
+
+                if (randomValue <= 0f)
                 {
                     bossType = boss.Key;
                     break;
                 }
             }
+
             bossTypesToSpawn.Add(bossType);
         }
 
         return bossTypesToSpawn;
     }
 
+    private void UpdateConcreteCount()
+    {
+        int count = 0;
+        foreach(Chunk chunk in tileManager.islandChunks)
+        {
+            foreach(Tile tile in chunk.Tiles)
+            {
+                if (tile.Type == TileType.Concrete)
+                    count++;
+            }
+        }
+        concreteCount = count;
+    }
+
     void Update()
     {
-        if(reevaluateNextWaveTimer >= reevaluateNextWaveTimerThreshold) // remove
-        {
-            nextWave = DecideNextBossWave();
-            reevaluateNextWaveTimer = 0;
-        }
-        else
-        {
-            reevaluateNextWaveTimer += Time.deltaTime;
-        }
-
         if(bossList.Count > 0)
         {
             bool stayState = false;
@@ -260,7 +340,8 @@ public class BossManager : SingletonManager<BossManager>
             }
             if(!stayState)
             {
-                DecideNextBossWave();
+                UpdateConcreteCount();
+                nextWave = DecideNextBossWave();
                 if (gameManager.CurrentMode != Assets.Enums.GameTransitions.GameMode.Boss)
                 {
                     gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game;
@@ -273,12 +354,14 @@ public class BossManager : SingletonManager<BossManager>
         }
         else if(gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Boss)
         {
-            DecideNextBossWave();
+            UpdateConcreteCount();
+            nextWave = DecideNextBossWave();
             gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Game);
         }
         else if((gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Lightning || gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Wind || gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Rain) && gameManager.PreviousMode == Assets.Enums.GameTransitions.GameMode.Boss)
         {
-            DecideNextBossWave();
+            UpdateConcreteCount();
+            nextWave = DecideNextBossWave();
             gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game;
         }
     }

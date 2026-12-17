@@ -45,7 +45,7 @@ public class BossMovement : MonoBehaviour
 
     public bool IsBossTraversable(Tile tile)
     {
-        if (tile.Type == TileType.Ocean) return false;
+        if (tile.Type == TileType.Lake) return false;
         if (tile.Type == TileType.Beach) return false;
         return true;
     }

@@ -1,6 +1,7 @@
 using Assets.Scripts.Environment;
 using Assets.Scripts.Events.Data;
 using Assets.Scripts.Managers;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -66,6 +67,8 @@ public class PlantManager : SingletonManager<PlantManager>
 
     BiomeManager biomeManager;
 
+    public event Action OnPlantSpawned;
+    public event Action OnPlantDied;
 
     void Start()
     {
@@ -117,6 +120,7 @@ public class PlantManager : SingletonManager<PlantManager>
             if (plant == null)
             {
                 plants.RemoveAt(i);
+                OnPlantDied?.Invoke();
                 continue;
             }
 
@@ -282,21 +286,21 @@ public class PlantManager : SingletonManager<PlantManager>
                 {
                   
                   
-                    float randomValue = Random.Range(0f, 100f);
+                    float randomValue = UnityEngine.Random.Range(0f, 100f);
                     if (randomValue <= spawnPlantAllTilesChance)
                     {
                         Plant plant = plantPrefabToSpawn.First();
 
                         if (useRandomPlants)
                         {
-                            plant = plantPrefabToSpawn[Random.Range(0, plantPrefabToSpawn.Count)];
+                            plant = plantPrefabToSpawn[UnityEngine.Random.Range(0, plantPrefabToSpawn.Count)];
                         }
                        
                         massSpawning = true;
                         float randomGrowthSpeed = 1.0f;
                         if (useRandomGrowthSpeed)
                         {
-                            randomGrowthSpeed = Random.Range(minGrowthSpeed, maxGrowthSpeed);
+                            randomGrowthSpeed = UnityEngine.Random.Range(minGrowthSpeed, maxGrowthSpeed);
                         }
 
                         SpawnPlantOnThisTile(plant, chunk.GetTile(tilePos.x, tilePos.y), randomGrowthSpeed);
@@ -337,8 +341,8 @@ public class PlantManager : SingletonManager<PlantManager>
         // if we want to use a random offset for the lant on the tile
         if(useRandomOffsetsFromTile)
         {
-            float offsetX = Random.Range(-maxTileOffset, maxTileOffset);
-            float offsetZ = Random.Range(-maxTileOffset, maxTileOffset);
+            float offsetX = UnityEngine.Random.Range(-maxTileOffset, maxTileOffset);
+            float offsetZ = UnityEngine.Random.Range(-maxTileOffset, maxTileOffset);
 
             spawnPos.x = spawnPos.x + offsetX;
             spawnPos.z = spawnPos.z + offsetZ;
@@ -350,14 +354,14 @@ public class PlantManager : SingletonManager<PlantManager>
         // if we want to randomize y rotation so the plants dont all look the same
         if (useRandomPlantRotation)
         {
-            float randomYAngle = Random.Range(minPlantRotation, maxPlantRotation);
+            float randomYAngle = UnityEngine.Random.Range(minPlantRotation, maxPlantRotation);
             newPlant.transform.localRotation = Quaternion.Euler(0f, randomYAngle, 0f);
         }
         
         // if we want to random scale all the plants so they aren't all the same0
         if (useRandomPlantScale)
         {
-            float randomScale = Random.Range(minPlantScale, maxPlantScale);
+            float randomScale = UnityEngine.Random.Range(minPlantScale, maxPlantScale);
             newPlant.transform.localScale = new Vector3(randomScale, randomScale, randomScale);
         }
 
@@ -369,7 +373,7 @@ public class PlantManager : SingletonManager<PlantManager>
         //if we want to use a random growth speed for the plant
         if (useRandomGrowthSpeed)
         {
-            CustomGrowSpeed = Random.Range(minGrowthSpeed, maxGrowthSpeed);
+            CustomGrowSpeed = UnityEngine.Random.Range(minGrowthSpeed, maxGrowthSpeed);
         }
 
         // set the growth speed of the plant
@@ -394,6 +398,7 @@ public class PlantManager : SingletonManager<PlantManager>
         if (!plants.Contains(newPlant))
         {
             plants.Add(newPlant);
+            OnPlantSpawned?.Invoke();
         }
     }
 

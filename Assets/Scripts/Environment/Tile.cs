@@ -38,7 +38,7 @@ namespace Assets.Scripts.Environment
         //concrete
         private float concreteTimer;
         private const float concreteDuration = 600; // 10 minutes
-
+        public event Action OnConcreteTurnedGrass;
 
         public int VertexStartIndex { get; set; }
         public int VertexEndIndex { get; set; }
@@ -251,6 +251,7 @@ namespace Assets.Scripts.Environment
                     {
                         SetType(TileType.Grass);
                         concreteTimer = 0;
+                        OnConcreteTurnedGrass?.Invoke();
                     }
                     else
                     {
