@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1627fa45ecbaad6408f42a76c08b2a66, type: 3}
-  m_Name: seed3
+  m_Name: Pumpkin Seed
   m_EditorClassIdentifier: Assembly-CSharp::Seed
-  seedName: pumpkin seed
-  icon: {fileID: 21300000, guid: 0690943377ae3d1419e58f4975de1951, type: 3}
-  description: this is a extra cute little seed which one day will grow up to become
-    a pumpkin
+  seedName: Pumpkin Seed
+  icon: {fileID: 21300000, guid: a7cb0192040a20a4b836eb9cf4da3d21, type: 3}
+  description: This is a Pumpkin seed, you might want to keep some of these for halloween
   seedRarity: 100
   maxStackSize: 99
-  plantPrefab: {fileID: 3703582345733772566, guid: 9d83281e4b6364a4bbce31d9758ccd88, type: 3}
+  plantPrefab: {fileID: 2735924917173033678, guid: 45cc58d47d22d064899b90f179a85992, type: 3}
+  mutations: []

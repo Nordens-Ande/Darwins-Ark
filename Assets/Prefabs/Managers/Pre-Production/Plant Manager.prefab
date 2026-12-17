@@ -49,21 +49,23 @@ MonoBehaviour:
   WaterModifier: 1
   closeToWaterModiferFastGrowth: 1.25
   normalGrowingSpeed: 1
-  farFromWaterParticles: {fileID: 5233294365501728570, guid: 297c383a6a670e9458bd8caa47d685c4, type: 3}
+  farFromWaterParticles: {fileID: 5233294365501728570, guid: dc789b7895e02fd4bb625515dec39b5e, type: 3}
   farFromwaterModiferGrowth: 0.4
+  farFromWaterHungerEffectiveness: 0.5
   wiltShader: {fileID: 4800000, guid: e493361b1c284ccf9760eee851b86e3c, type: 3}
   rainTileModifier: 1
   rainModifierFastGrowth: 1.25
   rainModifierSlowGrowth: 1
   plantPrefabToSpawn:
   - {fileID: 1766181494306186939, guid: 2700c8bcf7b742345828960a3fd4fdcd, type: 3}
-  - {fileID: 8007457658437779183, guid: c84ebcb70001c434b8ac03a97f2dc046, type: 3}
-  - {fileID: 8075206581100068775, guid: f6d05b96626608f4c8fa7fcc6ffdc279, type: 3}
-  - {fileID: 6195705317854503237, guid: 018f57ef28ea24e4ab7b379c4ad0e014, type: 3}
-  - {fileID: 7566420249821989923, guid: c25bc5b1510c92242aef825496fdfaab, type: 3}
-  - {fileID: 7566420249821989923, guid: c25bc5b1510c92242aef825496fdfaab, type: 3}
+  - {fileID: 4059505690474416804, guid: f8d8560404555724da4812391168747f, type: 3}
   - {fileID: 7634980928615890909, guid: 189a0cb9d872cf64bb64d15fe7aff536, type: 3}
+  - {fileID: 8007457658437779183, guid: c84ebcb70001c434b8ac03a97f2dc046, type: 3}
   - {fileID: 2735924917173033678, guid: 45cc58d47d22d064899b90f179a85992, type: 3}
+  - {fileID: 7566420249821989923, guid: c25bc5b1510c92242aef825496fdfaab, type: 3}
+  - {fileID: 5865652864281709836, guid: 849546ac3c00a5146a5163b8d1216239, type: 3}
+  - {fileID: 6195705317854503237, guid: 018f57ef28ea24e4ab7b379c4ad0e014, type: 3}
+  - {fileID: 8075206581100068775, guid: f6d05b96626608f4c8fa7fcc6ffdc279, type: 3}
   spawnPlantAllTiles: 0
   spawnPlantAllTilesChance: 10
   useRandomGrowthSpeed: 1

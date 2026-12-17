@@ -10,11 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1627fa45ecbaad6408f42a76c08b2a66, type: 3}
-  m_Name: seed2
+  m_Name: Tall Fern Seed
   m_EditorClassIdentifier: Assembly-CSharp::Seed
-  seedName: Fern seed
-  icon: {fileID: 21300000, guid: 308903a539741ba4eb99b01fc6cbaac2, type: 3}
-  description: this is a seed that will turn into a fern
+  seedName: Tall Fern Seed
+  icon: {fileID: 21300000, guid: d989ebb0636037847a0d0f3cc1c1a7fa, type: 3}
+  description: This is a Tall Fern seed, Looks majestic, almost like a feather
   seedRarity: 100
   maxStackSize: 99
-  plantPrefab: {fileID: 7175069855558820537, guid: a7db1c59c01addb40b02cf2d8d146946, type: 3}
+  plantPrefab: {fileID: 5865652864281709836, guid: 849546ac3c00a5146a5163b8d1216239, type: 3}
+  mutations: []

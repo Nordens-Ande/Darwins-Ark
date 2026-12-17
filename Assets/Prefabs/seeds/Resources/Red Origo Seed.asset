@@ -10,11 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1627fa45ecbaad6408f42a76c08b2a66, type: 3}
-  m_Name: seed1
+  m_Name: Red Origo Seed
   m_EditorClassIdentifier: Assembly-CSharp::Seed
-  seedName: Basic seed
-  icon: {fileID: 21300000, guid: 85b3eb6fdc7125944b74bc74a854b4b3, type: 3}
-  description: this is just a basic seed, nothing out of the ordinary
+  seedName: Red Origo Seed
+  icon: {fileID: 21300000, guid: 2ab299a04e98afe478850cfc2183dd67, type: 3}
+  description: This is a Red Origo seed, look poisonous
   seedRarity: 100
   maxStackSize: 99
-  plantPrefab: {fileID: 3703582345733772566, guid: 9d83281e4b6364a4bbce31d9758ccd88, type: 3}
+  plantPrefab: {fileID: 7566420249821989923, guid: c25bc5b1510c92242aef825496fdfaab, type: 3}
+  mutations: []
