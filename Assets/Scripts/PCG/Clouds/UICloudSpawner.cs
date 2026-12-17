@@ -359,6 +359,11 @@ public class UICloudSpawner : MonoBehaviour
 
         cloudGroup.SetParent(cloudLayer, false);
 
+        // Match the civibility of the UI object immediately
+        bool shouldBeVisible =
+            target.gameObject.activeInHierarchy &&
+            sortingTarget.gameObject.activeInHierarchy;
+
         cloudGroup.anchorMin =
             new Vector2(0.5f, 0.5f);
 
