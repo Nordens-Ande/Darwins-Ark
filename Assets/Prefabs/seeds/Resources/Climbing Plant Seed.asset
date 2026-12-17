@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1627fa45ecbaad6408f42a76c08b2a66, type: 3}
+  m_Name: Climbing Plant Seed
+  m_EditorClassIdentifier: Assembly-CSharp::Seed
+  seedName: Climbing Plant Seed
+  icon: {fileID: 21300000, guid: 663441cbe884afa4da6a3ce418b8cc0d, type: 3}
+  description: This is a Climbing Plant Seed, Be careful where you plant it, from
+    my experience they grow fast
+  seedRarity: 100
+  maxStackSize: 99
+  plantPrefab: {fileID: 7634980928615890909, guid: 189a0cb9d872cf64bb64d15fe7aff536, type: 3}
+  mutations: []

@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Assets.Enums.GameTransitions;
 using Assets.Scripts.Events.Data;
+using UnityEngine.EventSystems;
 
 public class WindCreationManager : MonoBehaviour
 {
@@ -69,11 +70,13 @@ public class WindCreationManager : MonoBehaviour
 
         if (mousePositionManager == null) Debug.Log("mouseposmanager null. from wind creation manager");
 
+        if (IsPointerOverUI()) return;
+
         if (!mousePositionManager.TryGetWorldPosition(out Vector3 pos)) return;
 
         Tile tile = tileManager.GetTile(pos);
         if (tile == null) return;
-
+        if (tile.Type == TileType.Ocean) return;
         if (!context.performed) return;
 
         initialTile = tile;
@@ -86,12 +89,14 @@ public class WindCreationManager : MonoBehaviour
     {
         if (!isActive) return;
         if (state != WindCreationState.SelectDirection) return;
-        
+
+        if (IsPointerOverUI()) return;
+
         if (!mousePositionManager.TryGetWorldPosition(out Vector3 pos)) return;
 
         Tile tile = tileManager.GetTile(pos);
         if (tile == null) return;
-
+        if (tile.Type == TileType.Ocean) return;
         if (tile == initialTile) return;
 
         if (!context.performed) return;
@@ -133,6 +138,18 @@ public class WindCreationManager : MonoBehaviour
 
         Tile tile = tileManager.GetTile(worldMousePos);
         if (tile == null) return;
+        if (tile.Type == TileType.Ocean)
+        {
+            if (state == WindCreationState.SelectTile)
+            {
+                tileManager.SetHighlightGridTiles(new HashSet<Vector2Int> { });
+            }
+            else if (state == WindCreationState.SelectDirection)
+            {
+                tileManager.SetHighlightGridTiles(new HashSet<Vector2Int> { highlightedTileInitial.Value });
+            }
+            return;
+        }
 
         SetGridVisible(true);
         if(state == WindCreationState.SelectTile)
@@ -145,6 +162,19 @@ public class WindCreationManager : MonoBehaviour
             highlightedTileDirection = tile.GridPosition;
             tileManager.SetHighlightGridTiles(new HashSet<Vector2Int> { highlightedTileInitial.Value, highlightedTileDirection.Value });
         }
+    }
+    private bool IsPointerOverUI()
+    {
+        PointerEventData eventData = new PointerEventData(EventSystem.current)
+        {
+            position = Mouse.current.position.ReadValue()
+        };
+
+        List<RaycastResult> results = new List<RaycastResult>();
+
+        EventSystem.current.RaycastAll(eventData, results);
+
+        return results.Count > 0;
     }
 
     void Update()

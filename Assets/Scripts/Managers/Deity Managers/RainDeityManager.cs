@@ -12,6 +12,7 @@ using Assets.Scripts.Events.Data;
 using Assets.Scripts.Managers;
 using UnityEngine.InputSystem;
 using UnityEditor;
+using UnityEngine.EventSystems;
 
 public class RainDeityManager : SingletonManager<RainDeityManager>
 {
@@ -104,10 +105,13 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
         if (!isActive) return;
         if (state != RainCreationState.SelectTile) return;
 
+        if (IsPointerOverUI()) return;
+        
         if (!mousePositionManager.TryGetWorldPosition(out Vector3 worldMousePos)) return;
 
         Tile tile = tileManager.GetTile(worldMousePos);
         if (tile == null) return;
+        if (tile.Type == TileType.Ocean) return;
 
         if (context.performed)
         {
@@ -175,6 +179,12 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
 
         Tile tile = tileManager.GetTile(worldMousePos);
         if (tile == null) return;
+        if (tile.Type == TileType.Ocean)
+        {
+            highlightedTilePrev = tile.GridPosition;
+            tileManager.SetHighlightGridTiles(new HashSet<Vector2Int> { });
+            return;
+        } 
 
         highlightedTile = tile.GridPosition;
 
@@ -194,6 +204,20 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
         tileManager.SetHighlightGridTiles(highlights);
         
         highlightedTilePrev = highlightedTile;
+    }
+
+    private bool IsPointerOverUI()
+    {
+        PointerEventData eventData = new PointerEventData(EventSystem.current)
+        {
+            position = Mouse.current.position.ReadValue()
+        };
+
+        List<RaycastResult> results = new List<RaycastResult>();
+
+        EventSystem.current.RaycastAll(eventData, results);
+
+        return results.Count > 0;
     }
 
     private void Update()

@@ -9,8 +9,8 @@ public class BirdAi : MonoBehaviour
     //Bird values
     private float health;
     private float dmg = 10;
-    private float speed = 1;
-    private float attackSpeed = 3;
+    private float speed = 3;
+    private float attackSpeed = 6;
 
     //Updatelogic and attack targets
     private BirdState currentBirdState;
@@ -58,11 +58,27 @@ public class BirdAi : MonoBehaviour
         vFXManager = VFXManager.Instance;
         health = 1;
         dmg = 10;
-        speed = 1;
-        attackSpeed = 3;
+        speed = 3;
+        attackSpeed = 6;
         SetRandomTarget();
+        RandomizeAnimationStart();
         currentBirdState = new BirdMoveToPos();
         currentBirdState.Enter(this);
+    }
+
+    //Starts the animation at a random point so all birds don't flap in sync
+    void RandomizeAnimationStart()
+    {
+        Animator animator = GetComponentInChildren<Animator>();
+        if (animator == null)
+        {
+            return;
+        }
+
+        int currentState = 0; // 0 means the state that is already playing
+        int layer = 0;
+        float startPoint = UnityEngine.Random.value; // 0 is the start of the animation and 1 is the end
+        animator.Play(currentState, layer, startPoint);
     }
 
     void Update()
@@ -127,7 +143,7 @@ public abstract class BirdState
 
 public class BirdMoveToPos : BirdState 
 {
-    Vector3 destination = new Vector3(0,20,0);
+    Vector3 destination = new Vector3(0,15,0);
     public override void Enter(BirdAi ai)
     {
         destination = new Vector3(destination.x + UnityEngine.Random.Range(-0.5f, 0.5f), destination.y, destination.z + UnityEngine.Random.Range(-0.5f, 0.5f));
@@ -153,17 +169,17 @@ public class BirdMoveToPos : BirdState
 public class BirdIdle : BirdState
 {
     private float currentTime;
-    private float maxTime;
+    private float maxWaitTime;
     public override void Enter(BirdAi ai) 
     {
         currentTime = 0;
-        maxTime = 8;
+        maxWaitTime = 1;
     }
 
     public override void Update(BirdAi ai) 
     { 
         currentTime += Time.deltaTime;
-        if (currentTime > maxTime) 
+        if (currentTime > maxWaitTime) 
         {
             Exit(ai);
         }
@@ -225,7 +241,7 @@ public class BirdIdle : BirdState
 public class BirdMove : BirdState
 {
     private Vector3 targetPosition;
-    private Vector3 orgin = new Vector3(0,20,0);
+    private Vector3 orgin = new Vector3(0,15,0);
     public override void Enter(BirdAi ai)
     {
         targetPosition = new Vector3(UnityEngine.Random.Range(-20, 20), 10, UnityEngine.Random.Range(-20, 20));
@@ -326,7 +342,7 @@ public class BirdRetret : BirdState
     private Vector3 targetResetPosition;
     public override void Enter(BirdAi ai)
     {
-        targetResetPosition = new Vector3(ai.transform.position.x, 20, ai.transform.position.z);
+        targetResetPosition = new Vector3(ai.transform.position.x, 15, ai.transform.position.z);
     }
 
     public override void Update(BirdAi ai)

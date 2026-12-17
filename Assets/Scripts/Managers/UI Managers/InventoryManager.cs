@@ -177,7 +177,7 @@ public class InventoryManager : SingletonManager<InventoryManager>
           
 
         //we tell the plantmanager to plant
-        Plant spawnedPlant = PlantManager.Instance.SpawnPlantOnThisTile(slot.seed.plantPrefab, tile);
+        Plant spawnedPlant = PlantManager.Instance.SpawnPlantOnThisTile(slot.seed.plantPrefab, tile, seed: slot.seed);
 
         if (spawnedPlant != null) //if we manage to create the plant from the seed
         {

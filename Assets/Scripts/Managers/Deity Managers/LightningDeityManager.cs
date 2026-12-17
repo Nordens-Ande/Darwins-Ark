@@ -8,6 +8,7 @@ using System;
 using Assets.Enums.GameTransitions;
 using Assets.Scripts.Events.Data;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 public class LightningDeityManager : SingletonManager<LightningDeityManager>
 {
@@ -86,11 +87,13 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
         if (!isActive) return;
         if (state != LightningCreationState.SelectTile) return;
 
+        if (IsPointerOverUI()) return;
+
         if (!mousePositionManager.TryGetWorldPosition(out Vector3 worldMousePos)) return;
 
         Tile tile = tileManager.GetTile(worldMousePos);
         if(tile == null) return;
-        if (tile.Type != TileType.Grass && tile.Type != TileType.Lake && tile.Type != TileType.River && tile.Type != TileType.Concrete && tile.Type != TileType.Beach) return;
+        if (tile.Type == TileType.Ocean) return;
 
         if (context.performed)
         {
@@ -200,6 +203,12 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
 
         Tile tile = tileManager.GetTile(worldMousePos);
         if (tile == null) return;
+        if (tile.Type == TileType.Ocean)
+        {
+            highlightedTilePrev = tile.GridPosition;
+            tileManager.SetHighlightGridTiles(new HashSet<Vector2Int> { });
+            return;
+        }
 
         highlightedTile = tile.GridPosition;
 
@@ -219,6 +228,20 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
 
         tileManager.SetHighlightGridTiles(highlights);
         highlightedTilePrev = highlightedTile;
+    }
+
+    private bool IsPointerOverUI()
+    {
+        PointerEventData eventData = new PointerEventData(EventSystem.current)
+        {
+            position = Mouse.current.position.ReadValue()
+        };
+
+        List<RaycastResult> results = new List<RaycastResult>();
+
+        EventSystem.current.RaycastAll(eventData, results);
+
+        return results.Count > 0;
     }
 
     void Update()
