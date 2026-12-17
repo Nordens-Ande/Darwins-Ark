@@ -138,7 +138,18 @@ public class WindCreationManager : MonoBehaviour
 
         Tile tile = tileManager.GetTile(worldMousePos);
         if (tile == null) return;
-        if (tile.Type == TileType.Ocean) return;
+        if (tile.Type == TileType.Ocean)
+        {
+            if (state == WindCreationState.SelectTile)
+            {
+                tileManager.SetHighlightGridTiles(new HashSet<Vector2Int> { });
+            }
+            else if (state == WindCreationState.SelectDirection)
+            {
+                tileManager.SetHighlightGridTiles(new HashSet<Vector2Int> { highlightedTileInitial.Value });
+            }
+            return;
+        }
 
         SetGridVisible(true);
         if(state == WindCreationState.SelectTile)

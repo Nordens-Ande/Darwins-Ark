@@ -25,7 +25,7 @@ public class PopupScript : MonoBehaviour
     [SerializeField]private Button mutateButton;
     [SerializeField] private Button closeButton;
 
-    [SerializeField] private Vector3 offset = new Vector3(3f,3f,0);
+    [SerializeField] private Vector3 offset = new Vector3(100f,150f,0);
 
     private bool isOnButton = false;
     RectTransform buttonBox;
@@ -34,6 +34,7 @@ public class PopupScript : MonoBehaviour
 
     private void Start()
     {
+        offset = new Vector3(100f, 150f, 0);
         mousePositionManager = MousePositionManager.Instance;
         isOnButton = false;
         canvas = GameObject.Find("Canvas").GetComponent<Canvas>();
@@ -59,7 +60,7 @@ public class PopupScript : MonoBehaviour
         }
 
         if (target == null || rectTransform == null) return;
-        rectTransform.position = Camera.main.WorldToScreenPoint(target.position + offset);
+        rectTransform.position = Camera.main.WorldToScreenPoint(target.position) + offset;
 
         
         //buttonBox = mutateButton.GetComponent<RectTransform>();

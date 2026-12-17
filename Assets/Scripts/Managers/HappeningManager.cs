@@ -437,7 +437,7 @@ public class EarthQuake : Happening
                         //chunk.Tiles[(int)tile.Position.x, (int)tile.Position.z].Height += UnityEngine.Random.Range(-2, 2);
                         if (tilemanager.GetTile(tile.Position.x, tile.Position.z).GetHeight() > -2)
                         {
-                            chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-2f, 2f));
+                            chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-0.2f, 2f));
                         }
                         else 
                         {

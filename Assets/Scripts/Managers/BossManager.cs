@@ -14,7 +14,6 @@ public class BossManager : SingletonManager<BossManager>
         AnimalAttacker
     }
 
-    private BiomeManager biomeManager;
     private PlantManager plantManager;
     private AnimalManager animalManager;
     private TileManager tileManager;
@@ -44,15 +43,15 @@ public class BossManager : SingletonManager<BossManager>
 
     void Start()
     {
-        biomeManager = BiomeManager.Instance;
-
-        if(biomeManager != null )
-        {
-            biomeManager.OnBiomeChange += BiomeChanged;
-        }
-
         plantManager = PlantManager.Instance;
         animalManager = AnimalManager.Instance;
+
+        if(animalManager != null )
+        {
+            animalManager.OnAnimalSpawn += AnimalSpawned;
+            animalManager.OnAnimalWaveSpawn += AnimalWaveSpawned;
+        }
+
         tileManager = TileManager.Instance;
         uiStateManager = UIStateManager.Instance;
         gameManager = GameManager.Instance;
@@ -67,10 +66,19 @@ public class BossManager : SingletonManager<BossManager>
         nextWave = DecideNextBossWave();
     }
 
-    private void BiomeChanged(BiomeType biomeType)
+    private void AnimalWaveSpawned()
     {
         DecideNextBossWave();
-        reevaluateNextWaveTimer = 0;
+    }
+
+    private void AnimalSpawned(AnimalSpawnedEventData data)
+    {
+        data.Animal.OnAnimalLeaveIsland += AnimalLeft;
+    }
+
+    private void AnimalLeft(AnimalLeaveEventData data)
+    {
+        data.Animal.OnAnimalLeaveIsland -= AnimalLeft;
     }
 
     public void SpawnBossWave()
@@ -223,7 +231,7 @@ public class BossManager : SingletonManager<BossManager>
 
     void Update()
     {
-        if(reevaluateNextWaveTimer >= reevaluateNextWaveTimerThreshold)
+        if(reevaluateNextWaveTimer >= reevaluateNextWaveTimerThreshold) // remove
         {
             nextWave = DecideNextBossWave();
             reevaluateNextWaveTimer = 0;
@@ -252,6 +260,7 @@ public class BossManager : SingletonManager<BossManager>
             }
             if(!stayState)
             {
+                DecideNextBossWave();
                 if (gameManager.CurrentMode != Assets.Enums.GameTransitions.GameMode.Boss)
                 {
                     gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game;
@@ -264,10 +273,12 @@ public class BossManager : SingletonManager<BossManager>
         }
         else if(gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Boss)
         {
+            DecideNextBossWave();
             gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Game);
         }
         else if((gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Lightning || gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Wind || gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Rain) && gameManager.PreviousMode == Assets.Enums.GameTransitions.GameMode.Boss)
         {
+            DecideNextBossWave();
             gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game;
         }
     }

@@ -1,4 +1,5 @@
 using Assets.Scripts.Environment;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,6 +18,9 @@ public class AnimalManager : SingletonManager<AnimalManager>
 
     private int minAnimalsToSpawn = 2;
     private int maxAnimalsToSpawn = 3;
+
+    public event Action<AnimalSpawnedEventData> OnAnimalSpawn;
+    public event Action OnAnimalWaveSpawn;
 
     public List<AnimalAI> Animals => animals;
 
@@ -43,12 +47,13 @@ public class AnimalManager : SingletonManager<AnimalManager>
 
     private void SpawnAnimalWave(BiomeType biomeType)
     {
-        int amount = Random.Range(minAnimalsToSpawn, maxAnimalsToSpawn + 1);
+        int amount = UnityEngine.Random.Range(minAnimalsToSpawn, maxAnimalsToSpawn + 1);
         for(int i = 0; i < amount; i++)
         {
             //add different animals for each biome???
             SpawnAnimal();
         }
+        OnAnimalWaveSpawn?.Invoke();
     }
 
     void SpawnAnimal()
@@ -66,6 +71,8 @@ public class AnimalManager : SingletonManager<AnimalManager>
                 boatScript.LoadObject = aiScript;
                 bossManager.OnBossSpawned += aiScript.BossSpawned;
                 animals.Add(aiScript);
+
+                OnAnimalSpawn?.Invoke(new AnimalSpawnedEventData(aiScript));
             }
         }
     }
