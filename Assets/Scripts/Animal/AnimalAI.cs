@@ -1075,6 +1075,12 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 return;
             }
 
+            if (!activeBosses.Contains(nearestBoss)) 
+            {
+                PathfindingWalk();
+                return;
+            }
+
             PathFindingBossFight(bossposition, nearestBoss, distanceToBoss); 
         }
     }
@@ -1082,6 +1088,17 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //New boss fight movement with pathfinding
     void PathFindingBossFight(Vector3 bossPosition, Boss nearestBoss, float distanceToBoss) 
     {
+
+        if (!activeBosses.Contains(nearestBoss)) 
+        {
+            nearestBoss = null;
+            hasSetPath = false;
+            hasSetBossPath = false;
+            pathStage = 0;
+            activePath.Clear();
+            PathfindingWalk();
+            return;
+        }
         Vector3 failsafe = walkPoint;
 
         if (currentBossPosition != bossPosition || nearestBoss == null)
@@ -1138,16 +1155,33 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 }
                 return;
             }
-            else if(pathStage != activePath.Count)
+            if (nearestBoss.GetComponent<BossHealth>() == null || nearestBoss.GetComponent<BossHealth>().Health <=0 || !activeBosses.Contains(nearestBoss))
+            {
+                nearestBoss = null;
+                hasSetPath = false;
+                hasSetBossPath = false;
+                pathStage = 0;
+                PathfindingWalk();
+                return;
+            }
+            else if (pathStage != activePath.Count)
             {
                 pathStage++;
                 Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight() + transform.localScale.y / 2.5f, activePath[pathStage].Position.z);
                 activePathTarget = updatepath;
             }
         }
+        if (nearestBoss.GetComponent<BossHealth>() == null || nearestBoss.GetComponent<BossHealth>().Health <= 0 || !activeBosses.Contains(nearestBoss))
+        {
+            hasSetPath = false;
+            hasSetBossPath = false;
+            pathStage = 0;
+            PathfindingWalk();
+            return;
+        }
         if (pathStage == activePath.Count) return;
 
-        if (activePath[pathStage] != null && hasSetBossPath && !WillCollideWithNeighbour() && pathStage + 1 != activePath.Count)
+        if (activePath[pathStage] != null && hasSetBossPath && !WillCollideWithNeighbour() && pathStage + 1 != activePath.Count && activeBosses.Contains(nearestBoss))
         {
             AnimalWalkMoveTowards(activePathTarget, runSpeed);
         }
@@ -1169,6 +1203,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         if (animalTile == tile.Tile && lightningHitCount >= 1)
         {
             Debug.LogWarning("Happiness should be zero");
+            vfxManager.UnSubscribe_StopContiniousPlay(this.gameObject);
             Happiness = 0;
         }
         else if (animalTile == tile.Tile && lightningHitCount < 1) 
