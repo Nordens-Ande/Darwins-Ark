@@ -2,6 +2,7 @@ using System.Threading;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 using Assets.Scripts.Environment;
 using System.Collections;
 using Unity.Mathematics;
@@ -45,6 +46,7 @@ public class CameraMovement : MonoBehaviour
     [SerializeField, ReadOnly] private InputAction movementAction;
     [SerializeField, ReadOnly] private InputAction zoomAction;
     [SerializeField, ReadOnly] private InputAction angleAction;
+    [SerializeField, ReadOnly] private InputAction middleClickAction;
     [Space]
     [Header("Pan to point")]
     [SerializeField] private bool testPanToPoint = false;
@@ -52,6 +54,9 @@ public class CameraMovement : MonoBehaviour
     private Vector3 currentVelocity = Vector3.zero;
     private float targetZoom; // The desired zoom level based on user input
     private float targetYaw; // The desired angle based on user input
+
+    private bool isDragging = false; // true while the camera is being dragged with middle mouse
+    private Vector2 lastDragScreenPosition;
 
     private bool isLerpingToTarget = false; // Flag to indicate if the camera is currently lerping to a target position
 
@@ -72,6 +77,7 @@ public class CameraMovement : MonoBehaviour
                 movementAction = map.FindAction("Movement");
                 zoomAction = map.FindAction("Zoom");
                 angleAction = map.FindAction("Angle");
+                middleClickAction = map.FindAction("MiddleClick");
             }
         }
 
@@ -112,6 +118,7 @@ public class CameraMovement : MonoBehaviour
         movementAction?.Enable();
         zoomAction?.Enable();
         angleAction?.Enable();
+        middleClickAction?.Enable();
     }
 
     private void OnDisable()
@@ -119,12 +126,16 @@ public class CameraMovement : MonoBehaviour
         movementAction?.Disable();
         zoomAction?.Disable();
         angleAction?.Disable();
+        middleClickAction?.Disable();
+        isDragging = false;
     }
 
 
     private void Update()
     {
-        updateCameraMovement();
+        if (!updateMiddleMouseDrag())
+            updateCameraMovement();
+
         updateZoom();
 
         if (allowAngleChange)
@@ -233,6 +244,52 @@ public class CameraMovement : MonoBehaviour
 
         transform.position = position;
 
+    }
+
+
+    // Returns true while dragging, so keyboard movement is paused
+    private bool updateMiddleMouseDrag()
+    {
+        if (middleClickAction == null || cam == null || Mouse.current == null)
+            return false;
+
+        if (!middleClickAction.IsPressed() || isLerpingToTarget)
+        {
+            isDragging = false;
+            return false;
+        }
+
+        Vector2 screenPosition = Mouse.current.position.ReadValue();
+
+        if (!isDragging)
+        {
+            // only start a drag on a fresh click that isn't on top of UI
+            if (!middleClickAction.WasPressedThisFrame())
+                return false;
+
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return false;
+
+            isDragging = true;
+            lastDragScreenPosition = screenPosition;
+            currentVelocity = Vector3.zero;
+            return true;
+        }
+
+        // move the camera so the ground point under the cursor stays under the cursor
+        Plane ground = new Plane(Vector3.up, Vector3.zero);
+        Ray lastRay = cam.ScreenPointToRay(lastDragScreenPosition);
+        Ray currentRay = cam.ScreenPointToRay(screenPosition);
+
+        if (ground.Raycast(lastRay, out float lastEnter) && ground.Raycast(currentRay, out float currentEnter))
+        {
+            Vector3 delta = lastRay.GetPoint(lastEnter) - currentRay.GetPoint(currentEnter);
+            delta.y = 0f;
+            transform.position = GetClampedPosition(transform.position + delta);
+        }
+
+        lastDragScreenPosition = screenPosition;
+        return true;
     }
 
 
