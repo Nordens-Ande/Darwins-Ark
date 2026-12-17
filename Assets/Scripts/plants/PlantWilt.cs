@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Assets.Scripts.Environment;
 
 /// <summary>
-/// Makes a plant sag and lose its color when it is wilted, using the Plant Wilt shader.
-/// Healthy plants keep their normal materials.
+/// Puts the Plant Biome Blend shader on a plant: the root takes the color of the ground,
+/// and the plant sags and loses its color when it is wilted.
 /// </summary>
 public class PlantWilt : MonoBehaviour
 {
@@ -13,11 +14,15 @@ public class PlantWilt : MonoBehaviour
     private static readonly int baseId = Shader.PropertyToID("_PlantBase");
     private static readonly int heightId = Shader.PropertyToID("_PlantHeight");
     private static readonly int radiusId = Shader.PropertyToID("_PlantRadius");
+    private static readonly int groundColorId = Shader.PropertyToID("_GroundColor");
 
-    // one wilting copy per original material, shared by all plants
+    private static Shader plantShader;
+
+    // one copy per original material, shared by all plants
     private static readonly Dictionary<Material, Material> wiltMaterials = new Dictionary<Material, Material>();
 
-    private Shader wiltShader;
+    private Plant plant;
+    private Vector4 groundColor;
     private float target = 0f;
     private float amount = 0f;
     private float height = 1f;
@@ -26,14 +31,18 @@ public class PlantWilt : MonoBehaviour
 
     private Renderer[] renderers = new Renderer[0];
     private Material[][] healthyMaterials;
-    private bool usingWiltMaterials = false;
     private MaterialPropertyBlock block;
 
-    public void SetWilted(bool wilted, Shader shader)
+    private void Awake()
     {
-        wiltShader = shader;
-        target = wilted && shader != null ? 1f : 0f;
-        enabled = true;
+        plant = GetComponent<Plant>();
+        // loaded from a Resources folder, so it doesn't have to be assigned and is included in builds
+        if (plantShader == null) plantShader = Resources.Load<Shader>("PlantBiomeBlend");
+    }
+
+    public void SetWilted(bool wilted)
+    {
+        target = wilted ? 1f : 0f;
     }
 
     // call this every time the plant gets a new model, like when it grows
@@ -41,7 +50,6 @@ public class PlantWilt : MonoBehaviour
     {
         renderers = model != null ? model.GetComponentsInChildren<MeshRenderer>() : new Renderer[0];
         healthyMaterials = new Material[renderers.Length][];
-        usingWiltMaterials = false;
 
         // measure the model so small and big plants sag equally much
         Vector3 basePos = transform.position;
@@ -58,6 +66,9 @@ public class PlantWilt : MonoBehaviour
                 Mathf.Abs(bounds.min.z - basePos.z), Mathf.Abs(bounds.max.z - basePos.z));
         }
 
+        if (plantShader != null) SwapMaterials();
+
+        groundColor = GetGroundColor();
         Apply();
     }
 
@@ -67,26 +78,43 @@ public class PlantWilt : MonoBehaviour
         float previous = amount;
         amount = Mathf.MoveTowards(amount, target, Time.deltaTime / secondsToWilt);
 
-        // the shader needs the plant's position, so a wilted plant has to update when it moves
-        if (amount != previous || (amount > 0f && transform.position != appliedPosition))
+        // the ground color changes while a biome spreads, so it is read every frame
+        Vector4 previousColor = groundColor;
+        groundColor = GetGroundColor();
+
+        if (amount != previous || groundColor != previousColor || transform.position != appliedPosition)
         {
             Apply();
         }
+    }
 
-        // a healthy plant has nothing to do until the water state changes again
-        if (amount == 0f && target == 0f) enabled = false;
+    // average vertex color of the tile the plant stands on, which is what the ground is drawn with
+    private Vector4 GetGroundColor()
+    {
+        Tile tile = plant != null ? plant.CurrentTile : null;
+        if (tile == null || TileManager.Instance == null) return Vector4.zero;
+
+        Chunk chunk = TileManager.Instance.GetChunk(tile.GridPosition.x, tile.GridPosition.y);
+        if (chunk == null || chunk.colors == null) return Vector4.zero;
+
+        int start = tile.VertexStartIndex;
+        int end = Mathf.Min(tile.VertexEndIndex, chunk.colors.Count);
+        if (start < 0 || end <= start) return Vector4.zero;
+
+        Vector4 sum = Vector4.zero;
+        for (int i = start; i < end; i++)
+        {
+            sum += (Vector4)chunk.colors[i];
+        }
+
+        sum /= end - start;
+        sum.w = 1f;
+        return sum;
     }
 
     private void Apply()
     {
-        bool wilting = amount > 0f && wiltShader != null;
-
-        if (wilting != usingWiltMaterials)
-        {
-            SwapMaterials(wilting);
-        }
-
-        if (!wilting) return;
+        if (plantShader == null) return;
 
         if (block == null) block = new MaterialPropertyBlock();
         // amount counts up evenly, the smoothstep makes the plant ease in and out
@@ -95,6 +123,8 @@ public class PlantWilt : MonoBehaviour
         block.SetVector(baseId, appliedPosition);
         block.SetFloat(heightId, height);
         block.SetFloat(radiusId, radius);
+        // as a vector and not a color, the ground's vertex colors aren't color space converted either
+        block.SetVector(groundColorId, groundColor);
 
         foreach (Renderer rend in renderers)
         {
@@ -102,40 +132,35 @@ public class PlantWilt : MonoBehaviour
         }
     }
 
-    private void SwapMaterials(bool wilting)
+    private void SwapMaterials()
     {
         for (int i = 0; i < renderers.Length; i++)
         {
             if (renderers[i] == null) continue;
 
-            if (wilting)
+            Material[] materials = new Material[healthyMaterials[i].Length];
+            for (int j = 0; j < materials.Length; j++)
             {
-                Material[] materials = new Material[healthyMaterials[i].Length];
-                for (int j = 0; j < materials.Length; j++)
-                {
-                    materials[j] = GetWiltMaterial(healthyMaterials[i][j]);
-                }
-                renderers[i].sharedMaterials = materials;
+                materials[j] = GetPlantMaterial(healthyMaterials[i][j]);
             }
-            else
-            {
-                renderers[i].sharedMaterials = healthyMaterials[i];
-                renderers[i].SetPropertyBlock(null);
-            }
+            renderers[i].sharedMaterials = materials;
         }
-
-        usingWiltMaterials = wilting;
     }
 
-    private Material GetWiltMaterial(Material source)
+    private Material GetPlantMaterial(Material source)
     {
         if (source == null) return null;
 
         if (!wiltMaterials.TryGetValue(source, out Material material) || material == null)
         {
             // copying keeps the color and texture of the original
-            material = new Material(source) { shader = wiltShader, name = source.name + " (wilt)" };
+            material = new Material(source) { shader = plantShader, name = source.name + " (plant)" };
             wiltMaterials[source] = material;
+        }
+        else
+        {
+            // mutations can recolor the original after the copy was made
+            material.CopyPropertiesFromMaterial(source);
         }
         return material;
     }

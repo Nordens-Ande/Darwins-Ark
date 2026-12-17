@@ -24,7 +24,11 @@ public class PlantManager : SingletonManager<PlantManager>
     [SerializeField] ParticleSystem farFromWaterParticles;
     [SerializeField] float farFromwaterModiferGrowth = 0.4f;
     [SerializeField] float farFromWaterHungerEffectiveness = 0.5f;
-    [SerializeField] Shader wiltShader; // makes plants far from water sag and lose color
+    [Header("Root blending")]
+    [Tooltip("How far up the plant the ground color reaches, as a fraction of the plant's height")]
+    [SerializeField, Range(0f, 1f)] float rootBlendHeight = 0.35f;
+    [Tooltip("How much of the ground color the very bottom of the plant gets")]
+    [SerializeField, Range(0f, 1f)] float rootBlendStrength = 1f;
     [Header("rain diety tiles")]
     [SerializeField,ReadOnly] float rainTileModifier = 1.0f;
     [SerializeField] float rainModifierFastGrowth = 1.25f;
@@ -102,6 +106,14 @@ public class PlantManager : SingletonManager<PlantManager>
     }
 
 
+    void Update()
+    {
+        // set every frame, so the sliders can be tweaked while the game is running
+        Shader.SetGlobalFloat("_RootBlendHeight", rootBlendHeight);
+        Shader.SetGlobalFloat("_RootBlendStrength", rootBlendStrength);
+    }
+
+
     void FixedUpdate()
     {
         if (waterProximityDirty)
@@ -166,7 +178,7 @@ public class PlantManager : SingletonManager<PlantManager>
             plant.hungerEffectivenessModifier = 1f;
         }
 
-        plant.SetWilted(newState == WaterProximity.Far, wiltShader);
+        plant.SetWilted(newState == WaterProximity.Far);
 
         StopPlantParticles(plant); // clear the old effect (handles null safely)
 
