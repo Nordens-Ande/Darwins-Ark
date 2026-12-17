@@ -62,6 +62,9 @@ public class Plant : MonoBehaviour
 
     BiomeManager biomeManager;
 
+    // the seed this plant came from, this is what the player gets when an animal eats the plant
+    public Seed SourceSeed { get; set; }
+
     private GameObject currentModelInstance; // this is the model currently used for the plant
     public Tile CurrentTile => currentTile; // this is the tile that the plant is currently on
 
@@ -159,7 +162,13 @@ public class Plant : MonoBehaviour
         }
 
         // the new model needs to be wilted too if the plant already was
-        if (TryGetComponent(out PlantWilt wilt)) wilt.SetModel(currentModelInstance);
+        if (Application.isPlaying) GetWilt().SetModel(currentModelInstance);
+    }
+
+    private PlantWilt GetWilt()
+    {
+        if (!TryGetComponent(out PlantWilt wilt)) wilt = gameObject.AddComponent<PlantWilt>();
+        return wilt;
     }
 
     private void clearAllChildren()
@@ -249,17 +258,9 @@ public class Plant : MonoBehaviour
         }
     }
 
-    public void SetWilted(bool wilted, Shader wiltShader)
+    public void SetWilted(bool wilted)
     {
-        if (!TryGetComponent(out PlantWilt wilt))
-        {
-            if (!wilted) return; // healthy plants don't need the component
-
-            wilt = gameObject.AddComponent<PlantWilt>();
-            // can still be null for a new plant, then updateVisulas hands the model over later
-            wilt.SetModel(currentModelInstance);
-        }
-        wilt.SetWilted(wilted, wiltShader);
+        GetWilt().SetWilted(wilted);
     }
 
     public void SetGrowthStage(GrowthStage newStage)

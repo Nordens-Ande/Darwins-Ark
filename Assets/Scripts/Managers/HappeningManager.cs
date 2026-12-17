@@ -437,7 +437,7 @@ public class EarthQuake : Happening
                         //chunk.Tiles[(int)tile.Position.x, (int)tile.Position.z].Height += UnityEngine.Random.Range(-2, 2);
                         if (tilemanager.GetTile(tile.Position.x, tile.Position.z).GetHeight() > -2)
                         {
-                            chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-2f, 2f));
+                            chunk.IncreaseTileHeight((int)tile.Position.x, (int)tile.Position.z, UnityEngine.Random.Range(-0.2f, 2f));
                         }
                         else 
                         {
@@ -508,7 +508,7 @@ public class BirdAttack : Happening
             for(int i = 0; i < birdAmount; i++) 
             {
                 Vector3 randomPos = new Vector3(startPos.x + UnityEngine.Random.Range(-5, 5), startPos.y, startPos.z + UnityEngine.Random.Range(-5, 5));
-                GameObject bird = UnityEngine.Object.Instantiate(birdPrefab, randomPos, Quaternion.identity);
+                GameObject bird = UnityEngine.Object.Instantiate(birdPrefab, randomPos, birdPrefab.transform.rotation);
                 birdList.Add(bird);
             }
             started = true;
