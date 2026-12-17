@@ -43,6 +43,31 @@ public class InventoryManager : SingletonManager<InventoryManager>
     private void Start()
     {
         mutationManager = MutationManager.Instance;
+
+        if (SeedManager.Instance == null)
+        {
+            Debug.LogError(
+                "InventoryManager: SeedManager.Instance is null!"
+            );
+            return;
+        }
+
+        availableSeeds =
+            new List<Seed>(
+                SeedManager.Instance.AllSeeds
+            );
+
+        Debug.Log(
+            $"InventoryManager {gameObject.name} received " +
+            $"{availableSeeds.Count} seeds from SeedManager."
+        );
+
+        foreach (Seed seed in availableSeeds)
+        {
+            Debug.Log(
+                $"InventoryManager available seed: {seed.SeedName}"
+            );
+        }
     }
 
 
@@ -65,13 +90,27 @@ public class InventoryManager : SingletonManager<InventoryManager>
     }
 
     private void MutateAllSeeds() 
-    { 
-        foreach(InventorySlot slot in playerInventory.Slots) 
+    {
+        List<InventorySlot> slotsCopy =
+        new List<InventorySlot>();
+
+        foreach (InventorySlot slot in playerInventory.Slots)
         {
-            if (!slot.IsEmpty) 
-            {
-                MutateSeedsFromInventory(slot.seed);
-            }
+            if (slot.IsEmpty)
+                continue;
+
+            if (slot.seed == null)
+                continue;
+
+            if (slot.seed.IsMutated)
+                continue;
+
+            slotsCopy.Add(slot);
+        }
+
+        foreach (InventorySlot slot in slotsCopy)
+        {
+            MutateSeedsFromInventory(slot.seed);
         }
     }
 
@@ -112,8 +151,6 @@ public class InventoryManager : SingletonManager<InventoryManager>
             Debug.LogWarning("<color=red> could not add seed to inventory </color>");
         }
     }
-
-
 
     //returns true if it managed to plant, and false if it didnt
     public bool TryPlantFromSlot(int slotIndex, Tile tile)

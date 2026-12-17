@@ -7,6 +7,7 @@ public class UICloudSpawner : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Material cloudMaterial;
+    [SerializeField] private RectTransform cloudLayer;
 
     [Header("What To Decorate")]
     [SerializeField] private bool decorateButtons = true;
@@ -41,7 +42,8 @@ public class UICloudSpawner : MonoBehaviour
 
     [Header("Cloud Look")]
     [Tooltip("Width of a cloud compared to its height")]
-    [SerializeField] private float cloudStretch = 1.3f;
+    [Range(0.5f, 3f)]
+    [SerializeField] private float cloudAspectRatio = 1.3f;
 
     [Range(0f, 0.4f)]
     [SerializeField] private float sizeVariation = 0.15f;
@@ -54,6 +56,11 @@ public class UICloudSpawner : MonoBehaviour
     [SerializeField] private int shapeVariants = 8;
 
     private const float MinPuffSize = 24f;
+
+    private int lastScreenWidth;
+    private int lastScreenHeight;
+
+    private bool regenerateRequested;
 
     private readonly List<Material> edgeMaterials =
         new List<Material>();
@@ -76,11 +83,25 @@ public class UICloudSpawner : MonoBehaviour
     private void Start()
     {
         GenerateAllClouds();
+
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
     }
 
 
     private void LateUpdate()
     {
+        if (regenerateRequested)
+        {
+            regenerateRequested = false;
+
+            Canvas.ForceUpdateCanvases();
+            RegenerateClouds();
+            return;
+        }
+
+        bool resolutionChanged = HasResolutionChanged();
+
         foreach (CloudDecoration decoration in decorations)
         {
             if (decoration.target == null ||
@@ -88,6 +109,12 @@ public class UICloudSpawner : MonoBehaviour
                 decoration.cloudGroup == null)
             {
                 continue;
+            }
+
+            
+            if (resolutionChanged)
+            {
+                UpdateCloudGroupPosition(decoration);
             }
 
             bool shouldBeVisible =
@@ -103,6 +130,22 @@ public class UICloudSpawner : MonoBehaviour
         }
     }
 
+    public void RequestRegenerate()
+    {
+        regenerateRequested = true;
+    }
+
+    public void RegenerateClouds()
+    {
+        ClearGeneratedClouds();
+
+        Canvas.ForceUpdateCanvases();
+
+        GenerateAllClouds();
+
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
+    }
 
     private void GenerateAllClouds()
     {
@@ -122,6 +165,38 @@ public class UICloudSpawner : MonoBehaviour
         }
     }
 
+    private void ClearGeneratedClouds()
+    {
+        foreach (CloudDecoration decoration in decorations)
+        {
+            if (decoration.cloudGroup != null)
+            {
+                Destroy(decoration.cloudGroup.gameObject);
+            }
+        }
+
+        decorations.Clear();
+
+        foreach (Material material in edgeMaterials)
+        {
+            if (material != null)
+            {
+                Destroy(material);
+            }
+        }
+
+        edgeMaterials.Clear();
+
+        foreach (Material material in fillMaterials)
+        {
+            if (material != null)
+            {
+                Destroy(material);
+            }
+        }
+
+        fillMaterials.Clear();
+    }
 
     private void CreateMaterials()
     {
@@ -137,8 +212,6 @@ public class UICloudSpawner : MonoBehaviour
             fillMaterials.Add(fill);
         }
     }
-
-
     // -------------------------------------------------------
     // BUTTONS
     // -------------------------------------------------------
@@ -173,12 +246,14 @@ public class UICloudSpawner : MonoBehaviour
 
     private void SpawnCloudsForPanels()
     {
+
         Image[] images =
             GetComponentsInChildren<Image>(true);
 
         foreach (Image image in images)
         {
-            // Buttons are handled separately.
+
+            // Buttons are handled separately
             if (image.GetComponent<Button>() != null)
                 continue;
 
@@ -188,7 +263,6 @@ public class UICloudSpawner : MonoBehaviour
             if (target == null)
                 continue;
 
-            // Avoid decorating icons and random Images.
             bool looksLikePanel =
                 image.gameObject.name.IndexOf(
                     panelNameContains,
@@ -198,12 +272,6 @@ public class UICloudSpawner : MonoBehaviour
             if (!looksLikePanel)
                 continue;
 
-            if (target.rect.width < minimumPanelSize.x ||
-                target.rect.height < minimumPanelSize.y)
-            {
-                continue;
-            }
-
             CreateCloudsForTarget(
                 target,
                 target
@@ -211,12 +279,12 @@ public class UICloudSpawner : MonoBehaviour
 
             if (hidePanelBackground)
             {
-                // Alpha instead of disabling, so it still blocks clicks
                 Color color = image.color;
                 color.a = 0f;
                 image.color = color;
             }
         }
+       
     }
 
 
@@ -269,16 +337,10 @@ public class UICloudSpawner : MonoBehaviour
     // -------------------------------------------------------
 
     private void CreateCloudsForTarget(
-        RectTransform target,
-        RectTransform sortingTarget)
+    RectTransform target,
+    RectTransform sortingTarget)
     {
-        if (target == null || sortingTarget == null)
-            return;
-
-        RectTransform parent =
-            sortingTarget.parent as RectTransform;
-
-        if (parent == null)
+        if (target == null || cloudLayer == null)
             return;
 
         GameObject cloudGroupObject =
@@ -288,19 +350,14 @@ public class UICloudSpawner : MonoBehaviour
                 typeof(LayoutElement)
             );
 
-        cloudGroupObject.GetComponent<LayoutElement>().ignoreLayout = true;
+        cloudGroupObject
+            .GetComponent<LayoutElement>()
+            .ignoreLayout = true;
 
         RectTransform cloudGroup =
             cloudGroupObject.GetComponent<RectTransform>();
 
-        cloudGroup.SetParent(
-            parent,
-            false
-        );
-
-        // ------------------------------------------------
-        // PLACE CLOUD GROUP AT TARGET POSITION
-        // ------------------------------------------------
+        cloudGroup.SetParent(cloudLayer, false);
 
         cloudGroup.anchorMin =
             new Vector2(0.5f, 0.5f);
@@ -311,16 +368,21 @@ public class UICloudSpawner : MonoBehaviour
         cloudGroup.pivot =
             new Vector2(0.5f, 0.5f);
 
+        Bounds bounds =
+            RectTransformUtility.CalculateRelativeRectTransformBounds(
+                cloudLayer,
+                target
+            );
+
+        cloudGroup.localPosition =
+            new Vector3(
+                bounds.center.x,
+                bounds.center.y,
+                0f
+            );
+
         cloudGroup.sizeDelta =
-            target.rect.size;
-
-        cloudGroup.position =
-            target.TransformPoint(target.rect.center);
-
-        // Clouds behind panel/button
-        cloudGroup.SetSiblingIndex(
-            sortingTarget.GetSiblingIndex()
-        );
+            bounds.size;
 
         CloudDecoration decoration =
             new CloudDecoration
@@ -335,6 +397,46 @@ public class UICloudSpawner : MonoBehaviour
         SpawnClouds(cloudGroup);
     }
 
+
+
+
+    // -------------------------------------------------------
+    // CORRECT UI POSITION
+    // -------------------------------------------------------
+
+    private void UpdateCloudGroupPosition(
+        CloudDecoration decoration)
+    {
+        RectTransform parent =
+            decoration.cloudGroup.parent as RectTransform;
+
+        if (parent == null)
+            return;
+
+        Bounds bounds =
+            RectTransformUtility.CalculateRelativeRectTransformBounds(
+                parent,
+                decoration.target
+            );
+
+        decoration.cloudGroup.localPosition =
+            new Vector3(
+                bounds.center.x,
+                bounds.center.y,
+                0f
+            );
+
+        decoration.cloudGroup.sizeDelta =
+            new Vector2(
+                bounds.size.x,
+                bounds.size.y
+            );
+    }
+
+
+    // -------------------------------------------------------
+    // CLOUD COUNT
+    // -------------------------------------------------------
 
     // -------------------------------------------------------
     // PLACEMENT
@@ -355,7 +457,6 @@ public class UICloudSpawner : MonoBehaviour
         SpawnEdgeClouds(cloudGroup, size, edgePuff);
         SpawnFillClouds(cloudGroup, size, edgePuff, fillPuff);
     }
-
 
     private void SpawnEdgeClouds(
         RectTransform cloudGroup,
@@ -382,7 +483,7 @@ public class UICloudSpawner : MonoBehaviour
 
             // Sides 0 and 2 are horizontal, where clouds are wider
             float step =
-                puff * edgeSpacing * (side % 2 == 0 ? cloudStretch : 1f);
+                puff * edgeSpacing * (side % 2 == 0 ? cloudAspectRatio : 1f);
 
             int count =
                 Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(from, to) / step));
@@ -415,23 +516,23 @@ public class UICloudSpawner : MonoBehaviour
 
 
     private void SpawnFillClouds(
-        RectTransform cloudGroup,
-        Vector2 size,
-        float edgePuff,
-        float fillPuff)
+         RectTransform cloudGroup,
+         Vector2 size,
+         float edgePuff,
+         float fillPuff)
     {
         // Keeps the fill from reaching far past the edge and hiding the bumps
         float overhang = edgePuff * 0.2f;
 
         float areaWidth =
-            Mathf.Max(0f, size.x - fillPuff * cloudStretch + overhang * 2f);
+            Mathf.Max(0f, size.x - fillPuff * cloudAspectRatio + overhang * 2f);
 
         float areaHeight =
             Mathf.Max(0f, size.y - fillPuff + overhang * 2f);
 
         // Spacing below the cloud size, so neighbours overlap without gaps
         int columns =
-            Mathf.CeilToInt(areaWidth / (fillPuff * cloudStretch * 0.6f)) + 1;
+            Mathf.CeilToInt(areaWidth / (fillPuff * cloudAspectRatio * 0.6f)) + 1;
 
         int rows =
             Mathf.CeilToInt(areaHeight / (fillPuff * 0.6f)) + 1;
@@ -505,7 +606,7 @@ public class UICloudSpawner : MonoBehaviour
         float height = visibleHeight / visibleFraction;
 
         cloudRect.sizeDelta =
-            new Vector2(height * cloudStretch, height);
+            new Vector2(height * cloudAspectRatio, height);
 
         RawImage image =
             cloud.GetComponent<RawImage>();
@@ -534,5 +635,18 @@ public class UICloudSpawner : MonoBehaviour
         {
             Destroy(material);
         }
+    }
+
+    private bool HasResolutionChanged()
+    {
+        if (Screen.width == lastScreenWidth && Screen.height == lastScreenHeight)
+        {
+            return false;
+        }
+
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
+
+        return true;
     }
 }

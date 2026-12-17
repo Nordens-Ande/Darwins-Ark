@@ -1,8 +1,12 @@
+using System.Diagnostics;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class SeedEntryUI : MonoBehaviour
+public class SeedEntryUI : MonoBehaviour,
+    IPointerEnterHandler,
+    IPointerExitHandler
 {
     [SerializeField] private Image icon;
     [SerializeField] private TMP_Text nameText;
@@ -11,27 +15,40 @@ public class SeedEntryUI : MonoBehaviour
     public void Setup(
         InventorySlot slot)
     {
+        // Hide text by default
+        nameText.gameObject.SetActive(false);
+
         icon.sprite = slot.seed.Icon;
 
         amountText.text =
             "x" + slot.count;
 
-        if (slot.mutation == null)
+        if (!slot.seed.IsMutated || slot.seed.Mutations == null || slot.seed.Mutations.Count == 0)
         {
             nameText.text =
                 "Normal " + slot.seed.SeedName;
 
             icon.color = Color.white;
+
+            return;
         }
         else
         {
-            nameText.text =
-                slot.mutation.MutationName
-                + " "
-                + slot.seed.SeedName;
+            SO_PlantMutations mutation = slot.seed.Mutations[0];
 
-            icon.color =
-                slot.mutation.Color;
+            nameText.text = mutation.name + " " + slot.seed.SeedName;
+
+            icon.color = mutation.Color;
         }
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        nameText.gameObject.SetActive(true);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        nameText.gameObject.SetActive(false);
     }
 }

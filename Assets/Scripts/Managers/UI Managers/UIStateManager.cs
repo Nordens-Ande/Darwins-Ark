@@ -17,6 +17,7 @@ public class UIStateManager : SingletonManager<UIStateManager>
     [SerializeField] private GameObject normalUI;
     [SerializeField] private GameObject terraformButton;
     [SerializeField] private GameObject terraformUI;
+    [SerializeField] private GameObject deityUI;
     [SerializeField] private TileSelectionManager tileSelectionManager;
 
     private bool isTerraforming = false;
@@ -32,6 +33,7 @@ public class UIStateManager : SingletonManager<UIStateManager>
 
         normalUI.SetActive(true);
         terraformUI.SetActive(false);
+        deityUI.SetActive(false);
 
         gameManager.OnGameModeChanged += HandleModeChanged;
     }
@@ -47,6 +49,7 @@ public class UIStateManager : SingletonManager<UIStateManager>
         {
             normalUI.SetActive(true);
             terraformUI.SetActive(false);
+            deityUI.SetActive(false);
             SetTerraformButton(true);
             //disable other ui
         }
@@ -54,6 +57,7 @@ public class UIStateManager : SingletonManager<UIStateManager>
         {
             normalUI.SetActive(true);
             terraformUI.SetActive(false);
+            deityUI.SetActive(false);
             SetTerraformButton(false);
         }
     }
@@ -64,6 +68,7 @@ public class UIStateManager : SingletonManager<UIStateManager>
 
         normalUI.SetActive(false);
         terraformUI.SetActive(true);
+        deityUI.SetActive(false);
 
         Debug.Log("Entered Terraform Mode");
 
@@ -110,12 +115,8 @@ public class UIStateManager : SingletonManager<UIStateManager>
             
         //set to wind ui
         normalUI.SetActive(false);
+        deityUI.SetActive(true);
         gameManager.ChangeMode(gameObject, GameMode.Wind);
-    }
-
-    public void ExitWindMode()// for exit button maybe?
-    {
-        gameManager.ChangeMode(gameObject, GameMode.Game);
     }
 
     public void EnterLightningMode()
@@ -131,12 +132,8 @@ public class UIStateManager : SingletonManager<UIStateManager>
             
         //set to Lightning ui
         normalUI.SetActive(false);
+        deityUI.SetActive(true);
         gameManager.ChangeMode(gameObject, GameMode.Lightning);
-    }
-
-    public void ExitLightningMode()// for exit button maybe?
-    {
-        gameManager.ChangeMode(gameObject, GameMode.Game);
     }
 
     public void EnterRainMode()
@@ -152,12 +149,13 @@ public class UIStateManager : SingletonManager<UIStateManager>
         
         //set to rain ui
         normalUI.SetActive(false);
+        deityUI.SetActive(true);
         gameManager.ChangeMode(gameObject, GameMode.Rain);
     }
 
-    public void ExitRainMode() // for exit button maybe?
-    {
-        gameManager.ChangeMode(gameObject, GameMode.Game);
+    public void ExitDeityMode()
+    { 
+        gameManager.ChangeMode(gameObject, gameManager.PreviousMode);
     }
 
     public bool IsTerraforming()

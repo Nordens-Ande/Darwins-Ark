@@ -50,6 +50,6 @@ public class SO_PlantMutations : ScriptableObject
     public float IsFarFromWaterRange
     {
         get => isFarFromWaterRange;
-        set => IsFarFromWaterRange = value;
+        set => isFarFromWaterRange = value;
     }
 }
