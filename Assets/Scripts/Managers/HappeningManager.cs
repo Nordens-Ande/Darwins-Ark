@@ -508,7 +508,7 @@ public class BirdAttack : Happening
             for(int i = 0; i < birdAmount; i++) 
             {
                 Vector3 randomPos = new Vector3(startPos.x + UnityEngine.Random.Range(-5, 5), startPos.y, startPos.z + UnityEngine.Random.Range(-5, 5));
-                GameObject bird = UnityEngine.Object.Instantiate(birdPrefab, randomPos, Quaternion.identity);
+                GameObject bird = UnityEngine.Object.Instantiate(birdPrefab, randomPos, birdPrefab.transform.rotation);
                 birdList.Add(bird);
             }
             started = true;
