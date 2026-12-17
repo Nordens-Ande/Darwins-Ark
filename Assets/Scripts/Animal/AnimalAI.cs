@@ -1,6 +1,7 @@
 using Assets.Enums.GameTransitions;
 using Assets.Scripts.Environment;
 using Assets.Scripts.Managers;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Drawing;
@@ -158,6 +159,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     //Deity
     private int lightningHitCount = 0;
+
+    public event Action<AnimalLeaveEventData> OnAnimalLeaveIsland;
 
     //Properties
     public Transform Transform => transform;
@@ -538,7 +541,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             //Might be better to have this as a standalone method that updates everytime the island does, right now this updates every time the animal chooses a new path
             List<Vector2Int> tileList = new List<Vector2Int>();
             tileList = GetAllTileOfType(TileType.Grass);
-            int randomPos = Random.Range(0, tileList.Count);
+            int randomPos = UnityEngine.Random.Range(0, tileList.Count);
             Vector2Int choosenPosition = tileList[randomPos];
             Tile choosenTile = tileManager.GetTile(choosenPosition);
             Vector3 point = new Vector3(choosenTile.Position.x, choosenTile.Position.y + transform.localScale.y / 2, choosenTile.Position.z);
@@ -559,7 +562,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             //Might be better to have this as a standalone method that updates everytime the island does, right now this updates every time the animal chooses a new path
             List<Vector2Int> tileList = new List<Vector2Int>();
             tileList = GetAllTileOfType(TileType.Beach);
-            int randomPos = Random.Range(0, tileList.Count);
+            int randomPos = UnityEngine.Random.Range(0, tileList.Count);
             Vector2Int choosenPosition = tileList[randomPos];
             Tile choosenTile = tileManager.GetTile(choosenPosition);
             Vector3 point = new Vector3(choosenTile.Position.x, choosenTile.Position.y + transform.localScale.y / 2, choosenTile.Position.z);
@@ -917,6 +920,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 pathStage = 0;
                 activePathTarget = activePath[pathStage].Position;
                 hasSetPath = true;
+                OnAnimalLeaveIsland?.Invoke(new AnimalLeaveEventData(this));
             }
             else
             {
@@ -1270,7 +1274,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         }
         if (potentialMates.Count > 0) 
         { 
-            int randomMate = Random.Range(0, potentialMates.Count);
+            int randomMate = UnityEngine.Random.Range(0, potentialMates.Count);
             AnimalAI assignedMate = potentialMates[randomMate];
             AssignMate(assignedMate);
         }
