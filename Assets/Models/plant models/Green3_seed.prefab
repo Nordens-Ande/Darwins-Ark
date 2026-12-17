@@ -60,6 +60,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -8076298247594799943, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.016
+      objectReference: {fileID: 0}
+    - target: {fileID: -7748359622311734981, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.015999993
+      objectReference: {fileID: 0}
+    - target: {fileID: -6630120156776364488, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.015999978
+      objectReference: {fileID: 0}
+    - target: {fileID: -4855008258543509180, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.016
+      objectReference: {fileID: 0}
+    - target: {fileID: -403339540828075977, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.016
+      objectReference: {fileID: 0}
+    - target: {fileID: -152069005030616015, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.016
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
       propertyPath: m_Name
       value: Green3_seed
@@ -67,6 +91,22 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2067122334878016638, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.015999999
+      objectReference: {fileID: 0}
+    - target: {fileID: 3528346568627445623, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.016
+      objectReference: {fileID: 0}
+    - target: {fileID: 3639103123644693219, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.016
+      objectReference: {fileID: 0}
+    - target: {fileID: 8483012619007045138, guid: 915dbb1c568f31f4e8477b1ca0b581da, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.016
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
