@@ -12,6 +12,7 @@ public class SeedDropdownUI : MonoBehaviour
     [SerializeField] private GameObject seedEntryPrefab;
 
     [SerializeField] private Button headerButton;
+    [SerializeField] private UICloudSpawner cloudSpawner;
 
     private static SeedDropdownUI currentlyOpen;
 
@@ -64,6 +65,20 @@ public class SeedDropdownUI : MonoBehaviour
         if(dropdownContent != null)
         {
             dropdownContent.SetActive(true);
+        }
+
+        Canvas.ForceUpdateCanvases();
+
+        if (dropdownParent is RectTransform rect)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+        }
+
+        Canvas.ForceUpdateCanvases();
+
+        if (cloudSpawner != null)
+        {
+            cloudSpawner.RequestRegenerate();
         }
     }
 
