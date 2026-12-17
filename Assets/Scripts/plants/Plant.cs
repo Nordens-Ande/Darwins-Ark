@@ -62,6 +62,9 @@ public class Plant : MonoBehaviour
 
     BiomeManager biomeManager;
 
+    // the seed this plant came from, this is what the player gets when an animal eats the plant
+    public Seed SourceSeed { get; set; }
+
     private GameObject currentModelInstance; // this is the model currently used for the plant
     public Tile CurrentTile => currentTile; // this is the tile that the plant is currently on
 

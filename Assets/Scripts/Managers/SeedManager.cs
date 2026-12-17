@@ -67,6 +67,30 @@ public class SeedManager : SingletonManager<SeedManager>
     }
 
 
+    // returns the seed that grows into this plant prefab, or null if there is none
+    public Seed GetSeedForPlant(Plant plantPrefab)
+    {
+        if (plantPrefab == null || allSeeds == null) return null;
+
+        // go through all seeds and return the first one that grows into this plant
+        foreach (Seed seed in allSeeds)
+        {
+            if (seed == null)
+            {
+                continue;
+            }
+
+            if (seed.plantPrefab == plantPrefab)
+            {
+                return seed;
+            }
+        }
+
+        // no seed grows into this plant
+        return null;
+    }
+
+
     // Getter
     public List<Seed> AllSeeds => allSeeds;
 }

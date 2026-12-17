@@ -884,7 +884,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         Poop poop = poopObj.GetComponent<Poop>();
         if(poop != null) 
         {
-            poop.EatenPlant = plant;
+            poop.EatenSeed = plant.SourceSeed; // we take the seed now, the plant is destroyed right after this
             poop.ShouldMutate = isMutated;
         }
         return;

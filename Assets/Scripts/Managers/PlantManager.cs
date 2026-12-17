@@ -330,7 +330,7 @@ public class PlantManager : SingletonManager<PlantManager>
 
 
 
-    public Plant SpawnPlantOnThisTile(Plant prefab, Tile tile, float CustomGrowSpeed = 1.0f)
+    public Plant SpawnPlantOnThisTile(Plant prefab, Tile tile, float CustomGrowSpeed = 1.0f, Seed seed = null)
     {
         if (prefab == null || tile == null) return null;
 
@@ -358,6 +358,10 @@ public class PlantManager : SingletonManager<PlantManager>
 
         // create a new plant on the tile
         Plant newPlant = Instantiate(prefab, spawnPos, Quaternion.identity, transform);
+
+        // remember which seed this plant came from, if none was given we look it up from the prefab
+        if (seed == null && SeedManager.Instance != null) seed = SeedManager.Instance.GetSeedForPlant(prefab);
+        newPlant.SourceSeed = seed;
 
         // if we want to randomize y rotation so the plants dont all look the same
         if (useRandomPlantRotation)

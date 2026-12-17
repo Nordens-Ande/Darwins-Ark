@@ -6,7 +6,7 @@ public class Poop : MonoBehaviour
     Seed seed;
     private bool shouldMutate;
     MutationManager mutationManager = MutationManager.Instance;
-    private Plant eatenPlant; 
+    private Seed eatenSeed;
 
     public bool ShouldMutate 
     { 
@@ -14,10 +14,10 @@ public class Poop : MonoBehaviour
         set => shouldMutate = value;
     }
 
-    public Plant EatenPlant 
+    public Seed EatenSeed
     {
-        get => eatenPlant;
-        set => eatenPlant = value;
+        get => eatenSeed;
+        set => eatenSeed = value;
     }
 
     private void Start()
@@ -25,10 +25,11 @@ public class Poop : MonoBehaviour
         PickUpPoop();
     }
 
-    //Method that can be called in the UI for picking up random seed and adding it to the inventory
+    //Adds the seed of the eaten plant to the inventory, or a random seed if the plant had none
     public void PickUpPoop() 
     {
-        seed = SeedManager.Instance.GetRandomSeed();
+        // If the animal ate a plant, use that seed, otherwise get a random seed
+        seed = eatenSeed != null ? eatenSeed : SeedManager.Instance.GetRandomSeed(); 
         if (seed != null) 
         {
             if (shouldMutate) 
