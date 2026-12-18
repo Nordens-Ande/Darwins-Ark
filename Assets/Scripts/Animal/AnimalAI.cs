@@ -1115,6 +1115,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             PathfindingWalk();
             return;
         }
+
+
         Vector3 failsafe = walkPoint;
 
         if (currentBossPosition != bossPosition || nearestBoss == null)
@@ -1526,7 +1528,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         {
             icon.SetAnimalIcon(AnimalIconType.leaving);
         }
-        else if (bossThreat > 1)
+        else if (ActiveBosses)
         {
             icon.SetAnimalIcon(AnimalIconType.angry);
         }
