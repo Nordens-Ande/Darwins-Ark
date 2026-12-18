@@ -38,6 +38,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     [SerializeField] private float MutationRate = 1;
     [SerializeField, ReadOnly] private float currentMutationValue = 0;
     [SerializeField] private float MutationMax = 60;
+    private AnimalIcon icon;
     //[SerializeField] private float Defence = 1; //Do nothing at the moment
 
 
@@ -341,6 +342,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         BossThreat = 0;
         matingSeason = 0;
         MutationMax = 60;
+
+        icon = gameObject.GetComponentInChildren<AnimalIcon>();
+
         //pathFinder = new PathFinding();
         activePath = new List<Tile>();
         pathFinder = new PathFinding();
@@ -417,6 +421,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     {
         if (!unloaded) return;
 
+        if (icon != null)
+        {
+            icon.CanStart = true;
+        }
+
         if (gameManager.CurrentState == GameState.Playing && gameManager.CurrentMode != GameMode.Terraform) 
         {
             if (utilityBrain == null)
@@ -426,6 +435,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             }
             utilityBrain.DecisionProcess();
             ClockCycleDeteriation();
+        }
+
+        if (icon != null)
+        {
+            SetCurrentIcon();
         }
     }
 
@@ -1500,6 +1514,42 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         //    }
         //    HasPopupBubble= false;
         //}
+    }
+
+    void SetCurrentIcon()
+    {
+        if (icon == null)
+        {
+            Debug.Log("Cant find icon holder");
+        }
+        if (Happiness < 20)
+        {
+            icon.SetAnimalIcon(AnimalIconType.leaving);
+        }
+        else if (bossThreat > 1)
+        {
+            icon.SetAnimalIcon(AnimalIconType.angry);
+        }
+        else if (hunger > 50)
+        {
+            icon.SetAnimalIcon(AnimalIconType.hungry);
+        }
+        else if (matingSeason > 69)
+        {
+            icon.SetAnimalIcon(AnimalIconType.mating);
+        }
+        else if (tired > 60)
+        {
+            icon.SetAnimalIcon(AnimalIconType.sleeping);
+        }
+        else if (Happiness > 70)
+        {
+            icon.SetAnimalIcon(AnimalIconType.happy);
+        }
+        else
+        {
+            icon.SetAnimalIcon(AnimalIconType.happy);
+        }
     }
 
     string GetCurrentState() 
