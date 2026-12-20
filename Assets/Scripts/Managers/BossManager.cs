@@ -288,9 +288,9 @@ public class BossManager : SingletonManager<BossManager>
             bossWeights[boss.Key] = Mathf.Pow(boss.Value, scoreExponent);
         }
 
-        Debug.Log("concrete maker weight " + bossWeights[BossTypes.ConcreteMaker] + "  BossManager.DecideNextBossWave()");
-        Debug.Log("plant attacker weight " + bossWeights[BossTypes.PlantAttacker] + "  BossManager.DecideNextBossWave()");
-        Debug.Log("animal attacker weight " + bossWeights[BossTypes.AnimalAttacker] + "  BossManager.DecideNextBossWave()");
+        //Debug.Log("concrete maker weight " + bossWeights[BossTypes.ConcreteMaker] + "  BossManager.DecideNextBossWave()");
+        //Debug.Log("plant attacker weight " + bossWeights[BossTypes.PlantAttacker] + "  BossManager.DecideNextBossWave()");
+        //Debug.Log("animal attacker weight " + bossWeights[BossTypes.AnimalAttacker] + "  BossManager.DecideNextBossWave()");
 
         float totalWeight = bossWeights.Values.Sum();
 
