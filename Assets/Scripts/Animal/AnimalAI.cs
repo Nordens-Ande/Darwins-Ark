@@ -404,6 +404,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         BossHealth bossHealth = data.Boss.gameObject.GetComponent<BossHealth>();
         bossHealth.OnBossDeath += BossDied;
         activeBosses.Add(data.Boss);
+        //Debug.Log("boss spawned: count: " + activeBosses.Count);
     }
 
     public void BossDied(BossDeathEventData data)
@@ -411,6 +412,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         data.Boss.OnBossDeath -= BossDied;
         Boss boss = data.Boss.gameObject.GetComponent<Boss>();
         activeBosses.Remove(boss);
+        //Debug.Log("boss died: count: " + activeBosses.Count);
     }
 
     void Update()
@@ -1598,6 +1600,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         {
             Happiness = 0;
             isLeaving = true;
+            OnAnimalLeaveIsland?.Invoke(new AnimalLeaveEventData(this));
         }
     }
 
