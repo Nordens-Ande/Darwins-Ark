@@ -39,7 +39,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     [SerializeField, ReadOnly] private float currentMutationValue = 0;
     [SerializeField] private float MutationMax = 60;
     private AnimalIcon icon;
-    //[SerializeField] private float Defence = 1; //Do nothing at the moment
 
 
     [Header("Timers")]
@@ -72,7 +71,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     [Header("DebugMode")]
     [SerializeField] private bool TestMutation = false;
-    //[SerializeField] GameObject popupUI;
 
     //Manager instances 
     private TileManager tileManager;
@@ -313,7 +311,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     void Start()
     {
-        //canvas = FindAnyObjectByType<Canvas>();
         canvas = GameObject.Find("Canvas").GetComponent<Canvas>();
         MutationRate = 10;
         walkSpeed = 0.75f;
@@ -345,11 +342,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
         icon = gameObject.GetComponentInChildren<AnimalIcon>();
 
-        //pathFinder = new PathFinding();
         activePath = new List<Tile>();
         pathFinder = new PathFinding();
 
-        // Now we listen for the terraform event as well, this is only called once. And we should only listen for ChunksCleaned while we are fighting the boss
         tileManager.ChunksCleaned += IslandIsTerraformed;
         terraformManager.ChunksModified += IslandIsTerraformed;
         
@@ -391,7 +386,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         biomeManger.OnBiomeChange -= ResetValuesOnBiomeChange;
         if (happeningsManager != null)
             happeningsManager.OnEarthQuake -= IslandIsTerraformed;
-        //selectionManager.OnSelectionClick += DestroyCurrentPopUp;
     }
 
     public bool Unload(Tile beachTile)
@@ -404,7 +398,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     public void BossSpawned(BossSpawnedEventData data)
     {
-        //Debug.Log("boss spawned");
         BossHealth bossHealth = data.Boss.gameObject.GetComponent<BossHealth>();
         bossHealth.OnBossDeath += BossDied;
         activeBosses.Add(data.Boss);
@@ -451,7 +444,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         procreateAction = () => { Procreate(); };
         leaveIslandAction = () => { LeaveIsland(); };
         searchForFoodAction = () => { SearchForFood(); };
-        //walkAroundAction = () => { WalkAround(); };
         walkAroundAction = () => { PathfindingWalk(); };
         sleepAction = () => {Sleep(); };
 
@@ -550,9 +542,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     {
         if (tileManager.islandChunks.Count > 0)
         {
-            //New solution that takes in all possible grasspaths, instead of having to rekursion find another walkpoint
-            //Now the issue seems to be fixed 
-            //Might be better to have this as a standalone method that updates everytime the island does, right now this updates every time the animal chooses a new path
             List<Vector2Int> tileList = new List<Vector2Int>();
             tileList = GetAllTileOfType(TileType.Grass);
             int randomPos = UnityEngine.Random.Range(0, tileList.Count);
@@ -571,9 +560,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     {
         if (tileManager.islandChunks.Count > 0)
         {
-            //New solution that takes in all possible grasspaths, instead of having to rekursion find another walkpoint
-            //Now the issue seems to be fixed 
-            //Might be better to have this as a standalone method that updates everytime the island does, right now this updates every time the animal chooses a new path
             List<Vector2Int> tileList = new List<Vector2Int>();
             tileList = GetAllTileOfType(TileType.Beach);
             int randomPos = UnityEngine.Random.Range(0, tileList.Count);
@@ -618,7 +604,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             activePath = PathfindingMovement(walkPoint);
             if(activePath != null) 
             {
-                //Debug.Log("AnimalAi=>IslandIsTerraformed: Registrerd the terraform change");
                 pathStage = 0;
                 activePathTarget = activePath[pathStage].Position;
                 PathfindingWalk();
@@ -720,13 +705,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             }
             else 
             {
-                ////float seperationPower = 0.2f;
-                //float seperationPower = 0.2f;
-                ////Needs improvement but works
-                //Vector3 seperationDir = (transform.position - hit.transform.position).normalized;
-                //transform.position += (transform.right * seperationPower + seperationDir) * Time.deltaTime;
-                //hit.transform.position += (-hit.transform.right * seperationPower - seperationDir) * Time.deltaTime;
-
                 //New seperation
                 float seperationPower = 0.01f;
                 Vector3 seperationDir = (transform.position - hit.transform.position).normalized;
@@ -943,7 +921,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 pathStage = 0;
                 activePathTarget = activePath[pathStage].Position;
                 hasSetPath = true;
-                //OnAnimalLeaveIsland?.Invoke(new AnimalLeaveEventData(this));
             }
             else
             {
@@ -991,21 +968,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 AnimalWalkMoveTowards(activePathTarget, walkSpeed);
             }
         }
-
-        //Old leave method without pathfinding
-        //if (!hasSetExit)
-        //{
-
-        //    vfxManager.UnSubscribe_StopContiniousPlay(this.gameObject);
-        //    leaveVec = new Vector3(0.1f + Random.Range(-1, 1), 0, 0.1f + Random.Range(-1, 1));
-        //    hasSetExit = true;
-        //}
-
-        //AnimalWalkInDirection(leaveVec.normalized);
-        //if (tileManager.GetTile(transform.position) == null) //When outside tilemap it will destroy
-        //{
-        //    shouldBeDestroyed = true;
-        //}
     }
 
 
@@ -1206,13 +1168,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             hasSetPath = false;
             AnimalWalkMoveTowards(activePathTarget, runSpeed);
         }
-        //else
-        //{
-        //    if (activePath[pathStage] != null && hasSetBossPath && !WillCollideWithNeighbour())
-        //    {
-        //        AnimalWalkMoveTowards(activePathTarget, runSpeed);
-        //    }
-        //}
     }
 
     //DeityLogic
@@ -1439,23 +1394,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         }
     }
 
-    //Checks which speed that should be applied for movement
-    //float ActiveSpeed(Tile tile) 
-    //{
-    //    if(bossThreat >= 1) 
-    //    {
-    //        return runSpeed;
-    //    }
-    //    else if (tile.Type == TileType.Lake) 
-    //    {
-    //        return waterSpeed;
-    //    }
-    //    else 
-    //    {
-    //        return walkSpeed;
-    //    }
-    //}
-
     public void AnimalWalkInDirection(Vector3 direction) 
     {
         transform.rotation = Quaternion.LookRotation(direction);
@@ -1508,14 +1446,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 StartCoroutine(PopRemove(bubble));
             }
         }
-        //else if (HasPopupBubble)
-        //{
-        //    foreach(var bubble in popupBubbles) 
-        //    { 
-        //        Destroy(bubble);
-        //    }
-        //    HasPopupBubble= false;
-        //}
     }
 
     void SetCurrentIcon()
@@ -1681,7 +1611,17 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     public void InvokeMutation() 
     { 
-        hasMutated = true;
+        if(CurrencyManager.Instance.DnaPoints >= 100) 
+        {
+            hasMutated = true;
+            CurrencyManager.Instance.SpendDnaPoints(100);
+            UIMessageManager.Instance.ShowMessage("Animal is mutating", 3);
+
+        }
+        else 
+        {
+            UIMessageManager.Instance.ShowMessage("Not enough DNA points", 3);
+        }
     }
 
     public void NewInitialValue(float walkSpeed, float runSpeed, float damage, float health, float 
