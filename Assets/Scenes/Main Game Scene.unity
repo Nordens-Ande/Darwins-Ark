@@ -901,6 +901,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1002044256}
     - target: {fileID: 1623426267153610148, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
+      propertyPath: bossButton
+      value: 
+      objectReference: {fileID: 1567592250}
+    - target: {fileID: 1623426267153610148, guid: c10ebdafd916ec546875c1b285015a12, type: 3}
       propertyPath: terraformUI
       value: 
       objectReference: {fileID: 1776771523}
@@ -1746,6 +1750,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2029357347}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1567592250 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5293417260561331015, guid: c28093db3f3fc164c817751265095100, type: 3}
+  m_PrefabInstance: {fileID: 577010345}
+  m_PrefabAsset: {fileID: 0}
 --- !u!224 &1621818676 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5842827387484725755, guid: c28093db3f3fc164c817751265095100, type: 3}

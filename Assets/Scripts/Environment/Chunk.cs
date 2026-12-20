@@ -169,6 +169,12 @@ namespace Assets.Scripts.Environment
         public Tile GetTile(Vector2Int positionXZ, Space space = Space.World) => GetTile(positionXZ.x, positionXZ.y, space);
 
 
+        public Vector2Int GetMiddleTile()
+        {
+            return new Vector2Int(Mathf.RoundToInt(position.x + size * 0.5f), Mathf.RoundToInt(position.y + size * 0.5f));
+        }
+
+
         public void InitializeTileHashsets()
         {
             foreach (TileType tileType in Enum.GetValues(typeof(TileType)))

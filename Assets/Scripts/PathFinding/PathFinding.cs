@@ -5,6 +5,9 @@ using Assets.Scripts.Environment;
 using Unity.VisualScripting;
 using System.Linq;
 using UnityEngine.Assemblies;
+using static System.TimeZoneInfo;
+using UnityEditor.Search;
+using System.IO;
 
 public class PathFinding
 {
@@ -35,9 +38,10 @@ public class PathFinding
         }
     }
 
-    TileManager tileManager = TileManager.Instance;
+    private TileManager tileManager;
+    private IslandNoise islandNoise;
 
-    Vector2Int[] directions =
+    private Vector2Int[] directions =
     {
         new Vector2Int(1, 1),
         new Vector2Int(1, 0),
@@ -48,6 +52,17 @@ public class PathFinding
         new Vector2Int(0, -1),
         new Vector2Int(1, -1),
     };
+
+    private float distanceThreshold; // the distance from the target where the boat would transition from chunk to tile based node creation
+    private int chunkSize; // size of a chunk
+
+    public PathFinding()
+    {
+        tileManager = TileManager.Instance;
+
+        chunkSize = tileManager.ChunkSize;
+        distanceThreshold = chunkSize * 2; // hmm, test and configure
+    }
 
     Vector2Int TileToVector2Int(Tile tile)
     {
@@ -266,11 +281,84 @@ public class PathFinding
         return BuildPath(targetTile, startTile, tileNodes);
     }
 
-    public List<Tile> GetPathAStarWithOcean(Tile startTile, Tile targetTile, Func<Tile, bool> traversable, float maxHeightDifference, int maxIterations) // basically the same now with the change of node initialization
+
+
+
+
+
+    public List<Tile> GetPathAStarForBoat(Tile startTile, Tile targetTile, Func<Tile, bool> traversable)
+    {
+        //Debug.Log("targettile: " + targetTile.Position);
+        //Debug.Log("starttile: " + startTile.Position);
+        var coarseResult = BoatPathChunk(startTile, targetTile, traversable);
+        Dictionary<Vector2Int, TileNodeAStar> coarseNodes = coarseResult.Item1;
+        Tile transitionTile = coarseResult.Item2;
+
+        //if (coarseNodes != null) Debug.Log("coarse path success, path count = " + coarseNodes.Count);
+
+        if (transitionTile == null)
+        {
+            Debug.Log("transition tile null");
+            return null;
+        }
+        //Debug.Log("starting fine pathfinding");
+        Dictionary<Vector2Int, TileNodeAStar> fineNodes = BoatPathTile(transitionTile, targetTile, traversable);
+
+        //if (fineNodes == null) Debug.Log("fine path failed");
+        //if (fineNodes != null) Debug.Log("fine path success");
+        if (fineNodes == null) return null;
+
+        Vector2Int coarseStartPos = tileManager.GetChunk(startTile.Position).GetMiddleTile();
+       
+        List<Tile> coarsePath = BuildPath(transitionTile, tileManager.GetTile(coarseStartPos), coarseNodes);
+
+        for (int i = coarsePath.Count - 1; i >= 0; i--)
+        {
+            if (i == 0)
+            {
+                coarsePath.RemoveAt(i);
+                continue;
+            }
+
+            if (i % 2 != 0)
+            {
+                coarsePath.RemoveAt(i);
+            }
+        }
+
+        //Debug.Log("coarsePath count : " + coarsePath.Count);
+
+        List<Tile> finePath = BuildPath(targetTile, transitionTile, fineNodes);
+        //Debug.Log("finePath count before smoothing: " + finePath.Count);
+        //simplify the path like previously done in boat (only for the finePath)
+        for (int i = finePath.Count - 1; i >= 0; i--)
+        {
+            if (i == 0)
+            {
+                finePath.RemoveAt(i);
+                continue;
+            }
+
+            if (i % 8 != 0)
+            {
+                finePath.RemoveAt(i);
+            }
+        }
+        //Debug.Log("finePath count after smoothing: " + finePath.Count);
+
+        //for(int i = 0; i < coarsePath.Count; i++)
+        //{
+        //    Debug.Log("coarse path: " + i + " " + coarsePath[i].Position);
+        //}
+        coarsePath.AddRange(finePath);
+
+        return coarsePath;
+    }
+
+    private (Dictionary<Vector2Int, TileNodeAStar>, Tile) BoatPathChunk(Tile startTile, Tile targetTile, Func<Tile, bool> traversable) // the coarser resolution / chunk based tilenodes
     {
         if (tileManager == null) tileManager = TileManager.Instance;
 
-        //Debug.Log("astar initiated");
         Dictionary<Vector2Int, TileNodeAStar> tileNodes = new Dictionary<Vector2Int, TileNodeAStar>();
         SortedSet<Vector2Int> openSet = new SortedSet<Vector2Int>(
             Comparer<Vector2Int>.Create((a, b) =>
@@ -289,15 +377,96 @@ public class PathFinding
 
         HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
 
-        //foreach (Chunk chunk in tileManager.chunks)
-        //{
-        //    foreach (Tile tile in chunk.Tiles)
-        //    {
-        //        tileNodes[TileToVector2Int(tile)] = new TileNodeAStar();
-        //    }
-        //}
+        Vector2Int startTilePos = tileManager.GetChunk(startTile.Position).GetMiddleTile();
+        Vector2Int targetTilePos = TileToVector2Int(targetTile);
 
-        Vector2Int startTilePos = TileToVector2Int(startTile);
+        TileNodeAStar startNode = GetOrCreateNode(startTilePos, tileNodes);
+        startNode.g = 0;
+        startNode.h = DistanceToTargetTile(startTilePos, targetTilePos) / (chunkSize);
+        startNode.f = startNode.g + startNode.h;
+
+        openSet.Add(startTilePos);
+
+        Tile transitionTile = null;
+        while (openSet.Count > 0)
+        {
+            Vector2Int currentTilePos = openSet.Min;
+            Tile currentTile = tileManager.GetTile(currentTilePos);
+            //Debug.Log("current tile pos: " + currentTile.Position);
+            openSet.Remove(currentTilePos);
+            visited.Add(currentTilePos);
+
+            if (DistanceToTargetTile(currentTilePos, targetTilePos) < distanceThreshold)
+            {
+                //Debug.Log("coarse reached within the distance threashold");
+                transitionTile = currentTile;
+                break;
+            }
+
+            Chunk currentChunk = tileManager.GetChunk(currentTile.Position);
+            Vector2Int middleTilePos = currentChunk.GetMiddleTile();
+            foreach (Vector2Int direction in directions)
+            {
+                Vector2Int neighbourChunkPos = middleTilePos + (direction * (chunkSize));
+                Chunk chunk = tileManager.GetChunk(neighbourChunkPos);
+                if (chunk == null) continue;
+
+                Vector2Int neighbourPos = chunk.GetMiddleTile();
+                Tile tile = tileManager.GetTile(neighbourPos);
+
+                if (visited.Contains(neighbourPos))
+                {
+                    continue;
+                }
+
+                if(!traversable(tile))
+                {
+                    continue;
+                }
+
+                float movementCost = 1; //allow diagonal at no additional cost when at the chunk resolution
+
+                TileNodeAStar node = GetOrCreateNode(neighbourPos, tileNodes);
+                float g = GetOrCreateNode(currentTilePos, tileNodes).g + movementCost;
+                float h = DistanceToTargetTile(neighbourPos, targetTilePos) / (chunkSize);
+                float f = g + h;
+                if (g < node.g)
+                {
+                    openSet.Remove(neighbourPos);
+                    node.g = g;
+                    node.h = h;
+                    node.f = f;
+                    node.prevTile = currentTilePos;
+                    openSet.Add(neighbourPos);
+                }
+            }
+        }
+        return (tileNodes, transitionTile);
+    }
+
+    private Dictionary<Vector2Int, TileNodeAStar> BoatPathTile(Tile transitionTile, Tile targetTile, Func<Tile, bool> traversable) // the finer resolution / tile based tilenodes
+    {
+        if (tileManager == null) tileManager = TileManager.Instance;
+
+        Dictionary<Vector2Int, TileNodeAStar> tileNodes = new Dictionary<Vector2Int, TileNodeAStar>();
+        SortedSet<Vector2Int> openSet = new SortedSet<Vector2Int>(
+            Comparer<Vector2Int>.Create((a, b) =>
+            {
+                int comparison = tileNodes[a].f.CompareTo(tileNodes[b].f);
+                if (comparison == 0)
+                {
+                    comparison = a.x.CompareTo(b.x);
+
+                    if (comparison == 0)
+                        comparison = a.y.CompareTo(b.y);
+                }
+                return comparison;
+            })
+        );
+
+        HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
+
+        Vector2Int startTilePos = TileToVector2Int(transitionTile);
         Vector2Int targetTilePos = TileToVector2Int(targetTile);
 
         TileNodeAStar startNode = GetOrCreateNode(startTilePos, tileNodes);
@@ -308,16 +477,8 @@ public class PathFinding
         openSet.Add(startTilePos);
 
         bool foundTarget = false;
-        int iterations = 0;
         while (openSet.Count > 0)
         {
-            if (maxIterations != 0)
-            {
-                if (iterations >= maxIterations)
-                {
-                    return null;
-                }
-            }
             Vector2Int currentTilePos = openSet.Min;
             Tile currentTile = tileManager.GetTile(currentTilePos);
             openSet.Remove(currentTilePos);
@@ -329,7 +490,6 @@ public class PathFinding
                 break;
             }
 
-            //List<Vector2Int> neighbourTiles = GetNeighbours(currentTile);
             foreach (Vector2Int direction in directions)
             {
                 Vector2Int neighbourPos = currentTilePos + direction;
@@ -342,10 +502,7 @@ public class PathFinding
                 }
                 if (!traversable(tile))
                 {
-                    continue;
-                }
-                if (Mathf.Abs(currentTile.Position.y - tile.Position.y) > maxHeightDifference)
-                {
+                    //Debug.Log("fine path: untraversable");
                     continue;
                 }
 
@@ -354,25 +511,11 @@ public class PathFinding
                 //check if diagonal movement
                 if (direction.x != 0 && direction.y != 0)
                 {
-                    //make sure both of the orthogonal tiles are traversable aswell regarding height, prevents clipping the corner hopefully
-                    Tile tileXDir = tileManager.GetTile(currentTilePos.x + direction.x, currentTilePos.y);
-                    Tile tileZDir = tileManager.GetTile(currentTilePos.x, currentTilePos.y + direction.y);
-
-                    if (Mathf.Abs(currentTile.Position.y - tileXDir.Position.y) > maxHeightDifference) continue;
-                    if (Mathf.Abs(currentTile.Position.y - tileZDir.Position.y) > maxHeightDifference) continue;
-
                     movementCost = Mathf.Sqrt(2f);
                 }
                 else
                 {
                     movementCost = 1f;
-                }
-
-                //add additional cost to height difference movement
-                float heightDifference = Mathf.Abs(currentTile.Position.y - tile.Position.y);
-                if (heightDifference != 0f)
-                {
-                    movementCost += heightDifference / maxHeightDifference;
                 }
 
                 TileNodeAStar node = GetOrCreateNode(neighbourPos, tileNodes);
@@ -389,12 +532,16 @@ public class PathFinding
                     openSet.Add(neighbourPos);
                 }
             }
-            iterations++;
+
         }
         if (!foundTarget) return null;
 
-        return BuildPath(targetTile, startTile, tileNodes);
+        return tileNodes;
     }
+
+
+
+
 
     public List<Tile> GetPathDijkstra(Tile startTile, Tile targetTile, Func<Tile, bool> traversable, float maxHeightDifference)
     {

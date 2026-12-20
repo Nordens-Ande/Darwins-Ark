@@ -37,6 +37,7 @@ public class BossHealth : MonoBehaviour
 
         tileManager = TileManager.Instance;
 
+        isAlive = true;
         health = maxHealth;
     }
 
@@ -53,7 +54,9 @@ public class BossHealth : MonoBehaviour
     {
         health -= damage;
 
-        if (health < 0)
+        OnBossTakeDamage?.Invoke(new BossTakeDamageData(damage, health, maxHealth));
+
+        if (health <= 0)
         {
             if (awardDeity)
             {
@@ -69,6 +72,6 @@ public class BossHealth : MonoBehaviour
                 lightningDeityManager.OnLightningTriggered -= TakeLightningDamage;
             }
         }
-        OnBossTakeDamage?.Invoke(new BossTakeDamageData(damage, health, maxHealth));
+        
     }
 }

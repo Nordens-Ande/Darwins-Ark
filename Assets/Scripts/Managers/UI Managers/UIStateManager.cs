@@ -16,6 +16,7 @@ public class UIStateManager : SingletonManager<UIStateManager>
 
     [SerializeField] private GameObject normalUI;
     [SerializeField] private GameObject terraformButton;
+    [SerializeField] private GameObject bossButton;
     [SerializeField] private GameObject terraformUI;
     [SerializeField] private GameObject deityUI;
     [SerializeField] private TileSelectionManager tileSelectionManager;
@@ -43,6 +44,11 @@ public class UIStateManager : SingletonManager<UIStateManager>
         terraformButton.SetActive(value);
     }
 
+    public void SetBossButton(bool value)
+    {
+        bossButton.SetActive(value);
+    }
+
     private void HandleModeChanged(GameModeChangedData data)
     {
         if(data.NewValue == GameMode.Game)
@@ -51,6 +57,7 @@ public class UIStateManager : SingletonManager<UIStateManager>
             terraformUI.SetActive(false);
             deityUI.SetActive(false);
             SetTerraformButton(true);
+            SetBossButton(true);
             //disable other ui
         }
         if(data.NewValue == GameMode.Boss)
@@ -59,6 +66,7 @@ public class UIStateManager : SingletonManager<UIStateManager>
             terraformUI.SetActive(false);
             deityUI.SetActive(false);
             SetTerraformButton(false);
+            SetBossButton(false);
         }
     }
 

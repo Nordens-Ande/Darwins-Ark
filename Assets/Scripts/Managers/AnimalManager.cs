@@ -17,7 +17,7 @@ public class AnimalManager : SingletonManager<AnimalManager>
     List<AnimalAI> animals = new List<AnimalAI>();
 
     private int minAnimalsToSpawn = 2;
-    private int maxAnimalsToSpawn = 3;
+    private int maxAnimalsToSpawn = 3; // these are the actual amounts, the random has +1 to nullify the maxExclusive
 
     public event Action<AnimalSpawnedEventData> OnAnimalSpawn;
     public event Action OnAnimalWaveSpawn;
