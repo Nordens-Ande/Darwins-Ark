@@ -152,6 +152,7 @@ public class BossManager : SingletonManager<BossManager>
 
     private void AnimalLeft(AnimalLeaveEventData data)
     {
+        //Debug.Log("animal left registered : bossmanager");
         animalCount--;
         data.Animal.OnAnimalLeaveIsland -= AnimalLeft;
     }
@@ -252,6 +253,7 @@ public class BossManager : SingletonManager<BossManager>
     {
         if (!initialValuesSet) return null;
 
+        //Debug.Log("deciednextboss wave animal count: " + animalCount);
         float animalsPercentage = (float)animalCount / highAnimalCount;
         float plantsPerTile = (float)plantCount / playableTiles;
         float concreteTilesPercentage = (float)concreteCount / playableTiles;
