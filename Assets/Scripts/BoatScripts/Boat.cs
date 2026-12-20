@@ -206,21 +206,24 @@ public class Boat : MonoBehaviour
     {
         List<Tile> path = new List<Tile>();
         
-        path = pathFinding.GetPathAStarWithOcean(startTile, rotationTile, IsBoatTraversable, 10, 0);
+        path = pathFinding.GetPathAStarForBoat(startTile, rotationTile, IsBoatTraversable);
+        //Debug.Log("path count" + path.Count);
 
-        for (int i = path.Count - 1; i >= 0; i--) // remove all tiles except every 10th to make path more fluent
-        {
-            if(i == 0)
-                path.RemoveAt(i);
+        //for (int i = path.Count - 1; i >= 0; i--) // remove all tiles except every 10th to make path more fluent
+        //{
+        //    if (i <= pathFinding.ChunkNodeCount) continue;
 
-            if (i != 0)
-            {
-                if (i % 8 != 0)
-                {
-                    path.RemoveAt(i);
-                }
-            }
-        }
+        //    if(i == 0)
+        //        path.RemoveAt(i);
+
+        //    if (i != 0)
+        //    {
+        //        if (i % 8 != 0)
+        //        {
+        //            path.RemoveAt(i);
+        //        }
+        //    }
+        //}
 
         if(path[path.Count - 1] == rotationTile)
             path.RemoveAt(path.Count - 1);
@@ -378,7 +381,7 @@ public class Boat : MonoBehaviour
             direction = -direction;
             moveDirection = -moveDirection;
         }
-        if(direction != Vector3.zero)
+        if(!(direction.sqrMagnitude < 0.0001f))
         {
             Quaternion targetRotation = Quaternion.LookRotation(direction);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, 35f * Time.deltaTime);

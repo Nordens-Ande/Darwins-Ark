@@ -47,6 +47,8 @@ public class Boss : MonoBehaviour, IBoatSpawning
 
     private List<Tile> closestAttackTilePath; //used to cache the path to the closest plant, river or animal, decreases A star pathfinding calls #optimization
 
+    public event Action OnBossLoadedOnBoat;
+
     public BossTypeManager BossTypeManager => bossTypeManager;
     public PathFinding PathFinder => pathFinder;
     public BossHealth HealthScript => healthScript;
@@ -128,6 +130,7 @@ public class Boss : MonoBehaviour, IBoatSpawning
         transform.localPosition = Vector3.zero;
         transform.rotation = leaveBoatObject.LoadPos.transform.rotation;
         isLoaded = true;
+        OnBossLoadedOnBoat?.Invoke();
         return true;
     }
 

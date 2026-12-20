@@ -52,40 +52,45 @@ public class BossManager : SingletonManager<BossManager>
     void Start()
     {
         plantManager = PlantManager.Instance;
+        animalManager = AnimalManager.Instance;
+        tileManager = TileManager.Instance;
+        uiStateManager = UIStateManager.Instance;
+        gameManager = GameManager.Instance;
+        uiMessageManager = UIMessageManager.Instance;
 
-        if(plantManager != null )
+        bossList = new List<Boss>();
+
+        StartCoroutine(SubscribeToEvents());
+        StartCoroutine(InitialWaveContributors());
+        StartCoroutine(InitialBossWave());
+    }
+
+    private IEnumerator SubscribeToEvents()
+    {
+        yield return new WaitForEndOfFrame();
+
+        if (plantManager != null)
         {
             plantManager.OnPlantSpawned += PlantSpawned;
             plantManager.OnPlantDied += PlantDied;
         }
 
-        animalManager = AnimalManager.Instance;
-
-        if(animalManager != null )
+        if (animalManager != null)
         {
             animalManager.OnAnimalSpawn += AnimalSpawned;
             animalManager.OnAnimalWaveSpawn += AnimalWaveSpawned;
         }
 
-        tileManager = TileManager.Instance;
-
-        if(tileManager != null)
+        if (tileManager != null)
         {
-            foreach(Chunk chunk in tileManager.islandChunks)
+            foreach (Chunk chunk in tileManager.islandChunks)
             {
-                foreach(Tile tile in chunk.Tiles)
+                foreach (Tile tile in chunk.Tiles)
                 {
                     tile.OnConcreteTurnedGrass += ConcreteTurnedGrass;
                 }
             }
         }
-
-        uiStateManager = UIStateManager.Instance;
-        gameManager = GameManager.Instance;
-        uiMessageManager = UIMessageManager.Instance;
-        bossList = new List<Boss>();
-        StartCoroutine(InitialWaveContributors());
-        StartCoroutine(InitialBossWave());
     }
 
     private IEnumerator InitialWaveContributors()
@@ -154,7 +159,8 @@ public class BossManager : SingletonManager<BossManager>
     public void SpawnBossWave()
     {
         //debug stuff
-
+        //SpawnBoss(bossAnimalPrefab);
+        //SpawnBoss(bossAnimalPrefab);
         //SpawnBoss(bossTerraformPrefab);
         //SpawnBoss(bossTerraformPrefab);
         //SpawnBoss(bossTerraformPrefab);
@@ -166,7 +172,10 @@ public class BossManager : SingletonManager<BossManager>
         //SpawnBoss(bossTerraformPrefab);
         //SpawnBoss(bossTerraformPrefab);
         //SpawnBoss(bossTerraformPrefab);
-
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //SpawnBoss(bossTerraformPrefab);
+        //gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Boss);
         //return;
         //
 
@@ -216,6 +225,7 @@ public class BossManager : SingletonManager<BossManager>
         if (bossScript != null)
         {
             bossList.Add(bossScript);
+            bossScript.OnBossLoadedOnBoat += CheckIfBossWaveOver;
         }
 
         if (bossHealth != null)
@@ -231,8 +241,11 @@ public class BossManager : SingletonManager<BossManager>
     void BossDied(BossDeathEventData data)
     {
         data.Boss.OnBossDeath -= BossDied;
-        bossList.Remove(data.Boss.gameObject.GetComponent<Boss>());
+        Boss boss = data.Boss.gameObject.GetComponent<Boss>();
+        bossList.Remove(boss);
+        boss.OnBossLoadedOnBoat -= CheckIfBossWaveOver;
         Destroy(data.Boss.gameObject);
+        CheckIfBossWaveOver();
     }
 
     private List<BossTypes> DecideNextBossWave()
@@ -275,9 +288,9 @@ public class BossManager : SingletonManager<BossManager>
             bossWeights[boss.Key] = Mathf.Pow(boss.Value, scoreExponent);
         }
 
-        Debug.Log("concrete maker weight " + bossWeights[BossTypes.ConcreteMaker] + "  BossManager.DecideNextBossWave()");
-        Debug.Log("plant attacker weight " + bossWeights[BossTypes.PlantAttacker] + "  BossManager.DecideNextBossWave()");
-        Debug.Log("animal attacker weight " + bossWeights[BossTypes.AnimalAttacker] + "  BossManager.DecideNextBossWave()");
+        //Debug.Log("concrete maker weight " + bossWeights[BossTypes.ConcreteMaker] + "  BossManager.DecideNextBossWave()");
+        //Debug.Log("plant attacker weight " + bossWeights[BossTypes.PlantAttacker] + "  BossManager.DecideNextBossWave()");
+        //Debug.Log("animal attacker weight " + bossWeights[BossTypes.AnimalAttacker] + "  BossManager.DecideNextBossWave()");
 
         float totalWeight = bossWeights.Values.Sum();
 
@@ -319,50 +332,83 @@ public class BossManager : SingletonManager<BossManager>
         concreteCount = count;
     }
 
+    private void CheckIfBossWaveOver()
+    {
+        bool stayState = false;
+        foreach (Boss boss in bossList)
+        {
+            if (boss == null) continue;
+            if (!boss.IsLeaving)
+            {
+                stayState = true;
+                break;
+            }
+            if (boss.IsLeaving && !boss.IsLoaded)
+            {
+                stayState = true;
+                break;
+            }
+        }
+        if (!stayState)
+        {
+            UpdateConcreteCount();
+            nextWave = DecideNextBossWave();
+            if (gameManager.CurrentMode != Assets.Enums.GameTransitions.GameMode.Boss)
+            {
+                gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game; //when exiting deity modes, the PreviousMode will be entered. so if boss fight is over durring deity mode, set previous to game instaed of boss
+            }
+            else
+            {
+                gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Game);
+            }
+        }
+    }
+
     void Update()
     {
-        if(bossList.Count > 0)
-        {
-            bool stayState = false;
-            foreach (Boss boss in bossList)
-            {
-                if (boss == null) continue;
-                if (!boss.IsLeaving) 
-                {
-                    stayState = true;
-                    break;
-                }
-                if (boss.IsLeaving || !boss.IsLoaded)
-                {
-                    stayState = true;
-                    break;
-                }
-            }
-            if(!stayState)
-            {
-                UpdateConcreteCount();
-                nextWave = DecideNextBossWave();
-                if (gameManager.CurrentMode != Assets.Enums.GameTransitions.GameMode.Boss)
-                {
-                    gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game;
-                }
-                else
-                {
-                    gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Game);
-                }
-            }
-        }
-        else if(gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Boss)
-        {
-            UpdateConcreteCount();
-            nextWave = DecideNextBossWave();
-            gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Game);
-        }
-        else if((gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Lightning || gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Wind || gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Rain) && gameManager.PreviousMode == Assets.Enums.GameTransitions.GameMode.Boss)
-        {
-            UpdateConcreteCount();
-            nextWave = DecideNextBossWave();
-            gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game;
-        }
+        //Debug.Log(bossList.Count);
+        //if(bossList.Count > 0)
+        //{
+        //    bool stayState = false;
+        //    foreach (Boss boss in bossList)
+        //    {
+        //        if (boss == null) continue;
+        //        if (!boss.IsLeaving) 
+        //        {
+        //            stayState = true;
+        //            break;
+        //        }
+        //        if (boss.IsLeaving && !boss.IsLoaded)
+        //        {
+        //            stayState = true;
+        //            break;
+        //        }
+        //    }
+        //    if(!stayState)
+        //    {
+        //        UpdateConcreteCount();
+        //        nextWave = DecideNextBossWave();
+        //        if (gameManager.CurrentMode != Assets.Enums.GameTransitions.GameMode.Boss)
+        //        {
+        //            gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game;
+        //        }
+        //        else
+        //        {
+        //            gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Game);
+        //        }
+        //    }
+        //}
+        //else if(gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Boss)
+        //{
+        //    UpdateConcreteCount();
+        //    nextWave = DecideNextBossWave();
+        //    gameManager.ChangeMode(gameObject, Assets.Enums.GameTransitions.GameMode.Game);
+        //}
+        //else if((gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Lightning || gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Wind || gameManager.CurrentMode == Assets.Enums.GameTransitions.GameMode.Rain) && gameManager.PreviousMode == Assets.Enums.GameTransitions.GameMode.Boss)
+        //{
+        //    UpdateConcreteCount();
+        //    nextWave = DecideNextBossWave();
+        //    gameManager.PreviousMode = Assets.Enums.GameTransitions.GameMode.Game;
+        //}
     }
 }

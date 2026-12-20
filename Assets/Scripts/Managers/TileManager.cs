@@ -234,7 +234,7 @@ namespace Assets.Scripts.Environment
             return null;
         }
         public Chunk GetChunk(Vector2 positionXZ) => GetChunk(positionXZ.x, positionXZ.y);
-        public Chunk GetChunk(Vector3 positionXZ) => GetChunk(positionXZ.x, positionXZ.y);
+        public Chunk GetChunk(Vector3 positionXZ) => GetChunk(positionXZ.x, positionXZ.z);
 
         //public Tile GetTile(float x, float z) => GetChunk(x, z).GetTile((int)x, (int)z);
         public Tile GetTile(float x, float z) //new version with bug fixes
