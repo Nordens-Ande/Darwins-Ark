@@ -1556,8 +1556,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -20, y: -10}
-  m_SizeDelta: {x: 150, y: 100}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1300, y: 1000}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4515263509877215341
 CanvasRenderer:
@@ -1610,16 +1610,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UICloudSpawner
   cloudMaterial: {fileID: 2100000, guid: 1239e55e5662a3440a1d8f6619bd654d, type: 2}
+  cloudLayer: {fileID: 5613788091309000598}
   decorateButtons: 1
   decoratePanels: 1
   hidePanelBackground: 1
   panelNameContains: Panel
   minimumPanelSize: {x: 100, y: 60}
-  edgePuffSize: 20
+  edgePuffSize: 150
   edgeSpacing: 0.33
-  edgeOutset: 0.035
-  fillPuffSize: 100
-  cloudStretch: 1.5
+  edgeOutset: 0.127
+  fillPuffSize: 200
+  cloudAspectRatio: 1.3
   sizeVariation: 0.15
   visibleFraction: 0.75
   shapeVariants: 8

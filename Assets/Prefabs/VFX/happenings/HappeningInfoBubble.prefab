@@ -89,6 +89,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UICloudSpawner
   cloudMaterial: {fileID: 2100000, guid: 1239e55e5662a3440a1d8f6619bd654d, type: 2}
+  cloudLayer: {fileID: 2295230048737895676}
   decorateButtons: 1
   decoratePanels: 1
   hidePanelBackground: 1
@@ -98,7 +99,7 @@ MonoBehaviour:
   edgeSpacing: 0.6
   edgeOutset: 0.1
   fillPuffSize: 160
-  cloudStretch: 1.3
+  cloudAspectRatio: 1.3
   sizeVariation: 0.15
   visibleFraction: 0.75
   shapeVariants: 8

@@ -296,7 +296,7 @@ public class BirdAttacking : BirdState
             {
                 ai.transform.position = Vector3.MoveTowards(ai.transform.position, targetAnimal.transform.position, ai.AttackSpeed * Time.deltaTime);
             }
-            if (targetAnimal == null || currentAttackTime > attackTime)
+            if (targetAnimal == null || currentAttackTime > attackTime || targetAnimal.Health < 1)
             {
                 Exit(ai);
                 return;
