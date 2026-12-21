@@ -33,6 +33,9 @@ public enum AudioType
 
     //BackgroundMusic
     backgroundMusic_bossfight,
-    backgroundMusic_Idle
+    backgroundMusic_Idle,
+
+    //Planting
+    plantSeed
 
 }

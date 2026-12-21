@@ -212,6 +212,15 @@ public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
         if (!success)
         {
             Debug.LogWarning("failed to plant seed from the selected slot");
+            return;
+        }
+
+        // planting sound
+        SoundManager soundManager = SoundManager.Instance;
+        AudioClip plantClip = soundManager != null ? soundManager.GetAudioClipFromIndex(AudioType.plantSeed) : null;
+        if (plantClip != null)
+        {
+            soundManager.PlaySoundEffectAtVec3(targetTile.Position, plantClip, 1, 100, 0.3f);
         }
 
     }

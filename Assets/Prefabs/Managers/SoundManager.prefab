@@ -68,6 +68,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a65b7cd16ff0b434985d1bd159a3d42a, type: 2}
   - {fileID: 11400000, guid: cf6f5cea54b2b904ab0e9eb5f15d5904, type: 2}
   - {fileID: 11400000, guid: 9ce192865a71c5441b3b91fbf9d68909, type: 2}
+  - {fileID: 11400000, guid: e120f6e00065424bb9100bac123859ca, type: 2}
 --- !u!82 &6640755651773422998
 AudioSource:
   m_ObjectHideFlags: 0
