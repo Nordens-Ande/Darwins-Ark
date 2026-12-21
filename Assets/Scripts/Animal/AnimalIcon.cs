@@ -43,6 +43,9 @@ public class AnimalIcon : MonoBehaviour
     void CreateIconHolder() 
     {
         //Icon.transform.SetParent(this.transform, false);
+
+
+
         Icon.transform.SetParent(transform.parent, false);
         Icon.transform.localPosition = offset;
         Icon.transform.localScale = scale;

@@ -695,6 +695,61 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         }
     }
 
+    //Pathfinding but with set walkpoint
+    void PathfindingWalkSetWalkpoint(Vector3 walkPoint)
+    {
+        if(walkPoint != null)
+        {
+            if (!hasSetPath)
+            {
+                activePath = PathfindingMovement(walkPoint);
+                if (activePath != null)
+                {
+                    pathStage = 0;
+                    activePathTarget = activePath[pathStage].Position;
+                    hasSetPath = true;
+                }
+                else
+                {
+                    hasSetPath = false;
+                    isIdle = true;
+                    pathStage = 0;
+                    Idle();
+                    return;
+                }
+            }
+            float distance = Vector3.Distance(tileManager.GetTile(transform.position).Position, activePath[pathStage].Position);
+            if (distance < 1)
+            {
+                if (pathStage + 1 == activePath.Count)
+                {
+                    hasSetPath = false;
+                    isIdle = true;
+                    pathStage = 0;
+                    Idle();
+                    return;
+                }
+                else
+                {
+                    pathStage++;
+                    Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight() + transform.localScale.y / 2.5f, activePath[pathStage].Position.z);
+                    activePathTarget = updatepath;
+                }
+            }
+            else
+            {
+                if (activePath[pathStage] != null && hasSetPath && !WillCollideWithNeighbour())
+                {
+                    AnimalWalkMoveTowards(activePathTarget, walkSpeed);
+                }
+            }
+        }
+        else 
+        {
+            PathfindingWalk();
+        }
+    }
+
     //Checks so the animals dosent collide
     bool WillCollideWithNeighbour() 
     { 
@@ -1460,6 +1515,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         {
             icon.SetAnimalIcon(AnimalIconType.leaving);
         }
+        else if (tired > 60)
+        {
+            icon.SetAnimalIcon(AnimalIconType.sleeping);
+        }
         else if (ActiveBosses)
         {
             icon.SetAnimalIcon(AnimalIconType.angry);
@@ -1471,10 +1530,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         else if (matingSeason > 69)
         {
             icon.SetAnimalIcon(AnimalIconType.mating);
-        }
-        else if (tired > 60)
-        {
-            icon.SetAnimalIcon(AnimalIconType.sleeping);
         }
         else if (Happiness > 70)
         {

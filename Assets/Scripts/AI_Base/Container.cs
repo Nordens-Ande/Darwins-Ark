@@ -16,7 +16,7 @@ public class BossValueContainer : Container<AnimalAI>
 {
     public override float Evaluate(AnimalAI animal)
     {
-        if(animal.GetHappiness() < 20) 
+        if(animal.GetHappiness() < 20 || animal.Tired >= 100) 
         {
             return 0;
         }
@@ -32,7 +32,7 @@ public class TiredContainer : Container<AnimalAI>
 {
     public override float Evaluate(AnimalAI animal)
     {
-        if (animal.BossThreat == 1 || animal.GetHappiness() < 1)
+        if (animal.GetHappiness() < 1)
         {
             return 0;
         }

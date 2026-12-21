@@ -25,7 +25,7 @@ public class PopupScript : MonoBehaviour
     [SerializeField]private Button mutateButton;
     [SerializeField] private Button closeButton;
 
-    [SerializeField] private Vector3 offset = new Vector3(100f,150f,0);
+    [SerializeField] private Vector3 offset = new Vector3(150f,150f,0);
 
     private bool isOnButton = false;
     RectTransform buttonBox;
