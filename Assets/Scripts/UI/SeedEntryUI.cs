@@ -12,9 +12,14 @@ public class SeedEntryUI : MonoBehaviour,
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private TMP_Text amountText;
 
+    // the inventory slot this entry shows, used to know which seed to plant when it's selected
+    public InventorySlot Slot { get; private set; }
+
     public void Setup(
         InventorySlot slot)
     {
+        Slot = slot;
+
         // Hide text by default
         nameText.gameObject.SetActive(false);
 

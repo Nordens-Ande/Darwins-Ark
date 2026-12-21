@@ -39,6 +39,8 @@ public class GeneralVisualSelection : MonoBehaviour
 
     private GameObject selectedObject; // the currently selected UI object
     private RectTransform selectedRect;
+    private bool hasSelection;
+    private int lastClickFrame = -10;
 
     private readonly Vector3[] corners = new Vector3[4];
     private readonly List<RaycastResult> raycastResults = new List<RaycastResult>();
@@ -103,11 +105,6 @@ public class GeneralVisualSelection : MonoBehaviour
         // Initially hide it until an element is selected
         activeSelectionInstance.SetActive(false);
 
-        FindTargetCanvas();
-        if (targetCanvas == null)
-        {
-            Debug.LogWarning($"GenernalVisualSelection: could not find an active canvas named '{targetCanvasName}' in the scene.");
-        }
     }
 
 
@@ -127,9 +124,14 @@ public class GeneralVisualSelection : MonoBehaviour
             debugWasShown = false;
         }
 
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        if (Mouse.current != null)
         {
-            DetectAndSelectUIElement();
+            // buttons usually fire on release, so we remember both press and release
+            if (Mouse.current.leftButton.wasPressedThisFrame || Mouse.current.leftButton.wasReleasedThisFrame)
+                lastClickFrame = Time.frameCount;
+
+            if (Mouse.current.leftButton.wasPressedThisFrame)
+                DetectAndSelectUIElement();
         }
     }
 
@@ -143,16 +145,26 @@ public class GeneralVisualSelection : MonoBehaviour
         // nothing selected, or the selected object was destroyed
         if (selectedObject == null)
         {
-            if (selectedRect != null)
+            if (hasSelection)
             {
+                //Debug.Log("GeneralVisualSelection: selected object was destroyed, clearing selection.");
                 ClearSelection();
             }
             return;
         }
 
-        // the inventory panel got closed, we keep the selection but hide the marker
         if (!selectedObject.activeInHierarchy)
         {
+            // the click made the selected thing disappear, so unmark it
+            // only when the object itself was switched off, if a parent (like the inventory panel) closed we keep the selection
+            if (!selectedObject.activeSelf && Time.frameCount <= lastClickFrame + 1)
+            {
+                //Debug.Log($"GeneralVisualSelection: '{selectedObject.name}' became inactive right after a click, clearing selection.");
+                ClearSelection();
+                return;
+            }
+
+            // the inventory panel got closed later on, we keep the selection but hide the marker
             Hide();
             return;
         }
@@ -178,13 +190,6 @@ public class GeneralVisualSelection : MonoBehaviour
         if (EventSystem.current == null)
             return;
 
-        if (targetCanvas == null)
-        {
-            FindTargetCanvas(); // try to find it again
-            if (targetCanvas == null)
-                return;
-        }
-
         // ask the EventSystem what UI is under the mouse
         PointerEventData pointerData = new PointerEventData(EventSystem.current)
         {
@@ -197,15 +202,17 @@ public class GeneralVisualSelection : MonoBehaviour
         if (raycastResults.Count == 0)
             return; // clicked on nothing in the UI
 
-        // we only look at the top most thing that was clicked that is inside our target canvas
+        // we only look at the top most thing that was clicked
         GameObject clicked = raycastResults[0].gameObject;
-        if (!clicked.transform.IsChildOf(targetCanvas.transform))
-            return;
+        //Debug.Log($"GeneralVisualSelection: clicked '{clicked.name}'");
 
         // walk up from what we clicked until we find something tagged as selectable
         GameObject selectable = FindSelectableParent(clicked);
         if (selectable == null)
+        {
+            //Debug.Log($"GeneralVisualSelection: clicked '{clicked.name}', but nothing above it has the tag '{selectableTag}'.");
             return; // clicked UI that isn't selectable, keep the current selection
+        }
 
         // clicking the already selected object again deselects it
         if (selectable == selectedObject)
@@ -217,12 +224,12 @@ public class GeneralVisualSelection : MonoBehaviour
 
     GameObject FindSelectableParent(GameObject start)
     {
-        Transform t = start.transform;
-        while (t != null && t.IsChildOf(targetCanvas.transform))
+        Transform transform = start.transform;
+        while (transform != null)
         {
-            if (t.CompareTag(selectableTag))
-                return t.gameObject;
-            t = t.parent;
+            if (transform.CompareTag(selectableTag))
+                return transform.gameObject;
+            transform = transform.parent;
         }
         return null;
     }
@@ -241,6 +248,7 @@ public class GeneralVisualSelection : MonoBehaviour
 
         selectedObject = target;
         selectedRect = rect;
+        hasSelection = true;
         selectedObjectName = target.name;
 
         PositionSelectionOverElement(selectedRect);
@@ -252,6 +260,7 @@ public class GeneralVisualSelection : MonoBehaviour
     {
         selectedObject = null;
         selectedRect = null;
+        hasSelection = false;
         selectedObjectName = "";
 
         Hide();

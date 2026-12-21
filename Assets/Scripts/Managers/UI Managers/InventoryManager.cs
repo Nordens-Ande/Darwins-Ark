@@ -57,17 +57,17 @@ public class InventoryManager : SingletonManager<InventoryManager>
                 SeedManager.Instance.AllSeeds
             );
 
-        Debug.Log(
-            $"InventoryManager {gameObject.name} received " +
-            $"{availableSeeds.Count} seeds from SeedManager."
-        );
+        //Debug.Log(
+        //    $"InventoryManager {gameObject.name} received " +
+        //    $"{availableSeeds.Count} seeds from SeedManager."
+        //);
 
-        foreach (Seed seed in availableSeeds)
-        {
-            Debug.Log(
-                $"InventoryManager available seed: {seed.SeedName}"
-            );
-        }
+        //foreach (Seed seed in availableSeeds)
+        //{
+        //    Debug.Log(
+        //        $"InventoryManager available seed: {seed.SeedName}"
+        //    );
+        //}
     }
 
 

@@ -131,7 +131,7 @@ public class SeedDropdownUI : MonoBehaviour
             if (slot.IsEmpty)
                 continue;
 
-            Debug.Log(slot.seed.SeedName + " " + currentSeed.SeedName);
+            //Debug.Log(slot.seed.SeedName + " " + currentSeed.SeedName);
 
             // Only entries belonging to this header seed
             if (slot.seed.SeedName != currentSeed.SeedName)

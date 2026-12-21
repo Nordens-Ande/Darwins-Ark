@@ -1,6 +1,7 @@
 using Assets.Scripts.Environment;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 
@@ -18,6 +19,7 @@ public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
     [SerializeField, ReadOnly] private int selectedInventorySlotIndex;
 
     private bool isSelectingTileToPlant = false;
+    private GeneralVisualSelection visualSelection;
 
 
     private void Start()
@@ -30,18 +32,56 @@ public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
             Debug.LogError("InventoryManager instance could not be found!");
         }
 
+        // we enter planting mode whenever a seed entry in the inventory gets selected
+        visualSelection = FindAnyObjectByType<GeneralVisualSelection>();
+        if (visualSelection != null)
+        {
+            visualSelection.SelectionChanged += HandleUISelectionChanged;
+        }
+        else
+        {
+            Debug.LogWarning("InventoryPlantManager: no GeneralVisualSelection found in the scene, planting from the inventory won't work.");
+        }
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+
+        if (visualSelection != null)
+        {
+            visualSelection.SelectionChanged -= HandleUISelectionChanged;
+        }
+    }
+
+
+    private void HandleUISelectionChanged(GameObject selected)
+    {
+        //Debug.Log($"InventoryPlantManager: UI selection changed to '{(selected != null ? selected.name : "nothing")}'");
+        // selection cleared (clicked again, or the entry disappeared) -> leave planting mode
+        if (selected == null)
+        {
+            if (isSelectingTileToPlant)
+                ResetSelection();
+            return;
+        }
+
+        SeedEntryUI entry = selected.GetComponentInParent<SeedEntryUI>();
+        if (entry == null || entry.Slot == null || inventoryManager == null || inventoryManager.playerInventory == null)
+            return; // selected something that isn't a seed, leave planting as it is
+
+        // find which inventory slot this entry shows, and plant from that one
+        int slotIndex = inventoryManager.playerInventory.Slots.IndexOf(entry.Slot);
+        if (slotIndex < 0)
+            return;
+
+        //Debug.Log($"InventoryPlantManager: entering planting mode with slot {slotIndex}");
+        SelectInventorySlot(slotIndex);
     }
 
 
     public void Update()
     {
-        // This is temporary code to try the planting system without there being an ui
-        if (Keyboard.current != null && Keyboard.current.pKey.wasPressedThisFrame)
-        {
-            SelectInventorySlot(0);
-            Debug.Log("Test: Automatically selected inventory slot 0 for planting.");
-        }
-
         // Press Escape to cancel planting mode
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
@@ -54,8 +94,9 @@ public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
         {
             HandleMouseHover();
 
-            // Leftclick to plant
-            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            // Leftclick to plant, but not when the click was on the UI (for example when selecting a seed)
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame
+                && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
             {
                 TryPlantSelectedSeed();
             }
