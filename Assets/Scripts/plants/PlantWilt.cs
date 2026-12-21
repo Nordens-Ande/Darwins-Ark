@@ -161,6 +161,8 @@ public class PlantWilt : MonoBehaviour
         {
             // mutations can recolor the original after the copy was made
             material.CopyPropertiesFromMaterial(source);
+            // the copy above also brings the original shader back, so the plant shader has to be set again
+            material.shader = plantShader;
         }
         return material;
     }
