@@ -45,20 +45,25 @@ public class BossTerraConcreteState : BossAIState
 
             if (reachedNext && !reachedTarget)
             {
-                CanBeInterupted = true;
+                canBeInterupted = true;
             }
             atTarget = reachedTarget;
         }
         else
         {
+            if(attackTile != null && attackTile.Type == TileType.Concrete)
+            {
+                taskCompleted = true;
+                canBeInterupted = true;
+            }
             if(attackTimer >= boss.AttackTime)
             {
                 attackTimer = 0;
                 //lay concrete
                 attackTile.SetType(TileType.Concrete);
                 attackTile.ClearPlant();
-                CanBeInterupted = true;
-                TaskCompleted = true;
+                canBeInterupted = true;
+                taskCompleted = true;
             }
             else
             {

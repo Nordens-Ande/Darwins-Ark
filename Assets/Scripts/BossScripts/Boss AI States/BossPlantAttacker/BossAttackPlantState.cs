@@ -49,6 +49,11 @@ public class BossAttackPlantState : BossAIState
         }
         else
         {
+            if(plantTile.CurrentPlant == null)
+            {
+                TaskCompleted = true;
+                canBeInterupted = true;
+            }
             if (attackTimer >= boss.AttackTime)
             {
                 if(plantTile.CurrentPlant != null)

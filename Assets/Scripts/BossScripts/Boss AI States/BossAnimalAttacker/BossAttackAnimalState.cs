@@ -40,7 +40,11 @@ public class BossAttackAnimalState : BossAIState
     public override void Tick()
     {
         canBeInterupted = false;
-        if (animalAI.IsLeaving) canBeInterupted = true;
+        if (animalAI.IsLeaving)
+        {
+            taskCompleted = true;
+            canBeInterupted = true;
+        }
 
         if(Vector3.Distance(transform.position, animalAI.transform.position) <= bossAnimalManager.AttackReach && canAttack)
         {
