@@ -696,7 +696,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     }
 
     //Pathfinding but with set walkpoint
-    void PathfindingWalkSetWalkpoint(Vector3 walkPoint)
+    void PathfindingWalkSetWalkpoint(Vector3 walkPoint, string parameter)
     {
         if(walkPoint != null)
         {
@@ -711,10 +711,28 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 }
                 else
                 {
+                    if(parameter == "food") 
+                    {
+                        choosenPlant = null;
+                    }
+                    if(parameter == "mate") 
+                    {
+                        hasMate = false;
+                        hasProcreated = false;
+                        awaitMate = false;
+                        hasSearchedForMate = true;
+
+                        assignedMate.hasMate = false;
+                        assignedMate.awaitMate = false;
+                        assignedMate.hasSearchedForMate = true;
+                        assignedMate.assignedMate = null;
+
+                        assignedMate = null;
+
+                    }
                     hasSetPath = false;
-                    isIdle = true;
                     pathStage = 0;
-                    Idle();
+                    PathfindingWalk();
                     return;
                 }
             }
@@ -888,7 +906,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     {
         choosenPlant = plant;
         walkPoint = plant.transform.position;
-        hasSetPath = true;
     }
 
     //Check surroundings for food, makes sure the animals still moves if it dosent find any
@@ -903,9 +920,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         else 
         {
             //If plant is already set then just walk towards it and check if its in eating range
-            WalkAround();
+            //WalkAround();
             if (choosenPlant != null)
             {
+                PathfindingWalkSetWalkpoint(choosenPlant.transform.position, "food");
                 float distance = Vector3.Distance(transform.position, choosenPlant.transform.position);
                 if (distance < 3)
                 {
@@ -915,8 +933,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             }
             else if(choosenPlant == null) 
             {
-                SurroundingPlants();
-                currentTile = tileManager.GetTile(transform.position);
+                //SurroundingPlants();
+                //currentTile = tileManager.GetTile(transform.position);
+                PathfindingWalk();
             }
         }
     }
@@ -1010,7 +1029,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         }
         else if (hasSetExit) 
         {
-            AnimalWalkInDirection(transform.forward);
+            AnimalWalkInDirection(transform.forward, transform);
 
             if (tileManager.GetTile(transform.position) == null)
             {
@@ -1335,6 +1354,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     public void GetMate() 
     {
+            
         List<AnimalAI> potentialMates = new List<AnimalAI>();
         //Debug.LogWarning(animalManager.Animals.Count);
         foreach(AnimalAI animal in animalManager.Animals) 
@@ -1373,6 +1393,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     {
         if (!hasSearchedForMate) //No mate found need to wait for mate
         {
+            hasSetPath = false;
             GetMate();
         }
         else if (hasMate && !awaitMate)
@@ -1411,11 +1432,14 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 assignedMate.HasProcreated = true;
                 assignedMate = null;
             }
-            WalkAround();
+            if (assignedMate != null)
+            {
+                PathfindingWalkSetWalkpoint(assignedMate.gameObject.transform.position, "mate");
+            }
         }
         else if (hasProcreated) matingSeason = 0;
         else if (awaitMate) StandStill();
-        else WalkAround();
+        else PathfindingWalk();
 
     }
 
@@ -1451,9 +1475,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         }
     }
 
-    public void AnimalWalkInDirection(Vector3 direction) 
+    public void AnimalWalkInDirection(Vector3 direction, Transform animalTransform) 
     {
-        transform.rotation = Quaternion.LookRotation(direction);
+        //transform.rotation = Quaternion.LookRotation(direction);
+        animalTransform.LookAt(animalTransform.position + direction);
         Vector2 currentPostion = new Vector2((int)transform.position.x, (int)transform.position.z);
         Tile currentTile = tileManager.GetTile(currentPostion);
         transform.position += direction * Time.deltaTime;
@@ -1674,7 +1699,6 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             hasMutated = true;
             CurrencyManager.Instance.SpendDnaPoints(100);
             UIMessageManager.Instance.ShowMessage("Animal is mutating", 3);
-
         }
         else 
         {
