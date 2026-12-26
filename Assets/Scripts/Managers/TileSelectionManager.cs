@@ -12,11 +12,10 @@ using UnityEngine.InputSystem;
 // Curently you can find the colors of the grids in TileManager where the grids are instansiated.
 public class TileSelectionManager : SingletonManager<TileSelectionManager>
 {
-    //[SerializeField] private UIStateManager uiStateManager;
+    // Managers
     private GameManager gameManager;
     private TileManager tileManager;
 
-    //[SerializeField] private float doubleTapTime = 0.3f;
 
     [Tooltip("Tile types the user can select.")]
     [SerializeField] private List<TileType> mask = new List<TileType>() { TileType.Grass, TileType.River };
@@ -25,11 +24,17 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
 
     [SerializeField] private TileGridVisibilityMode visibilityMode = TileGridVisibilityMode.AllTiles;
 
+
+    [SerializeField] private bool autoDeselectTiles = true;
+
     [SerializeField] private float doubleClickTime = 0.2f;
 
     [SerializeField, ReadOnly] private Vector2Int? highlightedTile;
+    /*[SerializeField, ReadOnly] */ private List<Vector2Int> highlights = new List<Vector2Int>();
 
     private HashSet<Vector2Int> selectedTiles = new HashSet<Vector2Int>();
+
+    [SerializeField, ReadOnly] private int selectionRadius = 0;
 
     //Mouse input
     [SerializeField] private float mouseMoveThreshold = 20f;
@@ -40,12 +45,6 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
     [SerializeField, ReadOnly] private bool isAddingTiles;
 
     private bool wasTerraforming = false;
-
-    //Flag used to activate/deactive keyboard/mouse inputs
-
-    private Color normalColor = Color.red;
-    private Color highlightColor = Color.cyan;
-    private Color selectedColor = Color.yellow;
 
     public HashSet<Vector2Int> SelectedTiles => selectedTiles;
 
@@ -120,6 +119,7 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
         if (mask.Count > 0 && !mask.Contains(newTile.Type))
             return;
 
+
         if (!highlightedTile.HasValue)
         {
             highlightedTile = newTile.GridPosition;
@@ -128,21 +128,21 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
         {
             return;
         }
-        else
-        {
-            highlightedTile = newTile.GridPosition;
-            tileManager.SetHighlightGridTiles(new HashSet<Vector2Int> { highlightedTile.Value });
-        }
+
+        highlightedTile = newTile.GridPosition;
+
+        HashSet<Vector2Int> newHighlightedTiles = GetCircularSelection(newTile.GridPosition, selectionRadius);
+        tileManager.SetHighlightGridTiles(newHighlightedTiles);
 
         if (selectHeld)
         {
             if (!isAddingTiles)
             {
-                selectedTiles.Remove(highlightedTile.Value);
+                selectedTiles.ExceptWith(newHighlightedTiles);
             }
             else
             {
-                selectedTiles.Add(highlightedTile.Value);
+                selectedTiles.UnionWith(newHighlightedTiles);
             }
 
             tileManager.SetSelectionGridTiles(selectedTiles);
@@ -286,19 +286,35 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
         {
             selectHeld = true;
 
+            if (autoDeselectTiles && !continueSelection)
+            {
+                ClearSelection();
+            }
+
             isAddingTiles = !selectedTiles.Contains(highlightedTile.Value);
 
             // If a current highlight already exists, we add it
             if(highlightedTile.HasValue)
             {
+                HashSet<Vector2Int> newSelectedTiles = GetCircularSelection(highlightedTile.Value, selectionRadius);
+
+                //if (!isAddingTiles)
+                //{
+                //    selectedTiles.Remove(highlightedTile.Value);
+                //}
+                //else
+                //{
+                //    selectedTiles.Add(highlightedTile.Value);
+                //    //AddSelectTile(highlightedTile.Value);
+                //}
+
                 if (!isAddingTiles)
                 {
-                    selectedTiles.Remove(highlightedTile.Value);
+                    selectedTiles.ExceptWith(newSelectedTiles);
                 }
                 else
                 {
-                    selectedTiles.Add(highlightedTile.Value);
-                    //AddSelectTile(highlightedTile.Value);
+                    selectedTiles.UnionWith(newSelectedTiles);
                 }
 
                 RefreshGrids();
@@ -354,6 +370,38 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
 
         MoveHighlight(xDirection, zDirection);
     }
+    public void OnChangeSelectionSize(InputAction.CallbackContext context)
+    {
+        if (gameManager.CurrentMode != GameMode.Terraform)
+            return;
+
+        int maxRadius = 8;
+
+        if (context.performed)
+        {
+            Vector2 scrollValue = context.ReadValue<Vector2>();
+            float scroll = scrollValue.y;
+
+            selectionRadius = scroll > 0 ? Mathf.Min(maxRadius, selectionRadius + 1) : Mathf.Max(0, selectionRadius - 1);
+
+            if (highlightedTile == null)
+                return;
+
+            HashSet<Vector2Int> newHighlightedTiles = GetCircularSelection(highlightedTile.Value, selectionRadius);
+            tileManager.SetHighlightGridTiles(newHighlightedTiles);
+
+            //RefreshGrids();
+        }
+    }
+
+    public bool continueSelection = false;
+    public void OnContinueSelection(InputAction.CallbackContext context)
+    {
+        if (gameManager.CurrentMode != GameMode.Terraform)
+            return;
+
+        continueSelection = context.performed;
+    }
 
 
     private void HandleModeChange(GameModeChangedData data)
@@ -372,5 +420,33 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
                 SetGridVisible(false);
                 break;
         }
+    }
+
+
+    private HashSet<Vector2Int> GetCircularSelection(Vector2Int tile, float radius)
+    {
+        //Vector2 tilePosition = new Vector2(tile.Position.x, tile.Position.z);
+
+        HashSet<Vector2Int> circularSelection = new HashSet<Vector2Int>();
+
+        int radInt = Mathf.CeilToInt(radius);
+        float radSquared = radius * radius;
+        for (int x = -radInt; x <= radInt; x++)
+        {
+            for (int z = -radInt; z <= radInt; z++)
+            {
+                if (x * x + z * z > radSquared) 
+                    continue;
+
+                //Tile otherTile = tileManager.GetTile(tile.x + x, tile.y + z);
+
+                //if (otherTile != null && mask.Contains(otherTile.Type)) 
+                //    circularSelection.Add(otherTile.GridPosition);
+
+                circularSelection.Add(new Vector2Int(tile.x + x, tile.y + z));
+            }
+        }
+
+        return circularSelection;
     }
 }
