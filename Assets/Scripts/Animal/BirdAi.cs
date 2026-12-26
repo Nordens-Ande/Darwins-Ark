@@ -207,7 +207,7 @@ public class BirdIdle : BirdState
             {
                 foreach (AnimalAI a in animalManager.Animals)
                 {
-                    if (20 > Vector3.Distance(ai.transform.position, a.transform.position))
+                    if (20 > Vector3.Distance(ai.transform.position, a.transform.position) && !a.IsLeaving)
                     {
                         ai.AttackAnimal = a;
                         ai.CurrentBidState = new BirdAttacking();

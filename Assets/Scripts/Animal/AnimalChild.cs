@@ -120,7 +120,7 @@ public class AnimalChild : MonoBehaviour
     bool CheckDistanceToParent() 
     {
         float distance = Vector3.Distance(transform.position, parent.transform.position);
-        if(distance > 2) 
+        if(distance > 1) 
         {
             return true;
         }
@@ -131,7 +131,6 @@ public class AnimalChild : MonoBehaviour
     void FollowParent(Vector3 point) 
     {
         transform.LookAt(point);
-
         //Makes sure the animal stays at the tileheight its on
         Vector2 currentPostion = new Vector2((int)transform.position.x, (int)transform.position.z);
         Tile currentTile = tileManager.GetTile(currentPostion);

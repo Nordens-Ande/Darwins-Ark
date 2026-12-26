@@ -956,7 +956,13 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //Will spawn plantseeds
     void Poop(Plant plant)
     {
-        GameObject poopObj = Instantiate(poopPrefab, transform.position, Quaternion.identity);
+        GameObject poopObj = Instantiate(poopPrefab, new Vector3
+        (
+            transform.position.x, 
+            tileManager.GetTile(transform.position).Position.y + poopPrefab.transform.localScale.y, transform.position.z), 
+            Quaternion.Euler(new Vector3(0,0,-90))
+        );
+
         Poop poop = poopObj.GetComponent<Poop>();
         if(poop != null) 
         {
