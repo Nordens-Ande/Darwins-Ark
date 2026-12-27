@@ -293,8 +293,9 @@ namespace Assets.Scripts.Environment
             // after the spread is finished, convert any grass still showing the source biome
             foreach (Chunk chunk in TileManager.Instance.chunks)
             {
-                foreach (Vector2Int pos in chunk.GetTiles(TileType.Grass))
+                foreach (Tile tile in chunk.Tiles)
                 {
+                    Vector2Int pos = tile.GridPosition;
                     if (CanConvert(pos, biome, source))
                     {
                         SetTileBiome(pos, biome);
@@ -373,7 +374,7 @@ namespace Assets.Scripts.Environment
             Tile tile = chunk.GetTile(tilePos);
             if (tile == null) yield break;
 
-            if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach) 
+            if (tile.Type == TileType.Ocean || tile.Type == TileType.Beach || tile.Type == TileType.Concrete) 
                 yield break;
 
             int startIndex = tile.VertexStartIndex;
@@ -395,6 +396,8 @@ namespace Assets.Scripts.Environment
             {
                 elapsed += Time.deltaTime;
                 float t = Mathf.Clamp01(elapsed / duration);
+
+                if (tile.Type == TileType.Concrete) yield break;
 
                 for (int i = 0; i < indexLength; i++)
                 {
@@ -661,9 +664,10 @@ namespace Assets.Scripts.Environment
             int count = 0;
             foreach (Chunk chunk in TileManager.Instance.chunks)
             {
-                foreach (Vector2Int pos in chunk.GetTiles(TileType.Grass))
+                foreach (Tile tile in chunk.Tiles)
                 {
-                    if (GetBiome(pos) == biome) count++; // GetBiome defaults to Normal, so unregistered grass is counted too
+                    Vector2Int pos = tile.GridPosition;
+                    if (tile.Type != TileType.Ocean && tile.Type != TileType.Beach && GetBiome(pos) == biome) count++; // GetBiome defaults to Normal, so unregistered grass is counted too
                 }
             }
             return count;
