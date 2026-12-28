@@ -1328,6 +1328,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     void HitByLightning(LightningEventData tile) 
     {
         if (!unloaded) return;
+        if (isLeaving) return;
           
         Tile animalTile = tileManager.GetTile(transform.position);
         if (animalTile == tile.Tile && lightningHitCount >= 1)
