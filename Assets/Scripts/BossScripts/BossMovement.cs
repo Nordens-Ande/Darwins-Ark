@@ -5,15 +5,18 @@ using Assets.Scripts.Environment;
 
 public class BossMovement : MonoBehaviour
 {
-    TileManager tileManager = TileManager.Instance;
+    private TileManager tileManager = TileManager.Instance;
+    private WindDeityManager windDeityManager = WindDeityManager.Instance;
 
-    PathFinding pathFinder;
-    List<Tile> currentPath;
+    private PathFinding pathFinder;
+    private List<Tile> currentPath;
 
-    [SerializeField] float movementSpeed;
-    [SerializeField] float maxHeightDifference;
+    [SerializeField] private float movementSpeed;
+    private float waterSpeedMultiplier = 0.66f; // 2/3 of normal movement speed in water
+    private float windSpeedMultiplier = 0.5f; // half of normal movement speed in full head on wind
+    [SerializeField] private float maxHeightDifference;
 
-    int pathStage;
+    private int pathStage;
 
     public PathFinding PathFinder
     {
@@ -46,7 +49,7 @@ public class BossMovement : MonoBehaviour
     public bool IsBossTraversable(Tile tile)
     {
         if (tile.Type == TileType.Lake) return false;
-        if (tile.Type == TileType.Beach) return false;
+        if (tile.Type == TileType.Ocean) return false;
         return true;
     }
 
@@ -77,6 +80,29 @@ public class BossMovement : MonoBehaviour
         return nextTile == currentPath[currentPath.Count - 1];
     }
 
+    private float DecideMovementSpeed(Tile nextTile)
+    {
+        float speed = movementSpeed;
+        Tile currentTile = currentPath[pathStage];
+        //water related
+        if((nextTile.Type == TileType.Lake || nextTile.Type == TileType.River) || (currentTile.Type == TileType.Lake || currentTile.Type == TileType.River)) // if any tile (current or next) is water move slower
+        {
+            speed = movementSpeed * waterSpeedMultiplier;
+        }
+
+        //wind related
+        if(currentTile.WindStrength > 0 || nextTile.WindStrength > 0)
+        {
+            Vector3 movementDir = nextTile.Position - currentTile.Position;
+            movementDir.y = 0;
+            movementDir = movementDir.normalized;
+            Vector3 averageWind = ((currentTile.WindDirection.normalized * currentTile.WindStrength) + (nextTile.WindDirection.normalized * nextTile.WindStrength)) * 0.5f;
+            float windEffect = Vector3.Dot(averageWind, movementDir) / windDeityManager.MaxWindStrength;
+            speed *= 1f + windEffect * windSpeedMultiplier;
+        }
+        return speed;
+    }
+
     public (bool, bool) BossMove()
     {
         if(currentPath == null) return (false, false);
@@ -92,7 +118,7 @@ public class BossMovement : MonoBehaviour
             target = currentPath[pathStage + 1];
         }
         
-        transform.position = Vector3.MoveTowards(transform.position, target.Position, movementSpeed * Time.deltaTime);
+        transform.position = Vector3.MoveTowards(transform.position, target.Position, DecideMovementSpeed(target) * Time.deltaTime);
 
         Rotate((target.Position - currentPath[pathStage].Position).normalized);
 

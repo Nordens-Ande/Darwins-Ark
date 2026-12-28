@@ -38,7 +38,7 @@ public class WindDeityManager : SingletonManager<WindDeityManager>
 
         windWidth = 50f;
         windHeight = 2;
-        maxWindStrength = 10; 
+        maxWindStrength = 10;
     }
 
     public void TriggerWind(Tile anchorPoint, Vector3 direction)

@@ -132,9 +132,16 @@ public class InputModeController : SingletonManager<InputModeController>
                 deityMap.Disable();
                 break;
 
-            //case GameMode.Planting:
+            case GameMode.Boss:
+                cameraMap.Enable();
+                terraformMap.Disable();
+                selectingMap.Enable();
+                deityMap.Disable();
+                break;
 
-            //    break;
+                //case GameMode.Planting:
+
+                //    break;
         }
 
         systemMap.Enable();
