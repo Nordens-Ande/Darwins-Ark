@@ -38,7 +38,7 @@ public class Poop : MonoBehaviour
             }
             else 
             {
-                seed.AddToInventory(Random.Range(1, 3));
+                seed.AddToInventory(Random.Range(2, 6));
             }
         }
 

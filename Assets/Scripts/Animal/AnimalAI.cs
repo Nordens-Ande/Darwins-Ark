@@ -972,9 +972,14 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         GameObject poopObj = Instantiate(poopPrefab, new Vector3
         (
             transform.position.x, 
-            tileManager.GetTile(transform.position).Position.y + poopPrefab.transform.localScale.y, transform.position.z), 
+            tileManager.GetTile(transform.position).Position.y + poopPrefab.transform.localScale.y / 3f, 
+            transform.position.z), 
             Quaternion.Euler(new Vector3(0,0,-90))
         );
+
+        //Decides the poop size 
+        float poopSizeModifier = 0.5f;
+        poopObj.transform.localScale *= poopSizeModifier;
 
         Poop poop = poopObj.GetComponent<Poop>();
         if(poop != null) 
