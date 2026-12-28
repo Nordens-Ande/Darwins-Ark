@@ -423,6 +423,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     {
         if (!unloaded) return;
 
+        if(icon == null) 
+        {
+            icon = gameObject.GetComponentInChildren<AnimalIcon>();
+        }
+
         if (icon != null)
         {
             icon.CanStart = true;
@@ -1432,7 +1437,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 AnimalChild chiildLogic = child.AddComponent<AnimalChild>();
                 chiildLogic.Parent = this.gameObject;
                 chiildLogic.ChildWalkSpeed = walkSpeed;
-                //childAi.enabled = false;
+                childAi.enabled = false;
                 child.transform.localScale *= 0.3f;
                 chiildLogic.Parent1 = this;
                 chiildLogic.Parent2 = assignedMate;

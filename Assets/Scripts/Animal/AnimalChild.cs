@@ -50,7 +50,7 @@ public class AnimalChild : MonoBehaviour
         }
         if (transform.GetComponentsInChildren<AnimalIcon>() != null)
         { 
-            transform.GetComponentInChildren<AnimalIcon>().enabled = false;
+            //transform.GetComponentInChildren<AnimalIcon>().enabled = false;
             transform.GetComponentInChildren<AnimalIcon>().ThisIcon.SetActive(false);
         }
         if (transform.GetComponentsInChildren<SpriteRenderer>() != null)
@@ -157,13 +157,11 @@ public class AnimalChild : MonoBehaviour
         childAI.MatingSeason = 0;
         transform.localScale *= 3;
         childAI.ElementType = parent1.ElementType;
-        childAI.enabled = true;
         AnimalManager.Instance.Animals.Add(childAI);
         transform.GetComponentInChildren<AnimalIcon>().enabled = true;
-        transform.GetComponentInChildren<AnimalIcon>().ThisIcon.SetActive(false);
-        transform.GetComponentInChildren<SpriteRenderer>().enabled = false;
-        
-
+        transform.GetComponentInChildren<AnimalIcon>().ThisIcon.SetActive(true);
+        transform.GetComponentInChildren<SpriteRenderer>().enabled = true;
+        childAI.enabled = true;
         Destroy(this);
     }
 
