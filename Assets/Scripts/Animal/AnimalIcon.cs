@@ -30,7 +30,12 @@ public class AnimalIcon : MonoBehaviour
     { 
         get => canStart;
         set => canStart = value;
-    
+    }
+
+    public GameObject ThisIcon 
+    { 
+        get => Icon;
+        set => Icon = value;
     }
 
     void Start()

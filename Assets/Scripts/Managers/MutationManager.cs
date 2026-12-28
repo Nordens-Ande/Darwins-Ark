@@ -89,7 +89,7 @@ public class MutationManager : SingletonManager<MutationManager>
             {
                 //animalRenderer.material.color = mutation.MaterialColor;
 
-                wfc.DebugWFC(animalRenderer.material.color, mutation.MaterialColor, thisAnimal.AnimalObj); //Applies wfc
+                thisAnimal.Skin = wfc.DebugWFC(animalRenderer.material.color, mutation.MaterialColor, thisAnimal.AnimalObj); //Applies wfc
             }
             thisAnimal.DMG += mutation.Damage;
             thisAnimal.Health += mutation.Health;
@@ -271,6 +271,15 @@ public class MutationManager : SingletonManager<MutationManager>
     {
         Debug.LogWarning("Biome has changed to: " + biomeType.ToString());
         currentBiome = biomeType;
+    }
+
+    public void OffspringMutation(Texture2D father, Texture2D mother, GameObject obj) 
+    {
+        wfc.DebugWFCCustomTextures(father, mother, obj);
+    }
+    public Texture2D OffspingCreateSingleTexture(Color color) 
+    {
+        return wfc.CreateSingleTexture(color);
     }
 }
 

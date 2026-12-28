@@ -14,6 +14,9 @@ public class AnimalChild : MonoBehaviour
 
     private AnimalAI parent1;
     private AnimalAI parent2;
+    private Texture2D eventualTexture = null;
+
+    private MutationManager mutationManager;
 
     public GameObject Parent 
     { 
@@ -39,13 +42,63 @@ public class AnimalChild : MonoBehaviour
 
     private void Start()
     {
+        mutationManager = MutationManager.Instance;
+
+        if (transform.GetComponent<AnimalAI>() != null) 
+        {
+            transform.GetComponent<AnimalAI>().enabled = false; 
+        }
+        if (transform.GetComponentsInChildren<AnimalIcon>() != null)
+        { 
+            transform.GetComponentInChildren<AnimalIcon>().enabled = false;
+            transform.GetComponentInChildren<AnimalIcon>().ThisIcon.SetActive(false);
+        }
+        if (transform.GetComponentsInChildren<SpriteRenderer>() != null)
+        {
+            transform.GetComponentInChildren<SpriteRenderer>().enabled = false;
+        }
         tileManager = TileManager.Instance;
         tempPosition = parent.transform.position;
         resetJump = true;
+
+        GiveParentColor();
+    }
+
+    void GiveParentColor() 
+    {
+        if (parent1 != null && parent2 != null) 
+        {
+            if (parent1.IsMutated || parent2.IsMutated) 
+            {
+                Renderer parent1Renderer = parent1.GetComponent<Renderer>();
+                Renderer parent2Renderer = parent2.GetComponent<Renderer>();
+
+                if (parent1Renderer == null && parent2Renderer == null)
+                {
+                    return;
+                }
+                if (parent1.IsMutated && parent2.IsMutated)
+                {
+                    mutationManager.OffspringMutation(parent1.Skin, parent2.Skin, this.gameObject);
+                }
+                else if(parent1.IsMutated && !parent2.IsMutated) 
+                {
+                    mutationManager.OffspringMutation(parent1.Skin, mutationManager.OffspingCreateSingleTexture(parent2Renderer.material.color), this.gameObject);
+                    //wfc.DebugWFC(fathertex, mothermat);
+                }
+                else if(!parent1.IsMutated && parent2.IsMutated) 
+                {
+                    mutationManager.OffspringMutation(mutationManager.OffspingCreateSingleTexture(parent1Renderer.material.color), parent2.Skin, this.gameObject);
+
+                    //wfc.DebugWFC(fathermat, mothertex)
+                }
+            } 
+        }
     }
     // Update is called once per frame
     void Update()
     {
+        hasParentDied();
         currentTime += Time.deltaTime;
         StateDecider();
     }
@@ -103,7 +156,14 @@ public class AnimalChild : MonoBehaviour
         childAI.LocalGrewUpPosition = transform.localPosition;
         childAI.MatingSeason = 0;
         transform.localScale *= 3;
+        childAI.ElementType = parent1.ElementType;
         childAI.enabled = true;
+        AnimalManager.Instance.Animals.Add(childAI);
+        transform.GetComponentInChildren<AnimalIcon>().enabled = true;
+        transform.GetComponentInChildren<AnimalIcon>().ThisIcon.SetActive(false);
+        transform.GetComponentInChildren<SpriteRenderer>().enabled = false;
+        
+
         Destroy(this);
     }
 
@@ -120,7 +180,7 @@ public class AnimalChild : MonoBehaviour
     bool CheckDistanceToParent() 
     {
         float distance = Vector3.Distance(transform.position, parent.transform.position);
-        if(distance > 1) 
+        if(distance > 2) 
         {
             return true;
         }
@@ -130,7 +190,7 @@ public class AnimalChild : MonoBehaviour
 
     void FollowParent(Vector3 point) 
     {
-        transform.LookAt(point);
+        transform.LookAt(new Vector3(point.x, transform.position.y, point.z));
         //Makes sure the animal stays at the tileheight its on
         Vector2 currentPostion = new Vector2((int)transform.position.x, (int)transform.position.z);
         Tile currentTile = tileManager.GetTile(currentPostion);
@@ -159,10 +219,21 @@ public class AnimalChild : MonoBehaviour
         }
     }
 
+    void hasParentDied() 
+    { 
+        if(parent == null) 
+        { 
+            Destroy(gameObject);
+        }
+    }
+
     void FoolAround() 
     {
-        transform.position += transform.forward * ChildWalkSpeed * 0.5f * Time.deltaTime;
-        transform.position += transform.right * childWalkSpeed * 0.5f * Time.deltaTime;
+        transform.position += transform.forward * childWalkSpeed * 0.2f * Time.deltaTime;
+        //transform.position += transform.right * childWalkSpeed * 0.25f * Time.deltaTime;
+        Quaternion rotation = Quaternion.LookRotation(transform.forward + transform.right * 0.5f);
+        transform.rotation = Quaternion.Slerp(transform.rotation, rotation, Time.deltaTime * 1);
+
         if (isGrounded()) 
         {
             resetJump = true;

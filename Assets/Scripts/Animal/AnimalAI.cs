@@ -113,6 +113,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     private BiomeType elementType = BiomeType.Normal;
     private AnimalGUIInfo initialValues;
     private AnimalGUIInfo currentValues;
+    private Texture2D skin = null;
 
     //MatingSeason
     private bool hasMate = false;
@@ -307,6 +308,12 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     {
         get => localGrewUpPosition;
         set => localGrewUpPosition = value;
+    }
+
+    public Texture2D Skin 
+    {
+        get => skin;
+        set => skin = value;
     }
 
     void Start()
@@ -1425,7 +1432,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 AnimalChild chiildLogic = child.AddComponent<AnimalChild>();
                 chiildLogic.Parent = this.gameObject;
                 chiildLogic.ChildWalkSpeed = walkSpeed;
-                childAi.enabled = false;
+                //childAi.enabled = false;
                 child.transform.localScale *= 0.3f;
                 chiildLogic.Parent1 = this;
                 chiildLogic.Parent2 = assignedMate;
@@ -1436,7 +1443,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 hasProcreated = true;
                 assignedMate.MatingSeason = 0;
                 assignedMate.HasProcreated = true;
+                assignedMate.assignedMate = null;
                 assignedMate = null;
+                hasSetPath = false;
+                return;
             }
             if (assignedMate != null)
             {

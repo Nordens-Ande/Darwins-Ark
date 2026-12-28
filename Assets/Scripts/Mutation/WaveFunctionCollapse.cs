@@ -369,12 +369,26 @@ public class WaveFunctionCollapse
         motherTex.Apply();
     }
 
-    Texture2D DebugCreateFather() 
+    public Texture2D CreateSingleTexture(Color color)
+    {
+        Texture2D tex = new Texture2D(textureSize, textureSize);
+        for (int i = 0; i < tex.width; i++)
+        {
+            for (int j = 0; j < tex.height; j++)
+            {
+                tex.SetPixel(i, j, color);
+            }
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    public Texture2D DebugCreateFather() 
     { 
         Texture2D fatherTex = new Texture2D(textureSize,textureSize);
         return fatherTex;
     }
-    Texture2D DebugCreateMother()
+    public Texture2D DebugCreateMother()
     {
         Texture2D motherTex = new Texture2D(textureSize, textureSize);
         return motherTex;
@@ -388,7 +402,7 @@ public class WaveFunctionCollapse
         renderer.material.mainTexture = newTexture;
     }
 
-    public void DebugWFC(Color fatherColor, Color motherColor, GameObject targetObj)
+    public Texture2D DebugWFC(Color fatherColor, Color motherColor, GameObject targetObj)
     {
         List<WFCcell> isnetCollapsedCells = new List<WFCcell>();
         Texture2D fatherTex = DebugCreateFather();
@@ -425,6 +439,41 @@ public class WaveFunctionCollapse
         //DebugSetobjColor(debugObj);
         ApplyCreatedTexture(targetObj);
 
+        return newTexture;
+    }
+
+    public Texture2D DebugWFCCustomTextures(Texture2D father, Texture2D mother, GameObject targetObj)
+    {
+        List<WFCcell> isnetCollapsedCells = new List<WFCcell>();
+        Texture2D fatherTex = father;
+        Texture2D motherTex = mother;
+
+        WFCcell[,] cells = new WFCcell[textureSize,textureSize];
+        GetPossibleColors(fatherTex, motherTex, cells, isnetCollapsedCells);
+
+        //Failsafe
+        int currentIteration = 0;
+        int maxIteration = fatherTex.width * fatherTex.height;
+
+        while (isnetCollapsedCells.Count != 0 && currentIteration < maxIteration)
+        {
+            currentIteration++;
+            WFCcell cell = GetLowestEntropy(cells, isnetCollapsedCells, fatherTex.width, fatherTex.height);
+            CollapseCell(cell, isnetCollapsedCells);
+            RulesOfNeighbor(cell, fatherTex.width, fatherTex.height, cells, isnetCollapsedCells);
+        }
+        if (isnetCollapsedCells.Count != 0)
+        {
+            foreach (WFCcell cell in isnetCollapsedCells)
+            {
+                cell.CellColor = possibleColorsMother[0];
+            }
+        }
+        PaintTheFinalResult(cells, fatherTex.width, fatherTex.height);
+        CreateNewTexture(fatherTex, cells);
+        ApplyCreatedTexture(targetObj);
+
+        return newTexture;
     }
 
     //private void Update()
