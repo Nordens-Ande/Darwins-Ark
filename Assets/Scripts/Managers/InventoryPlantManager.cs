@@ -225,10 +225,30 @@ public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
             soundManager.PlaySoundEffectAtVec3(targetTile.Position, plantClip, 1, 100, 0.3f);
         }
 
+        // keep planting until there are no seeds left in the slot
+        InventorySlot slot = inventoryManager.playerInventory.Slots[selectedInventorySlotIndex];
+        if (slot.IsEmpty)
+        {
+            StopPlanting();
+        }
     }
 
 
 
+
+
+    // removes the selection marker and leaves planting mode
+    private void StopPlanting()
+    {
+        if (visualSelection != null)
+        {
+            visualSelection.ClearSelection(); // this also calls ResetSelection, through HandleUISelectionChanged
+        }
+        else
+        {
+            ResetSelection();
+        }
+    }
 
 
     private void ResetSelection()

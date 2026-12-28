@@ -61,6 +61,12 @@ public class PlantManager : SingletonManager<PlantManager>
     [Space]
     [SerializeField] bool massPlantPlantsAsGrown = true;
 
+    [Header("Biome change spawning")]
+    [Tooltip("Chance in percent for each empty grass tile in the new biome to get a plant")]
+    [SerializeField, Range(0f, 100f)] float biomeChangeSpawnChance = 2f;
+    [Tooltip("Spread out over several frames so the game doesn't freeze when a biome changes")]
+    [SerializeField, Min(1)] int biomePlantsPerFrame = 2;
+
     private bool massSpawning = false; // this is a varible to know if we're mass spawning plants or not
     private bool waterProximityDirty = true;
 
@@ -84,6 +90,7 @@ public class PlantManager : SingletonManager<PlantManager>
         {
             biomeManager.OnBiomeChange += DestroySmallPlants;
             biomeManager.OnBiomeChange += OnBiomeChanged;
+            biomeManager.OnBiomeChange += SpawnBiomePlants; // after DestroySmallPlants, so the new plants aren't destroyed
         }
 
         if (GameManager.Instance != null)
@@ -140,6 +147,12 @@ public class PlantManager : SingletonManager<PlantManager>
             float rainModifier = plant.CurrentTile.IsWetFromRain ? rainModifierFastGrowth : rainModifierSlowGrowth;
             float waterModifier = GetWaterModifier(plant.waterProximity);
 
+            // plants far from water wilt, unless the rain has made their tile wet
+            bool isFarFromWater = plant.waterProximity == WaterProximity.Far;
+            bool isWetFromRain = plant.CurrentTile.IsWetFromRain;
+            bool shouldWilt = isFarFromWater && !isWetFromRain;
+            plant.SetWilted(shouldWilt);
+
             // multiply: a higher speed/modifier now means faster growth
             if (plant.TimeSinceLastGrowth * plant.GrowthSpeed * waterModifier * rainModifier >= secondsForPlantToGrow)
             {
@@ -181,8 +194,6 @@ public class PlantManager : SingletonManager<PlantManager>
         {
             plant.hungerEffectivenessModifier = 1f;
         }
-
-        plant.SetWilted(newState == WaterProximity.Far);
 
         StopPlantParticles(plant); // clear the old effect (handles null safely)
 
@@ -301,13 +312,17 @@ public class PlantManager : SingletonManager<PlantManager>
                     float randomValue = UnityEngine.Random.Range(0f, 100f);
                     if (randomValue <= spawnPlantAllTilesChance)
                     {
-                        Plant plant = plantPrefabToSpawn.First();
+                        Tile tile = chunk.GetTile(tilePos.x, tilePos.y);
 
-                        if (useRandomPlants)
+                        // find out which biome the tile is in, so we can pick a plant that belongs there
+                        BiomeType biome = BiomeType.Normal;
+                        if (biomeManager != null)
                         {
-                            plant = plantPrefabToSpawn[UnityEngine.Random.Range(0, plantPrefabToSpawn.Count)];
+                            biome = biomeManager.GetBiome(tilePos);
                         }
-                       
+
+                        Plant plant = PickPlantForBiome(biome);
+
                         massSpawning = true;
                         float randomGrowthSpeed = 1.0f;
                         if (useRandomGrowthSpeed)
@@ -315,7 +330,7 @@ public class PlantManager : SingletonManager<PlantManager>
                             randomGrowthSpeed = UnityEngine.Random.Range(minGrowthSpeed, maxGrowthSpeed);
                         }
 
-                        SpawnPlantOnThisTile(plant, chunk.GetTile(tilePos.x, tilePos.y), randomGrowthSpeed);
+                        SpawnPlantOnThisTile(plant, tile, randomGrowthSpeed);
 
                         massSpawning = false;
                     }
@@ -332,6 +347,117 @@ public class PlantManager : SingletonManager<PlantManager>
         }
     }
 
+
+
+    // picks one of the plants that belong to the biome
+    private Plant PickPlantForBiome(BiomeType biome)
+    {
+        List<Plant> possiblePlants = new List<Plant>();
+
+        // get the plants that belong to this biome
+        if (SeedManager.Instance != null)
+        {
+            possiblePlants = SeedManager.Instance.GetPlantsForBiome(biome);
+        }
+
+        // no plants are set up for this biome, so use the normal list instead
+        if (possiblePlants.Count == 0)
+        {
+            possiblePlants = plantPrefabToSpawn;
+        }
+
+        // there are no plants at all
+        if (possiblePlants.Count == 0)
+        {
+            return null;
+        }
+
+        // pick a random plant, or just the first one if random plants is turned off
+        int plantIndex = 0;
+        if (useRandomPlants)
+        {
+            plantIndex = UnityEngine.Random.Range(0, possiblePlants.Count);
+        }
+
+        return possiblePlants[plantIndex];
+    }
+
+
+    // called when a biome has finished spreading, plants some of the new biome's plants on its empty grass tiles
+    private void SpawnBiomePlants(BiomeType newBiome)
+    {
+        StartCoroutine(SpawnBiomePlantsRoutine(newBiome));
+    }
+
+    private IEnumerator SpawnBiomePlantsRoutine(BiomeType newBiome)
+    {
+        if (tileManager == null || tileManager.chunks == null)
+        {
+            yield break;
+        }
+
+        // step 1: choose which tiles should get a plant
+        List<Tile> tilesToPlant = new List<Tile>();
+        foreach (Chunk chunk in tileManager.chunks)
+        {
+            HashSet<Vector2Int> grassTiles = chunk[TileType.Grass];
+            if (grassTiles == null)
+            {
+                continue;
+            }
+
+            foreach (Vector2Int tilePos in grassTiles)
+            {
+                // only tiles in the new biome
+                if (biomeManager.GetBiome(tilePos) != newBiome)
+                {
+                    continue;
+                }
+
+                // only some of the tiles get a plant
+                float randomValue = UnityEngine.Random.Range(0f, 100f);
+                if (randomValue >= biomeChangeSpawnChance)
+                {
+                    continue;
+                }
+
+                // only empty tiles
+                Tile tile = chunk.GetTile(tilePos.x, tilePos.y);
+                if (tile != null && !tile.HasPlant)
+                {
+                    tilesToPlant.Add(tile);
+                }
+            }
+        }
+
+        // step 2: plant on the chosen tiles, a few every frame
+        int plantedThisFrame = 0;
+        foreach (Tile tile in tilesToPlant)
+        {
+            // the tile might have changed while we waited for the next frame
+            if (tile.HasPlant || tile.Type != TileType.Grass)
+            {
+                continue;
+            }
+
+            Plant plant = PickPlantForBiome(newBiome);
+
+            // the new plants start as seeds and grow up over time
+            Plant newPlant = SpawnPlantOnThisTile(plant, tile);
+            if (newPlant != null)
+            {
+                newPlant.SetGrowthStage(Plant.GrowthStage.seed);
+            }
+
+            // when we have planted enough this frame, wait for the next one
+            plantedThisFrame++;
+            if (plantedThisFrame >= biomePlantsPerFrame)
+            {
+                plantedThisFrame = 0;
+                yield return null;
+            }
+        }
+    }
 
 
     public Plant SpawnPlantOnThisTile(Plant prefab, Tile tile, float CustomGrowSpeed = 1.0f, Seed seed = null)

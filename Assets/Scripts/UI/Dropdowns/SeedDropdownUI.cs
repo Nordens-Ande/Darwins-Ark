@@ -21,12 +21,33 @@ public class SeedDropdownUI : MonoBehaviour
 
     private bool isOpen;
 
+    public bool IsOpen
+    {
+        get { return isOpen; }
+    }
+
+    public string SeedName
+    {
+        get { return currentSeed.SeedName; }
+    }
+
+    public GameObject HeaderObject
+    {
+        get { return headerButton.gameObject; }
+    }
+
     public void Setup(
         Seed seed,
         Inventory inventoryReference)
     {
         currentSeed = seed;
         inventory = inventoryReference;
+
+        // the cloud spawner is on the inventory panel, so the prefab can't have a reference to it
+        if (cloudSpawner == null)
+        {
+            cloudSpawner = GetComponentInParent<UICloudSpawner>(true);
+        }
 
         seedIcon.sprite = seed.Icon;
 
@@ -161,10 +182,27 @@ public class SeedDropdownUI : MonoBehaviour
         entry.Setup(slot);
     }
 
+    // returns the entry that shows this inventory slot, or null if there is none
+    public SeedEntryUI FindEntryForSlot(InventorySlot slot)
+    {
+        foreach (Transform child in dropdownParent)
+        {
+            SeedEntryUI entry = child.GetComponent<SeedEntryUI>();
+            if (entry != null && entry.Slot == slot)
+            {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
     private void ClearDropDown()
     {
         foreach (Transform child in dropdownParent)
         {
+            // hide it right away, because Destroy waits until the end of the frame
+            child.gameObject.SetActive(false);
             Destroy(child.gameObject);
         }
     }

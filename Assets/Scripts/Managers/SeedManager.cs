@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Assets.Scripts.Environment;
 using UnityEngine;
 
 
@@ -88,6 +89,29 @@ public class SeedManager : SingletonManager<SeedManager>
 
         // no seed grows into this plant
         return null;
+    }
+
+
+    // returns all plants that belong to a biome, which biome a plant belongs to is set on its seed
+    public List<Plant> GetPlantsForBiome(BiomeType biome)
+    {
+        List<Plant> biomePlants = new List<Plant>();
+
+        foreach (Seed seed in allSeeds)
+        {
+            // skip seeds that are missing or don't have a plant
+            if (seed == null || seed.plantPrefab == null)
+            {
+                continue;
+            }
+
+            if (seed.Biome == biome)
+            {
+                biomePlants.Add(seed.plantPrefab);
+            }
+        }
+
+        return biomePlants;
     }
 
 

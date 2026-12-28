@@ -111,10 +111,15 @@ public class UICloudSpawner : MonoBehaviour
 
         foreach (CloudDecoration decoration in decorations)
         {
-            if (decoration.target == null ||
-                decoration.sortingTarget == null ||
-                decoration.cloudGroup == null)
+            if (decoration.cloudGroup == null)
             {
+                continue;
+            }
+
+            // the object the clouds belong to has been destroyed, so hide its clouds
+            if (decoration.target == null || decoration.sortingTarget == null)
+            {
+                decoration.cloudGroup.gameObject.SetActive(false);
                 continue;
             }
 
@@ -406,6 +411,8 @@ public class UICloudSpawner : MonoBehaviour
         decorations.Add(decoration);
 
         SpawnClouds(cloudGroup);
+
+        cloudGroupObject.SetActive(shouldBeVisible);
     }
 
 
