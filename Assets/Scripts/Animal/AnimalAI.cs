@@ -389,6 +389,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     private void OnDestroy()
     {
         tileManager.ChunksCleaned -= IslandIsTerraformed;
+        terraformManager.ChunksModified -= IslandIsTerraformed;
         lightningDeityManager.OnLightningTriggered -= HitByLightning; 
         biomeManger.OnBiomeChange -= ResetValuesOnBiomeChange;
         if (happeningsManager != null)
@@ -1037,6 +1038,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             {
                 hasSetExit = true;
                 tileManager.ChunksCleaned -= IslandIsTerraformed;
+                terraformManager.ChunksModified -= IslandIsTerraformed;
             }
             else
             {
@@ -1690,6 +1692,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     public void UnSubscribeOnDeath()
     {
         tileManager.ChunksCleaned -= IslandIsTerraformed;
+        terraformManager.ChunksModified -= IslandIsTerraformed;
         lightningDeityManager.OnLightningTriggered -= HitByLightning;
         biomeManger.OnBiomeChange -= ResetValuesOnBiomeChange;
         if (happeningsManager != null)
