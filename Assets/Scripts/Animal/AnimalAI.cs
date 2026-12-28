@@ -85,6 +85,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     private BiomeManager biomeManger;
     private HappeningManager happeningsManager;
     private AnimalSelection selectionManager;
+    private PlantManager plantManager;
 
     //Boat Spawning
     private bool unloaded = false;
@@ -340,6 +341,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         happeningsManager = HappeningManager.Instance;
         biomeManger = BiomeManager.Instance;
         selectionManager = AnimalSelection.instance;
+        plantManager = PlantManager.Instance;
         activeBosses = new List<Boss>();
         //maxAttackTime = 2;
         tileCheckSize = 1;
@@ -844,75 +846,76 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         }
         else 
         {
+            currentTile = tileManager.GetTile(transform.position);
             return true;
         }
     }
 
     //Getting the surronding tiles around the animal
-    List<Tile> GetSurroundingTiles() 
-    {
-        List<Tile> tileList = new List<Tile>();
-        for(int i = -tileCheckSize; i < tileCheckSize; i++) 
-        {
-            for (int y = -tileCheckSize; y < tileCheckSize; y++) 
-            {
-                Vector2 position = new Vector2(transform.position.x + i, transform.position.z + y);
-                Tile tile = tileManager.GetTile(position);
-                if(tile != null) 
-                {
-                    tileList.Add(tile);
-                }
-            }
-        }
-        return tileList;
-    }
+    //List<Tile> GetSurroundingTiles() 
+    //{
+    //    List<Tile> tileList = new List<Tile>();
+    //    for(int i = -tileCheckSize; i < tileCheckSize; i++) 
+    //    {
+    //        for (int y = -tileCheckSize; y < tileCheckSize; y++) 
+    //        {
+    //            Vector2 position = new Vector2(transform.position.x + i, transform.position.z + y);
+    //            Tile tile = tileManager.GetTile(position);
+    //            if(tile != null) 
+    //            {
+    //                tileList.Add(tile);
+    //            }
+    //        }
+    //    }
+    //    return tileList;
+    //}
 
     //Checks if surrounding tiles have plants and then sends them to be evaluated
-    void SurroundingPlants() 
-    {
-        if (GetSurroundingTiles().Count == 0) return;
+    //void SurroundingPlants() 
+    //{
+    //    if (GetSurroundingTiles().Count == 0) return;
 
-        List<Plant> currentPlantChoices = new List<Plant>();
+    //    List<Plant> currentPlantChoices = new List<Plant>();
 
-        foreach(Tile tile in GetSurroundingTiles()) 
-        {
-            if (!tile.HasPlant) continue;
+    //    foreach(Tile tile in GetSurroundingTiles()) 
+    //    {
+    //        if (!tile.HasPlant) continue;
 
-            if(!tile.CurrentPlant.CanBeEaten) continue;
+    //        if(!tile.CurrentPlant.CanBeEaten) continue;
 
-            Plant plant = tile.CurrentPlant;
+    //        Plant plant = tile.CurrentPlant;
 
-            float distance = Vector3.Distance(transform.position, plant.transform.position);
+    //        float distance = Vector3.Distance(transform.position, plant.transform.position);
 
-            if (plant.GetSmellStrengthAtTile(tileManager.GetTile(plant.transform.position)) > distance)
-            {
-                currentPlantChoices.Add(plant);
-            }
-        }
-        if(currentPlantChoices.Count != 0) 
-        {
-            NearestPlantInList(currentPlantChoices);
-        }
-    }
+    //        if (plant.GetSmellStrengthAtTile(tileManager.GetTile(plant.transform.position)) > distance)
+    //        {
+    //            currentPlantChoices.Add(plant);
+    //        }
+    //    }
+    //    if(currentPlantChoices.Count != 0) 
+    //    {
+    //        NearestPlantInList(currentPlantChoices);
+    //    }
+    //}
 
-    //Gets the plant that is closest to the animal
-    void NearestPlantInList(List<Plant> currentPlantChoices) 
-    {
-        Plant optimalPlant = currentPlantChoices[0];
-        float optimalDistance = Vector3.Distance(transform.position, optimalPlant.transform.position);
+    ////Gets the plant that is closest to the animal
+    //void NearestPlantInList(List<Plant> currentPlantChoices) 
+    //{
+    //    Plant optimalPlant = currentPlantChoices[0];
+    //    float optimalDistance = Vector3.Distance(transform.position, optimalPlant.transform.position);
 
-        foreach (Plant plant in currentPlantChoices)
-        {
-            float plantDistance = Vector3.Distance(transform.position, plant.transform.position);
-            if (optimalDistance > plantDistance)
-            {
-                optimalPlant = plant;
-                optimalDistance = plantDistance;
-            }
-        }
+    //    foreach (Plant plant in currentPlantChoices)
+    //    {
+    //        float plantDistance = Vector3.Distance(transform.position, plant.transform.position);
+    //        if (optimalDistance > plantDistance)
+    //        {
+    //            optimalPlant = plant;
+    //            optimalDistance = plantDistance;
+    //        }
+    //    }
 
-        SetPlantWalkPoint(optimalPlant);
-    }
+    //    SetPlantWalkPoint(optimalPlant);
+    //}
 
     //Sets the animal walkpoint to the plant and sets the current plant to be consumed
     void SetPlantWalkPoint(Plant plant) 
@@ -921,36 +924,91 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         walkPoint = plant.transform.position;
     }
 
+    private Plant FindBestPlant()
+    {
+        Dictionary<Plant, float> plantSmellStrength = new Dictionary<Plant, float>();
+        foreach(Plant plant in plantManager.Plants) // find all plants that have a strength larger than 0, save their strengths in the dictionary
+        {
+            if (!plant.CanBeEaten) continue;
+
+            float plantSmell = plant.GetSmellStrengthAtTile(currentTile);
+
+            if(plantSmell <= 0) continue; // too far away, or wind is in other direction which makes the smell smaller and could be less or equal to 0
+
+            plantSmellStrength[plant] = plantSmell;
+        }
+
+        Plant bestPlant = null;
+        float bestStrength = 0f;
+
+        foreach (KeyValuePair<Plant, float> pair in plantSmellStrength)
+        {
+            if (pair.Value > bestStrength)
+            {
+                bestStrength = pair.Value;
+                bestPlant = pair.Key;
+            }
+        }
+
+        return bestPlant;
+    }
+
     //Check surroundings for food, makes sure the animals still moves if it dosent find any
     void SearchForFood() 
     {
-        //checks if animal have moved and sets this tile to the current
-        if (choosenPlant == null && HasAnimalMovedTile())
+        Plant plant = null;
+        if(choosenPlant == null)
         {
-            SurroundingPlants();
-            currentTile = tileManager.GetTile(transform.position);
+            plant = FindBestPlant();
         }
-        else 
+        if(HasAnimalMovedTile() && choosenPlant != null)
         {
-            //If plant is already set then just walk towards it and check if its in eating range
-            //WalkAround();
-            if (choosenPlant != null)
+            plant = FindBestPlant();
+        }
+        choosenPlant = plant;
+        if(choosenPlant != null)
+        {
+            SetPlantWalkPoint(choosenPlant);
+            PathfindingWalkSetWalkpoint(choosenPlant.transform.position, "food");
+            float distance = Vector3.Distance(transform.position, choosenPlant.transform.position);
+            if (distance < 2)
             {
-                PathfindingWalkSetWalkpoint(choosenPlant.transform.position, "food");
-                float distance = Vector3.Distance(transform.position, choosenPlant.transform.position);
-                if (distance < 3)
-                {
-                    EatFood(choosenPlant);
-                    hasSetPath = false;
-                }
-            }
-            else if(choosenPlant == null) 
-            {
-                //SurroundingPlants();
-                //currentTile = tileManager.GetTile(transform.position);
-                PathfindingWalk();
+                EatFood(choosenPlant);
+                hasSetPath = false;
             }
         }
+        else
+        {
+            PathfindingWalk();
+        }
+
+        ////checks if animal have moved and sets this tile to the current
+        //if (choosenPlant == null && HasAnimalMovedTile())
+        //{
+        //    SurroundingPlants();
+        //    currentTile = tileManager.GetTile(transform.position);
+        //}
+        //else
+        //{
+        //    //If plant is already set then just walk towards it and check if its in eating range
+        //    //WalkAround();
+        //    if (choosenPlant != null)
+        //    {
+        //        PathfindingWalkSetWalkpoint(choosenPlant.transform.position, "food");
+        //        float distance = Vector3.Distance(transform.position, choosenPlant.transform.position);
+        //        if (distance < 3)
+        //        {
+        //            EatFood(choosenPlant);
+        //            hasSetPath = false;
+        //        }
+        //    }
+        //    else if (choosenPlant == null)
+        //    {
+        //        //SurroundingPlants();
+        //        //currentTile = tileManager.GetTile(transform.position);
+        //        PathfindingWalk();
+        //    }
+        //}
     }
 
     //eatplant 
