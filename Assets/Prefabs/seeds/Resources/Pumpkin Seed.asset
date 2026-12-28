@@ -18,4 +18,5 @@ MonoBehaviour:
   seedRarity: 100
   maxStackSize: 99
   plantPrefab: {fileID: 2735924917173033678, guid: 45cc58d47d22d064899b90f179a85992, type: 3}
+  biome: 2
   mutations: []

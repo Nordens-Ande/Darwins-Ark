@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Assets.Scripts.Environment;
 using UnityEngine;
 
 
@@ -20,6 +21,10 @@ public class Seed : ScriptableObject
 
     [Header("Planting Reference")]
     public Plant plantPrefab; // Prefaben from PlantManager, the Plant which will grow from this seed
+
+    [Header("Biome")]
+    [Tooltip("The biome this plant belongs to, it spawns when the island changes to this biome")]
+    [SerializeField] private BiomeType biome = BiomeType.Normal;
 
     [Header("Mutations")]
     [SerializeField]
@@ -46,6 +51,10 @@ public class Seed : ScriptableObject
     public Sprite Icon => icon;
     public string Description => description;
     public int MaxStackSize => maxStackSize;
+    public BiomeType Biome
+    {
+        get { return biome; }
+    }
 
     //public IReadOnlyList<SO_PlantMutations> Mutations => mutations;
 

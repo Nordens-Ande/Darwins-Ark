@@ -9,7 +9,12 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private UICloudSpawner inventoryCloudSpawner;
 
     private Inventory inventory;
+    private GeneralVisualSelection visualSelection;
 
+    // what was open and selected before the inventory was rebuilt, so we can restore it after
+    private string openSeedName;
+    private string selectedHeaderSeedName;
+    private InventorySlot selectedSlot;
 
     private bool needsRefresh = false;
 
@@ -20,6 +25,7 @@ public class InventoryUI : MonoBehaviour
                 return;
         
         inventory = InventoryManager.Instance.playerInventory;
+        visualSelection = FindAnyObjectByType<GeneralVisualSelection>();
 
         inventory.OnInventoryChanged += QueueRefresh;
 
@@ -67,6 +73,9 @@ public class InventoryUI : MonoBehaviour
         if (inventory == null)
             return;
 
+        // the rebuild destroys all seeds in the UI, so remember what the player had open and selected
+        RememberOpenAndSelected();
+
         ClearGrid();
 
         List<Seed> uniqueSeeds = GetUniqueSeedsFromInventory();
@@ -76,6 +85,8 @@ public class InventoryUI : MonoBehaviour
         {
             CreateSeedDropDown(seed);
         }
+
+        RestoreOpenAndSelected();
 
         Canvas.ForceUpdateCanvases();
 
@@ -93,6 +104,82 @@ public class InventoryUI : MonoBehaviour
         if (inventoryCloudSpawner != null)
         {
             inventoryCloudSpawner.RequestRegenerate();
+        }
+    }
+
+    private void RememberOpenAndSelected()
+    {
+        openSeedName = null;
+        selectedHeaderSeedName = null;
+        selectedSlot = null;
+
+        // which dropdown is open
+        foreach (Transform child in seedGridParent)
+        {
+            SeedDropdownUI dropdown = child.GetComponent<SeedDropdownUI>();
+
+            // dropdowns that are not active are old ones waiting to be destroyed
+            if (dropdown != null && child.gameObject.activeSelf && dropdown.IsOpen)
+            {
+                openSeedName = dropdown.SeedName;
+            }
+        }
+
+        if (visualSelection == null || visualSelection.SelectedObject == null)
+        {
+            return;
+        }
+
+        // is a seed selected?
+        GameObject selected = visualSelection.SelectedObject;
+        SeedEntryUI selectedEntry = selected.GetComponentInParent<SeedEntryUI>(true);
+        if (selectedEntry != null)
+        {
+            selectedSlot = selectedEntry.Slot;
+            return;
+        }
+
+        // or is the button that opens a dropdown selected?
+        SeedDropdownUI selectedDropdown = selected.GetComponentInParent<SeedDropdownUI>(true);
+        if (selectedDropdown != null)
+        {
+            selectedHeaderSeedName = selectedDropdown.SeedName;
+        }
+    }
+
+    private void RestoreOpenAndSelected()
+    {
+        foreach (Transform child in seedGridParent)
+        {
+            SeedDropdownUI dropdown = child.GetComponent<SeedDropdownUI>();
+
+            // skip the old dropdowns, they are destroyed at the end of the frame
+            if (dropdown == null || !child.gameObject.activeSelf)
+            {
+                continue;
+            }
+
+            // open the same dropdown again
+            if (dropdown.SeedName == openSeedName)
+            {
+                dropdown.ToggleDropdown();
+            }
+
+            // select the same dropdown button again
+            if (dropdown.SeedName == selectedHeaderSeedName)
+            {
+                visualSelection.ReplaceSelectedObject(dropdown.HeaderObject);
+            }
+
+            // select the same seed again, if there are any left of it
+            if (selectedSlot != null && !selectedSlot.IsEmpty)
+            {
+                SeedEntryUI entry = dropdown.FindEntryForSlot(selectedSlot);
+                if (entry != null)
+                {
+                    visualSelection.ReplaceSelectedObject(entry.gameObject);
+                }
+            }
         }
     }
 

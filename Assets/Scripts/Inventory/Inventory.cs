@@ -10,7 +10,7 @@ using UnityEngine;
 
 public class Inventory : MonoBehaviour
 {
-    [SerializeField, ReadOnly] int maxSlots = 16;
+    [SerializeField, ReadOnly] int maxSlots = 50;
     [SerializeField, ReadOnly] List<InventorySlot> slots = new List<InventorySlot>();
 
     public event System.Action OnInventoryChanged;

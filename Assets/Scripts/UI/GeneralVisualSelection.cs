@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -24,6 +25,10 @@ public class GeneralVisualSelection : MonoBehaviour
     [SerializeField] string targetCanvasName = "Canvas"; // name of the canvas gameobject in the scene
     [SerializeField] string selectableTag = "Selectable"; // tag that the selectable UI elements must have
     [SerializeField] bool preferClickHandler = true; // if true, when clicking on a button we select the button instead of the text inside it
+
+    [Header("Text buttons")]
+    [Tooltip("Extra space between the text and the marker, on each side")]
+    [SerializeField] Vector2 textPadding = new Vector2(10f, 3f);
 
     [Header("Debug")]
     [SerializeField] bool debug = false; // debug toggle
@@ -155,16 +160,21 @@ public class GeneralVisualSelection : MonoBehaviour
 
         if (!selectedObject.activeInHierarchy)
         {
-            // the click made the selected thing disappear, so unmark it
-            // only when the object itself was switched off, if a parent (like the inventory panel) closed we keep the selection
-            if (!selectedObject.activeSelf && Time.frameCount <= lastClickFrame + 1)
+            // seeds in the inventory stay selected when the inventory panel closes, so we can keep planting
+            // (includeInactive has to be true, because the panel is hidden when we check this)
+            bool isInventorySeed = selectedObject.GetComponentInParent<SeedDropdownUI>(true) != null;
+            bool hiddenByClick = !selectedObject.activeSelf && Time.frameCount <= lastClickFrame + 1;
+
+            // everything else (like the terraform button) gets deselected when it disappears,
+            // no matter if the object itself or one of its parents was switched off
+            if (!isInventorySeed || hiddenByClick)
             {
-                //Debug.Log($"GeneralVisualSelection: '{selectedObject.name}' became inactive right after a click, clearing selection.");
+                //Debug.Log($"GeneralVisualSelection: '{selectedObject.name}' disappeared, clearing selection.");
                 ClearSelection();
                 return;
             }
 
-            // the inventory panel got closed later on, we keep the selection but hide the marker
+            // the inventory panel got closed, we keep the selection but hide the marker
             Hide();
             return;
         }
@@ -256,6 +266,28 @@ public class GeneralVisualSelection : MonoBehaviour
     }
 
 
+    // moves the marker to a new object that replaces the old one, for example when the inventory rebuilds its seeds
+    // SelectionChanged is not called, because it's still the same thing that is selected
+    public void ReplaceSelectedObject(GameObject newObject)
+    {
+        if (newObject == null)
+        {
+            return;
+        }
+
+        RectTransform newRect = newObject.GetComponent<RectTransform>();
+        if (newRect == null)
+        {
+            return;
+        }
+
+        selectedObject = newObject;
+        selectedRect = newRect;
+        hasSelection = true;
+        selectedObjectName = newObject.name;
+    }
+
+
     public void ClearSelection()
     {
         selectedObject = null;
@@ -310,16 +342,76 @@ public class GeneralVisualSelection : MonoBehaviour
             }
         }
 
-        // the corners of the target in screen pixels
-        target.GetWorldCorners(corners);
-        Vector2 min = RectTransformUtility.WorldToScreenPoint(targetCamera, corners[0]);
-        Vector2 max = RectTransformUtility.WorldToScreenPoint(targetCamera, corners[2]);
+        // the bottom left and top right corner of what the marker should cover
+        Vector3 bottomLeft;
+        Vector3 topRight;
+        Vector2 padding = Vector2.zero;
+
+        TMP_Text buttonText = FindTextToSelect(target);
+        if (buttonText != null)
+        {
+            // cover the text, since it can be bigger than the button
+            Bounds textBounds = buttonText.textBounds;
+            bottomLeft = buttonText.transform.TransformPoint(textBounds.min);
+            topRight = buttonText.transform.TransformPoint(textBounds.max);
+            padding = textPadding;
+        }
+        else
+        {
+            // cover the whole object
+            target.GetWorldCorners(corners);
+            bottomLeft = corners[0];
+            topRight = corners[2];
+        }
+
+        // convert the corners to screen pixels
+        Vector2 min = RectTransformUtility.WorldToScreenPoint(targetCamera, bottomLeft);
+        Vector2 max = RectTransformUtility.WorldToScreenPoint(targetCamera, topRight);
 
         float scale = canvas.scaleFactor;
 
         activeSelectionInstance.SetActive(true);
         selectionRect.anchoredPosition = ((min + max) * 0.5f) / scale;
-        selectionRect.sizeDelta = (max - min) / scale;
+        selectionRect.sizeDelta = (max - min) / scale + padding * 2f;
+    }
+
+
+    // returns the text the marker should cover, or null if it should cover the whole object instead
+    private TMP_Text FindTextToSelect(RectTransform target)
+    {
+        // only buttons, and not the seeds in the inventory because they should be marked around their icon
+        Button button = target.GetComponent<Button>();
+        SeedDropdownUI seedDropdown = target.GetComponentInParent<SeedDropdownUI>(true);
+        if (button == null || seedDropdown != null)
+        {
+            return null;
+        }
+
+        // if we can see the button's background, the marker should go around the background
+        Image background = target.GetComponent<Image>();
+        if (background != null && background.enabled && background.color.a > 0f)
+        {
+            return null;
+        }
+
+        // only look at the objects directly under the button, and not deeper
+        // the whole inventory is inside the inventory button, so otherwise we would find the text on a seed
+        foreach (Transform child in target)
+        {
+            TMP_Text text = child.GetComponent<TMP_Text>();
+            if (text == null || !child.gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+
+            if (!string.IsNullOrWhiteSpace(text.text))
+            {
+                return text;
+            }
+        }
+
+        // the button has no text
+        return null;
     }
 
 }

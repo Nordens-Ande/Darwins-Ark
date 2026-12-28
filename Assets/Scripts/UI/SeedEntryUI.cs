@@ -25,8 +25,7 @@ public class SeedEntryUI : MonoBehaviour,
 
         icon.sprite = slot.seed.Icon;
 
-        amountText.text =
-            "x" + slot.count;
+        amountText.text = slot.count.ToString();
 
         if (!slot.seed.IsMutated || slot.seed.Mutations == null || slot.seed.Mutations.Count == 0)
         {

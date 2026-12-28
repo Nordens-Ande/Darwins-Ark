@@ -68,7 +68,7 @@ MonoBehaviour:
   - {fileID: 6195705317854503237, guid: 018f57ef28ea24e4ab7b379c4ad0e014, type: 3}
   - {fileID: 8075206581100068775, guid: f6d05b96626608f4c8fa7fcc6ffdc279, type: 3}
   spawnPlantAllTiles: 0
-  spawnPlantAllTilesChance: 10
+  spawnPlantAllTilesChance: 6
   useRandomGrowthSpeed: 1
   minGrowthSpeed: 0.5
   maxGrowthSpeed: 2

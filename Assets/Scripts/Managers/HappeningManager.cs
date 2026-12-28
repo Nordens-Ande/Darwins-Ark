@@ -46,6 +46,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
     private Happening currentHappening;
     [Header("UI info")]
     [SerializeField] private GameObject happeningInfo;
+    [SerializeField] private float happeningInfoSeconds = 4f; // how long the info is shown if the player doesn't close it
     [SerializeField] string targetCanvasName = "Canvas"; // name of the canvas gameobject in the scene
     [SerializeField] private Canvas activeCanvas;
 
@@ -275,7 +276,22 @@ public class HappeningManager : SingletonManager<HappeningManager>
 
     IEnumerator DestroyInfo(GameObject info) 
     {
-        yield return new WaitForSeconds(4);
+        HappeningInfoPopup popup = info.GetComponent<HappeningInfoPopup>();
+        float timeShown = 0f;
+
+        // wait until the time is up, or until the player presses the close button
+        while (timeShown < happeningInfoSeconds)
+        {
+            if (popup != null && popup.IsClosed)
+            {
+                break;
+            }
+
+            timeShown += Time.deltaTime;
+            yield return null;
+        }
+
+        // the happening starts when the info is gone
         ActivateCurrentHappening = true;
         Destroy(info.gameObject);
     }

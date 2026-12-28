@@ -1,4 +1,6 @@
+using Assets.Enums.GameTransitions;
 using Assets.Scripts.Environment;
+using Assets.Scripts.Managers;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -223,10 +225,30 @@ public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
             soundManager.PlaySoundEffectAtVec3(targetTile.Position, plantClip, 1, 100, 0.3f);
         }
 
+        // keep planting until there are no seeds left in the slot
+        InventorySlot slot = inventoryManager.playerInventory.Slots[selectedInventorySlotIndex];
+        if (slot.IsEmpty)
+        {
+            StopPlanting();
+        }
     }
 
 
 
+
+
+    // removes the selection marker and leaves planting mode
+    private void StopPlanting()
+    {
+        if (visualSelection != null)
+        {
+            visualSelection.ClearSelection(); // this also calls ResetSelection, through HandleUISelectionChanged
+        }
+        else
+        {
+            ResetSelection();
+        }
+    }
 
 
     private void ResetSelection()
@@ -236,7 +258,12 @@ public class InventoryPlantManager : SingletonManager<InventoryPlantManager>
         highlightedTile = null;
 
         tileManager.SetHighlightGridTiles(new HashSet<Vector2Int>());
-        SetHighlightGridActive(false);
+
+        // terraform and the deity modes use the same highlight grid, so don't hide it if one of them just turned it on
+        GameManager gameManager = GameManager.Instance;
+        if (gameManager == null || gameManager.CurrentMode == GameMode.Game || gameManager.CurrentMode == GameMode.Boss)
+            SetHighlightGridActive(false);
+
         GetComponent<PlayerInput>().SwitchCurrentActionMap("Player");
     }
 

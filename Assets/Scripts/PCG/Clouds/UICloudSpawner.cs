@@ -100,22 +100,33 @@ public class UICloudSpawner : MonoBehaviour
             return;
         }
 
-        bool resolutionChanged = HasResolutionChanged();
+        //bool resolutionChanged = HasResolutionChanged();
+
+        // the window was resized, so rebuild the clouds next frame when the UI has its new size
+        if (HasResolutionChanged())
+        {
+            RequestRegenerate();
+            return;
+        }
 
         foreach (CloudDecoration decoration in decorations)
         {
-            if (decoration.target == null ||
-                decoration.sortingTarget == null ||
-                decoration.cloudGroup == null)
+            if (decoration.cloudGroup == null)
             {
                 continue;
             }
 
-            
-            if (resolutionChanged)
+            // the object the clouds belong to has been destroyed, so hide its clouds
+            if (decoration.target == null || decoration.sortingTarget == null)
             {
-                UpdateCloudGroupPosition(decoration);
+                decoration.cloudGroup.gameObject.SetActive(false);
+                continue;
             }
+
+            //if (resolutionChanged)
+            //{
+            //    UpdateCloudGroupPosition(decoration);
+            //}
 
             bool shouldBeVisible =
                 decoration.target.gameObject.activeInHierarchy &&
@@ -400,6 +411,8 @@ public class UICloudSpawner : MonoBehaviour
         decorations.Add(decoration);
 
         SpawnClouds(cloudGroup);
+
+        cloudGroupObject.SetActive(shouldBeVisible);
     }
 
 
@@ -409,34 +422,35 @@ public class UICloudSpawner : MonoBehaviour
     // CORRECT UI POSITION
     // -------------------------------------------------------
 
-    private void UpdateCloudGroupPosition(
-        CloudDecoration decoration)
-    {
-        RectTransform parent =
-            decoration.cloudGroup.parent as RectTransform;
+    // old way: only moved the clouds on resize, replaced by RequestRegenerate() in LateUpdate
+    //private void UpdateCloudGroupPosition(
+    //    CloudDecoration decoration)
+    //{
+    //    RectTransform parent =
+    //        decoration.cloudGroup.parent as RectTransform;
 
-        if (parent == null)
-            return;
+    //    if (parent == null)
+    //        return;
 
-        Bounds bounds =
-            RectTransformUtility.CalculateRelativeRectTransformBounds(
-                parent,
-                decoration.target
-            );
+    //    Bounds bounds =
+    //        RectTransformUtility.CalculateRelativeRectTransformBounds(
+    //            parent,
+    //            decoration.target
+    //        );
 
-        decoration.cloudGroup.localPosition =
-            new Vector3(
-                bounds.center.x,
-                bounds.center.y,
-                0f
-            );
+    //    decoration.cloudGroup.localPosition =
+    //        new Vector3(
+    //            bounds.center.x,
+    //            bounds.center.y,
+    //            0f
+    //        );
 
-        decoration.cloudGroup.sizeDelta =
-            new Vector2(
-                bounds.size.x,
-                bounds.size.y
-            );
-    }
+    //    decoration.cloudGroup.sizeDelta =
+    //        new Vector2(
+    //            bounds.size.x,
+    //            bounds.size.y
+    //        );
+    //}
 
 
     // -------------------------------------------------------
