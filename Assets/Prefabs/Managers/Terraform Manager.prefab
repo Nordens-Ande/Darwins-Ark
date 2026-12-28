@@ -49,6 +49,8 @@ MonoBehaviour:
   modifySelectionEnabled: 0
   maxHeight: 4
   minRelativeHeight: 0.5
+  heightStep: 0.2
+  baseHeight: 0
 --- !u!114 &5547338016526990173
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63,8 +65,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TileSelectionManager
   mask: 0200000003000000
   visibilityMode: 1
+  autoDeselectTiles: 1
   doubleClickTime: 0.2
+  selectionRadius: 0
   mouseMoveThreshold: 20
   selectHeld: 0
   isAddingTiles: 0
   doubleClickTimer: 0
+  continueSelection: 0

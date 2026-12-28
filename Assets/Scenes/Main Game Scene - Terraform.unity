@@ -1266,10 +1266,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Terraform Manager
       objectReference: {fileID: 0}
-    - target: {fileID: 5547338016526990173, guid: 5eaca66088b9f3244a083d78718af76e, type: 3}
-      propertyPath: selectionRadius
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2000,34 +1996,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2786259702362899933, guid: cb5c8d2496e19db47abab7cad08d359f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3397241163205199853, guid: cb5c8d2496e19db47abab7cad08d359f, type: 3}
-      propertyPath: alternativeOverrides.Array.size
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 3397241163205199853, guid: cb5c8d2496e19db47abab7cad08d359f, type: 3}
-      propertyPath: alternativeOverrides.Array.data[2].mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3397241163205199853, guid: cb5c8d2496e19db47abab7cad08d359f, type: 3}
-      propertyPath: alternativeOverrides.Array.data[3].mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3397241163205199853, guid: cb5c8d2496e19db47abab7cad08d359f, type: 3}
-      propertyPath: alternativeOverrides.Array.data[2].overrideAction
-      value: 
-      objectReference: {fileID: 1732903636319331223, guid: 5e85ea705d4f7a9418425642b2bf6270, type: 3}
-    - target: {fileID: 3397241163205199853, guid: cb5c8d2496e19db47abab7cad08d359f, type: 3}
-      propertyPath: alternativeOverrides.Array.data[3].overrideAction
-      value: 
-      objectReference: {fileID: 658927026542642223, guid: 5e85ea705d4f7a9418425642b2bf6270, type: 3}
-    - target: {fileID: 3397241163205199853, guid: cb5c8d2496e19db47abab7cad08d359f, type: 3}
-      propertyPath: alternativeOverrides.Array.data[2].activeUnderOverride
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3397241163205199853, guid: cb5c8d2496e19db47abab7cad08d359f, type: 3}
-      propertyPath: alternativeOverrides.Array.data[3].activeUnderOverride
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8198732403678017512, guid: cb5c8d2496e19db47abab7cad08d359f, type: 3}

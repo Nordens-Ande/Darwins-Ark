@@ -240,29 +240,29 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
     }
 
 
-    private void AddSelectTile(Tile tile)
-    {
-        if (mask.Count > 0)
-        {
-            if (!selectedTiles.Contains(tile.GridPosition) && mask.Contains(tile.Type))
-                selectedTiles.Add(tile.GridPosition);
-        }
-        else
-        {
-            selectedTiles.Add(tile.GridPosition);
-        }
-    }
-    private void AddSelectTile(Vector2Int tile)
-    {
-        if (mask.Count > 0)
-        {
-            AddSelectTile(tileManager.GetTile(tile));
-        }
-        else
-        {
-            selectedTiles.Add(tile);
-        }
-    }
+    //private void AddSelectTile(Tile tile)
+    //{
+    //    if (mask.Count > 0)
+    //    {
+    //        if (!selectedTiles.Contains(tile.GridPosition) && mask.Contains(tile.Type))
+    //            selectedTiles.Add(tile.GridPosition);
+    //    }
+    //    else
+    //    {
+    //        selectedTiles.Add(tile.GridPosition);
+    //    }
+    //}
+    //private void AddSelectTile(Vector2Int tile)
+    //{
+    //    if (mask.Count > 0)
+    //    {
+    //        AddSelectTile(tileManager.GetTile(tile));
+    //    }
+    //    else
+    //    {
+    //        selectedTiles.Add(tile);
+    //    }
+    //}
 
     private void RemoveSelectTile(Tile tile)
     {
@@ -438,12 +438,12 @@ public class TileSelectionManager : SingletonManager<TileSelectionManager>
                 if (x * x + z * z > radSquared) 
                     continue;
 
-                //Tile otherTile = tileManager.GetTile(tile.x + x, tile.y + z);
+                Tile otherTile = tileManager.GetTile(tile.x + x, tile.y + z);
 
-                //if (otherTile != null && mask.Contains(otherTile.Type)) 
-                //    circularSelection.Add(otherTile.GridPosition);
+                if (otherTile != null && mask.Contains(otherTile.Type))
+                    circularSelection.Add(otherTile.GridPosition);
 
-                circularSelection.Add(new Vector2Int(tile.x + x, tile.y + z));
+                //circularSelection.Add(new Vector2Int(tile.x + x, tile.y + z));
             }
         }
 

@@ -52,3 +52,9 @@ MonoBehaviour:
   - overrideAction: {fileID: -8212808267436129237, guid: 5e85ea705d4f7a9418425642b2bf6270, type: 3}
     mode: 1
     activeUnderOverride: 1
+  - overrideAction: {fileID: 1732903636319331223, guid: 5e85ea705d4f7a9418425642b2bf6270, type: 3}
+    mode: 1
+    activeUnderOverride: 1
+  - overrideAction: {fileID: 658927026542642223, guid: 5e85ea705d4f7a9418425642b2bf6270, type: 3}
+    mode: 1
+    activeUnderOverride: 0
