@@ -155,16 +155,21 @@ public class GeneralVisualSelection : MonoBehaviour
 
         if (!selectedObject.activeInHierarchy)
         {
-            // the click made the selected thing disappear, so unmark it
-            // only when the object itself was switched off, if a parent (like the inventory panel) closed we keep the selection
-            if (!selectedObject.activeSelf && Time.frameCount <= lastClickFrame + 1)
+            // seeds in the inventory stay selected when the inventory panel closes, so we can keep planting
+            // (includeInactive has to be true, because the panel is hidden when we check this)
+            bool isInventorySeed = selectedObject.GetComponentInParent<SeedDropdownUI>(true) != null;
+            bool hiddenByClick = !selectedObject.activeSelf && Time.frameCount <= lastClickFrame + 1;
+
+            // everything else (like the terraform button) gets deselected when it disappears,
+            // no matter if the object itself or one of its parents was switched off
+            if (!isInventorySeed || hiddenByClick)
             {
-                //Debug.Log($"GeneralVisualSelection: '{selectedObject.name}' became inactive right after a click, clearing selection.");
+                //Debug.Log($"GeneralVisualSelection: '{selectedObject.name}' disappeared, clearing selection.");
                 ClearSelection();
                 return;
             }
 
-            // the inventory panel got closed later on, we keep the selection but hide the marker
+            // the inventory panel got closed, we keep the selection but hide the marker
             Hide();
             return;
         }
