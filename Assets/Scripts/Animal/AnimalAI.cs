@@ -852,70 +852,70 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     }
 
     //Getting the surronding tiles around the animal
-    List<Tile> GetSurroundingTiles() 
-    {
-        List<Tile> tileList = new List<Tile>();
-        for(int i = -tileCheckSize; i < tileCheckSize; i++) 
-        {
-            for (int y = -tileCheckSize; y < tileCheckSize; y++) 
-            {
-                Vector2 position = new Vector2(transform.position.x + i, transform.position.z + y);
-                Tile tile = tileManager.GetTile(position);
-                if(tile != null) 
-                {
-                    tileList.Add(tile);
-                }
-            }
-        }
-        return tileList;
-    }
+    //List<Tile> GetSurroundingTiles() 
+    //{
+    //    List<Tile> tileList = new List<Tile>();
+    //    for(int i = -tileCheckSize; i < tileCheckSize; i++) 
+    //    {
+    //        for (int y = -tileCheckSize; y < tileCheckSize; y++) 
+    //        {
+    //            Vector2 position = new Vector2(transform.position.x + i, transform.position.z + y);
+    //            Tile tile = tileManager.GetTile(position);
+    //            if(tile != null) 
+    //            {
+    //                tileList.Add(tile);
+    //            }
+    //        }
+    //    }
+    //    return tileList;
+    //}
 
     //Checks if surrounding tiles have plants and then sends them to be evaluated
-    void SurroundingPlants() 
-    {
-        if (GetSurroundingTiles().Count == 0) return;
+    //void SurroundingPlants() 
+    //{
+    //    if (GetSurroundingTiles().Count == 0) return;
 
-        List<Plant> currentPlantChoices = new List<Plant>();
+    //    List<Plant> currentPlantChoices = new List<Plant>();
 
-        foreach(Tile tile in GetSurroundingTiles()) 
-        {
-            if (!tile.HasPlant) continue;
+    //    foreach(Tile tile in GetSurroundingTiles()) 
+    //    {
+    //        if (!tile.HasPlant) continue;
 
-            if(!tile.CurrentPlant.CanBeEaten) continue;
+    //        if(!tile.CurrentPlant.CanBeEaten) continue;
 
-            Plant plant = tile.CurrentPlant;
+    //        Plant plant = tile.CurrentPlant;
 
-            float distance = Vector3.Distance(transform.position, plant.transform.position);
+    //        float distance = Vector3.Distance(transform.position, plant.transform.position);
 
-            if (plant.GetSmellStrengthAtTile(tileManager.GetTile(plant.transform.position)) > distance)
-            {
-                currentPlantChoices.Add(plant);
-            }
-        }
-        if(currentPlantChoices.Count != 0) 
-        {
-            NearestPlantInList(currentPlantChoices);
-        }
-    }
+    //        if (plant.GetSmellStrengthAtTile(tileManager.GetTile(plant.transform.position)) > distance)
+    //        {
+    //            currentPlantChoices.Add(plant);
+    //        }
+    //    }
+    //    if(currentPlantChoices.Count != 0) 
+    //    {
+    //        NearestPlantInList(currentPlantChoices);
+    //    }
+    //}
 
-    //Gets the plant that is closest to the animal
-    void NearestPlantInList(List<Plant> currentPlantChoices) 
-    {
-        Plant optimalPlant = currentPlantChoices[0];
-        float optimalDistance = Vector3.Distance(transform.position, optimalPlant.transform.position);
+    ////Gets the plant that is closest to the animal
+    //void NearestPlantInList(List<Plant> currentPlantChoices) 
+    //{
+    //    Plant optimalPlant = currentPlantChoices[0];
+    //    float optimalDistance = Vector3.Distance(transform.position, optimalPlant.transform.position);
 
-        foreach (Plant plant in currentPlantChoices)
-        {
-            float plantDistance = Vector3.Distance(transform.position, plant.transform.position);
-            if (optimalDistance > plantDistance)
-            {
-                optimalPlant = plant;
-                optimalDistance = plantDistance;
-            }
-        }
+    //    foreach (Plant plant in currentPlantChoices)
+    //    {
+    //        float plantDistance = Vector3.Distance(transform.position, plant.transform.position);
+    //        if (optimalDistance > plantDistance)
+    //        {
+    //            optimalPlant = plant;
+    //            optimalDistance = plantDistance;
+    //        }
+    //    }
 
-        SetPlantWalkPoint(optimalPlant);
-    }
+    //    SetPlantWalkPoint(optimalPlant);
+    //}
 
     //Sets the animal walkpoint to the plant and sets the current plant to be consumed
     void SetPlantWalkPoint(Plant plant) 
