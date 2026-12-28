@@ -230,7 +230,7 @@ namespace Assets.Scripts.Environment
             }
             if (windStrength >= 0)
             {
-                windStrength -= 2 * dt;
+                windStrength -= 1 * dt;
                 if (windStrength <= 0)
                 {
                     windStrength = 0;
