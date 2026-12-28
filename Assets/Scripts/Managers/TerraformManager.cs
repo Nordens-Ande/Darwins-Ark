@@ -28,6 +28,11 @@ namespace Assets.Scripts.Environment
         [SerializeField] private float maxHeight = 8f;
         [SerializeField] private float minRelativeHeight = 0.5f;
 
+        [Space]
+
+        [SerializeField] private float heightStep = 0.1f;
+        [SerializeField, ReadOnly] private float baseHeight;
+
         private List<Chunk> chunksModified = new List<Chunk>();
         public event Action<Chunk[]> ChunksModified;
 
@@ -44,6 +49,8 @@ namespace Assets.Scripts.Environment
             tileManager.ChunksCleaned += HandleChunksCleaned;
 
             HandleModeChanged(new GameModeChangedData(gameObject, GameMode.Game, gameManager.CurrentMode));
+
+            baseHeight = islandNoise.BaseHeight;
         }
 
         //private void OnEnable()
@@ -113,7 +120,7 @@ namespace Assets.Scripts.Environment
 
         }
 
-        private float heightStep = 0.2f;
+        //private float heightStep = 0.2f;
         private float currentStep = 0f;
         public void OnTerraformSelection(InputAction.CallbackContext context)
         {
@@ -140,12 +147,12 @@ namespace Assets.Scripts.Environment
                         float trueHeight = islandNoise.GetHeight(tilePos);
                         float waterHeight = trueHeight - minRelativeHeight;
 
-                        if (tile.Height + delta > waterHeight)  tile.Height += delta;
+                        if (tile.Height + delta > waterHeight)  tile.Height = Mathf.Floor(tile.Height / heightStep) * heightStep;
                         else                                    tile.Height = waterHeight;
                     }
                     else
                     {
-                        if (tile.Height + delta < maxHeight)    tile.Height += delta;
+                        if (tile.Height + delta < maxHeight)    tile.Height = Mathf.Ceil(tile.Height / heightStep) * heightStep;
                         else                                    tile.Height = maxHeight;
                     }
 

@@ -41,6 +41,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "ChangeSelectionSize",
+                    "type": "Value",
+                    "id": "b09e04e8-3835-427d-a6ba-e3ac9ea71c6a",
+                    "expectedControlType": "Delta",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "ContinueSelection",
+                    "type": "Button",
+                    "id": "d6f6876a-0d0a-4422-a191-a294c81463d3",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -151,6 +169,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "TerraformSelection",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a32f4717-2164-48fc-a2a6-479627504a50",
+                    "path": "<Mouse>/scroll",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ChangeSelectionSize",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "fef6c575-fa38-4fc4-bfa7-666a780b3fef",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ContinueSelection",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
