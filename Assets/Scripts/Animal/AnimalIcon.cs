@@ -102,7 +102,7 @@ public class AnimalIcon : MonoBehaviour
     {
         if (!created && canStart)
         {
-            offset = new Vector3(0, 1, 0);
+            offset = new Vector3(0, 1.3f, 0);
             scale = new Vector3(0.7f, 0.7f, 0.7f);
             CreateIconHolder();
             created = true;

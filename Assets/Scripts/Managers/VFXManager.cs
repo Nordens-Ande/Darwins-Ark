@@ -205,12 +205,12 @@ public class VFXManager : SingletonManager<VFXManager>
 
     //New method for subscribing to the vfx manager to continously play a particlesystem without destroying it 
     //Has the subscriber pattern and makes sure that only vfx manager handles the particlesystems logic
-    public void Subscribe_ContinousPlay(GameObject obj, ParticleSystem particleSystem) 
+    public void Subscribe_ContinousPlay(GameObject obj, Vector3 spawnPostion, ParticleSystem particleSystem) 
     {
         if (subscriberList.TryGetValue(obj, out var test) != false) return; //Makes sure the obj isnet subsrcibed
         if (particleSystem != null)
         {
-            ParticleSystem particles = Instantiate(particleSystem, obj.transform.position, Quaternion.identity);
+            ParticleSystem particles = Instantiate(particleSystem, spawnPostion, obj.transform.rotation);
             subscriberList.TryAdd(obj, particles);
         }
 

@@ -1482,7 +1482,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     void Sleep() 
     {
         StandStill();
-        vfxManager.Subscribe_ContinousPlay(this.gameObject, vfxManager.GetParticleSystem(VFXenum.animal_sleep));
+
+        Vector3 spawn = transform.position + (transform.forward * 0.5f) + (transform.up); //spawns at the animals head
+        vfxManager.Subscribe_ContinousPlay(this.gameObject, spawn, vfxManager.GetParticleSystem(VFXenum.animal_sleep));
         currentSleepTime += Time.deltaTime;
         if (currentSleepTime > sleepTimeMax)
         {
