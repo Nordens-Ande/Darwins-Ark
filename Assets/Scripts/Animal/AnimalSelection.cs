@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 
 //public class AnimalSelection : MonoBehaviour
 public class AnimalSelection : MonoBehaviour
@@ -74,6 +75,32 @@ public class AnimalSelection : MonoBehaviour
     {
         WhatWasHitUI(GetUIHits());
         ShotRayFromCamera();
+    }
+
+    private void Update()
+    {
+        ShotConstantRay();
+    }
+
+    void ShotConstantRay() 
+    {
+        Vector2 mousePos = Mouse.current.position.ReadValue();
+
+        if (Physics.Raycast(Camera.main.ScreenPointToRay(mousePos), out RaycastHit hit))
+        {
+            WhatWasHitConstantCheck(hit);
+        }
+    }
+
+    void WhatWasHitConstantCheck(RaycastHit hit) 
+    { 
+        AnimalAI animal = hit.transform.GetComponent<AnimalAI>();
+        if (animal != null) 
+        {
+            animal.StateIcon.ThisIcon.SetActive(true);
+            animal.StateIcon.ActivateIcon = true; 
+            animal.StateIcon.ResetIconTimer();
+        }
     }
 
     private void ShotRayFromCamera() 

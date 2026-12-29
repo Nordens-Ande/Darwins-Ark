@@ -47,7 +47,7 @@ MonoBehaviour:
   happy: {fileID: 21300000, guid: f64b5b4b5092358409693b4515554ec6, type: 3}
   hungry: {fileID: 1979398198, guid: cd0b8890fd943ec42b39ec4e5fa041c1, type: 3}
   mating: {fileID: 21300000, guid: 35942e69d18361049898b67b7e4cb333, type: 3}
-  angry: {fileID: 21300000, guid: 7b07096106616e94ba55d46af75ba779, type: 3}
+  angry: {fileID: 21300000, guid: 403416b7d34f2cd45a513fdd9b641446, type: 3}
   sleeping: {fileID: 21300000, guid: acdb5bffd7ed9fb4298804de7305c0f8, type: 3}
   leaving: {fileID: 21300000, guid: 85c72cb5892d0ad44a5474b195f830a8, type: 3}
 --- !u!1 &2488961226690007087

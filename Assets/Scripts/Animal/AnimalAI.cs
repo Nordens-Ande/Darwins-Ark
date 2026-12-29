@@ -34,11 +34,17 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     [SerializeField] private float waterSpeed = 0.5f;
     [SerializeField] private float damage = 20;
     [SerializeField] private float health = 100; //0-100
+    [Header("hungerdeteration: How fast the animal should get hungry, adds every 10s")]
     [SerializeField] private float hungerDeteration = 1;
+    [Header("MutationRate: How fast animal should mutate, , adds every 10s")]
     [SerializeField] private float MutationRate = 1;
     [SerializeField, ReadOnly] private float currentMutationValue = 0;
+    [Header("MutationMax: The time mutation rate must add to before mutation happens")]
     [SerializeField] private float MutationMax = 60;
+
     private AnimalIcon icon;
+    private int currentMood = 6;
+    private int previousMood = 10;
 
 
     [Header("Timers")]
@@ -99,6 +105,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //Traversing
     private Vector3 walkPoint;
     private bool hasSetPath = false;
+    private float oceanHeight = 0.3f;
 
     //Find plant
     private int tileCheckSize = 3; //How many tiles animal should see plant
@@ -140,6 +147,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     //Leave 
     private bool isLeaving = false;
+    private bool castLeaveEvent = false;
     private bool hasSetExit;
     private Vector3 leaveVec;
     private bool shouldBeDestroyed = false;
@@ -311,6 +319,12 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         set => localGrewUpPosition = value;
     }
 
+    public AnimalIcon StateIcon 
+    {
+        get => icon;
+        set => icon = value;
+    }
+
     public Texture2D Skin 
     {
         get => skin;
@@ -447,6 +461,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             ClockCycleDeteriation();
         }
 
+        if(Happiness <= 0) 
+        {
+            isLeaving = true;
+        }
+
         if (icon != null)
         {
             SetCurrentIcon();
@@ -482,14 +501,32 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         clockCycleTimeCurrent += Time.deltaTime;
         if (clockCycleTimeCurrent > clockCycleTime) 
         {
-            hunger += hungerDeteration;
-            tired += 2;
-            matingSeason += 1;
+            if(hunger < 100) 
+            {
+                hunger += hungerDeteration;
+                float max = Mathf.Min(100, hunger);
+                hunger = max;
+            }
 
-            
-            if(hunger > 70) 
+            if(tired < 100) 
+            {
+                tired += 2;
+                float max = Mathf.Min(100, tired);
+                tired = max;
+            }
+
+            if(matingSeason < 100) 
+            {
+                matingSeason += 1;
+                float max = Mathf.Min(100, matingSeason);
+                matingSeason = max;
+            }
+
+            if(hunger > 70 && Happiness > 0) 
             {
                 Happiness -= 10;
+                float max = Mathf.Max(0, Happiness);
+                Happiness = max;
             }
 
             clockCycleTimeCurrent = 0;
@@ -578,9 +615,25 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         if (tileManager.islandChunks.Count > 0)
         {
             List<Vector2Int> tileList = new List<Vector2Int>();
-            tileList = GetAllTileOfType(TileType.Beach);
-            int randomPos = UnityEngine.Random.Range(0, tileList.Count);
-            Vector2Int choosenPosition = tileList[randomPos];
+            tileList = GetAllTileOfType(TileType.Ocean);
+            Vector2Int choosenPosition = tileList[0];
+            if (tileList.Count > 0)
+            {
+                Vector3 animalPosition = new Vector3(transform.position.x, 0, transform.position.z);
+                Vector2Int temp = tileList[0];
+                float bestDistance = Vector3.Distance(new Vector3(temp[0], 0, temp[1]), animalPosition);
+                foreach(Vector2Int i in tileList) 
+                { 
+                    if(Vector3.Distance(new Vector3(i[0], 0, i[1]), animalPosition) < bestDistance) 
+                    {
+                        temp = i;
+                        bestDistance = Vector3.Distance(new Vector3(i[0], 0, i[1]), animalPosition);
+                    }
+                }
+                choosenPosition = temp;
+            }
+            //int randomPos = UnityEngine.Random.Range(0, tileList.Count);
+            //Vector2Int choosenPosition = tileList[randomPos];
             Tile choosenTile = tileManager.GetTile(choosenPosition);
             Vector3 point = new Vector3(choosenTile.Position.x, choosenTile.Position.y + transform.localScale.y / 2, choosenTile.Position.z);
             return point;
@@ -1053,11 +1106,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     //New with pathfinding
     void LeaveIsland()
     {
-        if (!isLeaving) 
+        if (!castLeaveEvent) 
         {
             OnAnimalLeaveIsland?.Invoke(new AnimalLeaveEventData(this));
         }
-        isLeaving = true;
+        castLeaveEvent = true;
 
         if (!hasSetPath && !hasSetExit)
         {
@@ -1089,9 +1142,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 return;
             }
         }
-        if(tileManager.GetTile(transform.position).Position == null || pathStage == activePath.Count)  
+        if(tileManager.GetTile(transform.position).Position == null && !hasSetExit || pathStage == activePath.Count && !hasSetExit || tileManager.GetTile(transform.position).Type == TileType.Ocean)  
         { 
-            hasSetExit = true;  
+            hasSetExit = true;
+            UnSubscribeOnDeath();
         }
         float distance = Vector3.Distance(tileManager.GetTile(transform.position).Position, activePath[pathStage].Position);
 
@@ -1571,6 +1625,20 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         Vector3 heightCorrection = new Vector3(transform.position.x, currentTile.GetHeight() + transform.localScale.y / 2, transform.position.z);
         Vector3.MoveTowards(transform.position, heightCorrection, walkSpeed * Time.deltaTime);
 
+
+        if (currentTile.Type == TileType.Ocean && isLeaving)
+        {
+            if (transform.position.y < oceanHeight)
+            {
+                transform.position += new Vector3(0, 0.5f, 0) * Time.deltaTime;
+            }
+            else if (transform.position.y > oceanHeight)
+            {
+                transform.position -= new Vector3(0, 0.5f, 0) * Time.deltaTime;
+            }
+            return;
+        }
+
         if (transform.position.y < currentTile.GetHeight() + transform.localScale.y / 2)
         {
             transform.position += new Vector3(0, 0.5f, 0) * Time.deltaTime;
@@ -1625,31 +1693,44 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         if (Happiness < 20)
         {
             icon.SetAnimalIcon(AnimalIconType.leaving);
+            currentMood = 1;
         }
         else if (tired > 60)
         {
             icon.SetAnimalIcon(AnimalIconType.sleeping);
+            currentMood = 2;
         }
-        else if (ActiveBosses)
+        else if (hasSetBossPath)
         {
             icon.SetAnimalIcon(AnimalIconType.angry);
+            currentMood = 3;
         }
         else if (hunger > 50)
         {
             icon.SetAnimalIcon(AnimalIconType.hungry);
+            currentMood = 4;
         }
         else if (matingSeason > 69)
         {
             icon.SetAnimalIcon(AnimalIconType.mating);
+            currentMood = 5;
         }
         else if (Happiness > 70)
         {
             icon.SetAnimalIcon(AnimalIconType.happy);
+            currentMood = 6;
         }
         else
         {
             icon.SetAnimalIcon(AnimalIconType.happy);
+            currentMood = 6;
         }
+
+        if(currentMood != previousMood && unloaded) 
+        { 
+            previousMood = currentMood;
+            icon.SetIconAsActive();
+        } 
     }
 
     string GetCurrentState() 
@@ -1658,7 +1739,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         {
             return "Unhappy";
         }
-        else if(bossThreat > 1) 
+        else if(hasSetBossPath) 
         {
             return "Attacking";
         }

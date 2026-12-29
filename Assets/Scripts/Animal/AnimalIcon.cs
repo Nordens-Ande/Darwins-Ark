@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public enum AnimalIconType 
@@ -26,6 +27,12 @@ public class AnimalIcon : MonoBehaviour
     private bool canStart = false;
     private bool created = false;
 
+    //Iterativly popup
+    private float currentTimer = 0;
+    private float maxTime = 10;
+    private bool activeIcon = false;
+
+
     public bool CanStart 
     { 
         get => canStart;
@@ -38,6 +45,12 @@ public class AnimalIcon : MonoBehaviour
         set => Icon = value;
     }
 
+    public bool ActivateIcon 
+    { 
+        get => activeIcon;
+        set => activeIcon = value;
+    }
+
     void Start()
     {
         Icon = new GameObject("IconHolder");//Instantiate(new GameObject("IconHolder"));
@@ -47,19 +60,10 @@ public class AnimalIcon : MonoBehaviour
 
     void CreateIconHolder() 
     {
-        //Icon.transform.SetParent(this.transform, false);
-
-
-
         Icon.transform.SetParent(transform.parent, false);
         Icon.transform.localPosition = offset;
         Icon.transform.localScale = scale;
         SpriteRenderer renderer = Icon.GetComponent<SpriteRenderer>();
-        //if (renderer == null) 
-        //{
-        //    SpriteRenderer spriteRenderer = Icon.AddComponent<SpriteRenderer>();
-        //    //spriteRenderer.sprite = happy;
-        //}
     }
 
     public void SetAnimalIcon(AnimalIconType type) 
@@ -94,33 +98,77 @@ public class AnimalIcon : MonoBehaviour
             renderer.sprite = happy;
         }
     }
-    // Update is called once per frame
-    void Update()
-    {
-        //if (!created && canStart) 
-        //{
-        //    offset = new Vector3(0, 1, 0);
-        //    scale = new Vector3(1, 1, 1);
-        //    CreateIconHolder();
-        //    created = true;
-        //}
-        //if (Icon != null && canStart && created)
-        //{ 
-        //    Icon.transform.rotation = Camera.main.transform.rotation;
-        //}
-    }
     private void LateUpdate()
     {
         if (!created && canStart)
         {
             offset = new Vector3(0, 1, 0);
-            scale = new Vector3(1, 1, 1);
+            scale = new Vector3(0.7f, 0.7f, 0.7f);
             CreateIconHolder();
             created = true;
         }
-        if (Icon != null && canStart && created)
+        if (Icon != null && canStart && created && activeIcon)
         {
             Icon.transform.rotation = Camera.main.transform.rotation;
         }
+        if (Icon != null)
+        {
+            PopupAtMoodChange();
+        }
+    }
+
+    void IterativlyPopup() 
+    {
+        currentTimer += Time.deltaTime;
+        if(currentTimer > maxTime) 
+        { 
+            currentTimer = 0;
+            isPopupActive();
+        }
+    }
+
+    void isPopupActive()
+    {
+        if (Icon.activeSelf)
+        {
+            activeIcon = false;
+            Icon.SetActive(false);
+        }
+        else
+        {
+            activeIcon = true;
+            Icon.SetActive(true);
+        }
+    }
+
+    public void PopupAtMoodChange() 
+    {
+        if (activeIcon)
+        {
+            currentTimer += Time.deltaTime;
+            if (currentTimer > maxTime)
+            {
+                currentTimer = 0;
+                DeactivatePopup();
+            }
+        }
+    }
+
+    public void SetIconAsActive() 
+    {
+        currentTimer = 0;
+        activeIcon = true;
+        Icon.SetActive(true);
+    }
+
+    public void ResetIconTimer() 
+    {
+        currentTimer = 0;
+    }
+
+    void DeactivatePopup() 
+    {
+        activeIcon = false;
+        Icon.SetActive(false);
     }
 }
