@@ -123,10 +123,10 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
 
     private void LightningScreenShake()
     {
-        float basePower = 0.15f;
+        float basePower = 0.2f;
         float powerRange = 0.3f; //basePower + this = max power;
 
-        float baseTime = 0.15f;
+        float baseTime = 0.25f;
         float timeRange = 0.1f; //baseTime + this = max time;
 
         float cameraZoom = 1 - (cameraMovement.TargetZoom / cameraMovement.MaxZoom);
@@ -134,8 +134,8 @@ public class LightningDeityManager : SingletonManager<LightningDeityManager>
         float power = Mathf.Lerp(basePower, basePower + powerRange, cameraZoom);
         float time = Mathf.Lerp(baseTime, baseTime + timeRange, cameraZoom);
 
-        Debug.Log(power + " power");
-        Debug.Log(time + " time");
+        //Debug.Log(power + " power");
+        //Debug.Log(time + " time");
 
         vFXManager.ShakeCamera(time, power);
     }

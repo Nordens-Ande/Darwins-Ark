@@ -53,7 +53,7 @@ public class WindDeityManager : SingletonManager<WindDeityManager>
 
         if(vFXManager != null)
         {
-            vFXManager.ShakeCamera(5f, 0.03f);
+            vFXManager.ShakeCamera(6f, 0.04f);
         }
         Wind wind = new Wind(FindWindStrips(anchorPoint, vec2Dir), vec2Dir, windHeight, maxWindStrength);
         activeWindInstances.Add(wind);

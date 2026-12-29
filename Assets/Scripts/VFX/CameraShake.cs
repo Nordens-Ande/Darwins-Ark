@@ -4,7 +4,7 @@ public class CameraShake
 {
     private Camera cam;
 
-    Vector3 orginTransform;
+    private Vector3 currentOffset = Vector3.zero;
 
     private float power;
     private float time;
@@ -23,7 +23,6 @@ public class CameraShake
     {
         if(power > this.power)
         {
-            orginTransform = cam.transform.localPosition;
             this.power = power;
             this.time = time;
             isShaking = true;
@@ -36,10 +35,11 @@ public class CameraShake
         {
             if(updateInterval <= updateIntervalTimer)
             {
-                cam.transform.localPosition = orginTransform;
-                float xOffset = UnityEngine.Random.Range(-0.5f, 0.5f);
-                float yOffset = UnityEngine.Random.Range(-0.5f, 0.5f);
-                cam.transform.localPosition += new Vector3(xOffset * power, yOffset * power, 0);
+                float xOffset = UnityEngine.Random.Range(-0.5f, 0.5f) * power;
+                float yOffset = UnityEngine.Random.Range(-0.5f, 0.5f) * power;
+                Vector3 newOffset = new Vector3(xOffset, yOffset, 0);
+                cam.transform.localPosition += newOffset - currentOffset;
+                currentOffset = newOffset;
                 updateIntervalTimer = 0;
             }
             updateIntervalTimer += deltaTime;
@@ -48,7 +48,6 @@ public class CameraShake
         else if(time < 0 && isShaking)
         {
             //stop shaking
-            cam.transform.localPosition = orginTransform;
             power = 0;
             time = 0;
             isShaking = false;

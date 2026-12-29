@@ -6,6 +6,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Net;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -1384,19 +1385,19 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     }
 
     //DeityLogic
-    void HitByLightning(LightningEventData tile) 
+    void HitByLightning(LightningEventData data) 
     {
         if (!unloaded) return;
         if (isLeaving) return;
           
         Tile animalTile = tileManager.GetTile(transform.position);
-        if (animalTile == tile.Tile && lightningHitCount >= 1)
+        if (animalTile == data.Tile && lightningHitCount >= 1)
         {
             Debug.LogWarning("Happiness should be zero");
             vfxManager.UnSubscribe_StopContiniousPlay(this.gameObject);
             Happiness = 0;
         }
-        else if (animalTile == tile.Tile && lightningHitCount < 1) 
+        else if (animalTile == data.Tile && lightningHitCount < 1) 
         {
             lightningHitCount++;
             Debug.LogWarning(lightningHitCount);
@@ -1407,26 +1408,36 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         //Needs work
         else //All animals scared of lightning
         {
-            if (!tile.MainLightning) return;
+            if (!data.MainLightning) return;
+
+            Vector3 lightningPosNoY = new Vector3(data.Tile.Position.x, 0, data.Tile.Position.z); // skip the y coordinate
+            Vector3 animalPosNoY = new Vector3(transform.position.x, 0, transform.position.z);
+
+            float distanceToLightning = Vector3.Distance(lightningPosNoY, animalPosNoY);
+            if (distanceToLightning > 15) return;
+
+            //Debug.Log("close enough to the lightning");
 
             currentIdleTime = maxIdleTime;
-            Vector3 walkAwayFromLightning = (transform.position.normalized - tile.Tile.Position.normalized);
-            Vector3 walkpoint = new Vector3((int)walkAwayFromLightning.x * 15, transform.position.y, (int)walkAwayFromLightning.z * 15);
-            Vector3 temp = walkpoint;
-            activePath = PathfindingMovement(temp);
+            Vector3 walkAwayFromLightning = (animalPosNoY - lightningPosNoY).normalized;
+            Vector3 walkpoint = new Vector3(walkAwayFromLightning.x, 0, walkAwayFromLightning.z) * 6;
 
-            if (activePath != null)
+            List<Tile> path = PathfindingMovement(animalPosNoY + walkpoint);
+
+            if (path != null)
             {
+                //Debug.Log(" found path away from lightning");
+                activePath = path;
                 pathStage = 0;
                 activePathTarget = activePath[pathStage].Position;
                 hasSetPath = true;
             }
             else
             {
-                hasSetPath = false;
-                isIdle = true;
-                pathStage = 0;
-                Idle();
+                //hasSetPath = false;
+                //isIdle = true;
+                //pathStage = 0;
+                //Idle();
                 return;
             }
 

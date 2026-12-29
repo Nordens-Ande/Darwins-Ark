@@ -16,15 +16,15 @@ public class PlantParticleSystem : MonoBehaviour
     private float gravityScale = 0.2f;
 
     private float minEmissionRate = 0f;
-    private float maxEmissionRate = 10f;
+    private float maxEmissionRate = 15f;
 
     private float maxWindStrength;
 
-    private float minWindSpeed = 0.5f;
-    private float maxWindSpeed = 4f;
+    private float minWindSpeed = 1f;
+    private float maxWindSpeed = 6f;
 
     private float particleLifetime = 2f;
-    private float particleSize = 0.1f;
+    private float particleSize = 0.07f;
 
     private ParticleSystem.EmissionModule emission;
     private ParticleSystem.MainModule main;
