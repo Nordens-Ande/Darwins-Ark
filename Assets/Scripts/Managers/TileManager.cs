@@ -48,6 +48,8 @@ namespace Assets.Scripts.Environment
         public int ChunkSize => chunkSize;
         public Vector2Int ChunkGridSize => chunkGridSize;
 
+        public float WaterLevel => waterLevel;
+
         private string chunkGridName = "Chunk Grid";
         private string selectionGridName = "Selection Grid";
         private string heighlightGridName = "Highlight Grid";

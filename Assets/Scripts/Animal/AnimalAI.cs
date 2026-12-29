@@ -602,7 +602,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             int randomPos = UnityEngine.Random.Range(0, tileList.Count);
             Vector2Int choosenPosition = tileList[randomPos];
             Tile choosenTile = tileManager.GetTile(choosenPosition);
-            Vector3 point = new Vector3(choosenTile.Position.x, choosenTile.Position.y + transform.localScale.y / 2, choosenTile.Position.z);
+            Vector3 point = new Vector3(choosenTile.Position.x, choosenTile.Position.y /*+ transform.localScale.y / 2*/, choosenTile.Position.z);
             return point;
         }
         else
@@ -636,7 +636,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             //int randomPos = UnityEngine.Random.Range(0, tileList.Count);
             //Vector2Int choosenPosition = tileList[randomPos];
             Tile choosenTile = tileManager.GetTile(choosenPosition);
-            Vector3 point = new Vector3(choosenTile.Position.x, choosenTile.Position.y + transform.localScale.y / 2, choosenTile.Position.z);
+            Vector3 point = new Vector3(choosenTile.Position.x, choosenTile.Position.y/* + transform.localScale.y / 2*/, choosenTile.Position.z);
             return point;
         }
         else
@@ -667,6 +667,14 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     void IslandIsTerraformed(Chunk[] chunks) 
     {
+        if (chunks.Contains(tileManager.GetChunk(transform.position)))
+        {
+            Vector3 newPosition = transform.position;
+            newPosition.y = tileManager.GetTile(transform.position).Position.y;
+            
+            transform.position = newPosition;
+        }
+
         if (gameManager.CurrentMode == GameMode.Terraform)
             return;
 
@@ -749,7 +757,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 else
                 {
                     pathStage++;
-                    Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight() + transform.localScale.y / 2.5f, activePath[pathStage].Position.z);
+                    Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight()/* + transform.localScale.y / 2.5f*/, activePath[pathStage].Position.z);
                     activePathTarget = updatepath;
                 }
             }
@@ -819,7 +827,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                 else
                 {
                     pathStage++;
-                    Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight() + transform.localScale.y / 2.5f, activePath[pathStage].Position.z);
+                    Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight()/* + transform.localScale.y / 2.5f*/, activePath[pathStage].Position.z);
                     activePathTarget = updatepath;
                 }
             }
@@ -1161,7 +1169,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             else
             {
                 pathStage++;
-                Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight() + transform.localScale.y / 2.5f, activePath[pathStage].Position.z);
+                Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight()/* + transform.localScale.y / 2.5f*/, activePath[pathStage].Position.z);
                 activePathTarget = updatepath;
             }
         }
@@ -1362,7 +1370,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             else if (pathStage != activePath.Count)
             {
                 pathStage++;
-                Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight() + transform.localScale.y / 2.5f, activePath[pathStage].Position.z);
+                Vector3 updatepath = new Vector3(activePath[pathStage].Position.x, activePath[pathStage].GetHeight()/* + transform.localScale.y / 2.5f*/, activePath[pathStage].Position.z);
                 activePathTarget = updatepath;
             }
         }
@@ -1609,7 +1617,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         //Makes sure the animal stays at the tileheight its on
         Vector2 currentPostion = new Vector2(transform.position.x, transform.position.z);
         Tile currentTile = tileManager.GetTile(currentPostion);
-        Vector3 newPoint = new Vector3(point.x, currentTile.GetHeight() + transform.localScale.y / 2.5f, point.z);
+        Vector3 newPoint = new Vector3(point.x, currentTile.GetHeight()/* + transform.localScale.y / 2.5f*/, point.z);
 
         //Test speed
         float activeSpeed = speed;
@@ -1617,11 +1625,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
         //Makes sure the animal moves fast enough to the top of the tile, otherwise it will move through the tile
 
-        if (transform.position.y < currentTile.GetHeight() + transform.localScale.y / 2.5f)
+        if (transform.position.y < currentTile.GetHeight()/* + transform.localScale.y / 2.5f*/)
         {
             transform.position += new Vector3(0, 0.5f, 0) * Time.deltaTime;
         }
-        else if (transform.position.y > currentTile.GetHeight() + transform.localScale.y / 2.5f)
+        else if (transform.position.y > currentTile.GetHeight()/* + transform.localScale.y / 2.5f*/)
         {
             transform.position -= new Vector3(0, 0.5f, 0) * Time.deltaTime;
         }
@@ -1634,7 +1642,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         Vector2 currentPostion = new Vector2((int)transform.position.x, (int)transform.position.z);
         Tile currentTile = tileManager.GetTile(currentPostion);
         transform.position += direction * Time.deltaTime;
-        Vector3 heightCorrection = new Vector3(transform.position.x, currentTile.GetHeight() + transform.localScale.y / 2, transform.position.z);
+        Vector3 heightCorrection = new Vector3(transform.position.x, currentTile.GetHeight() /*+ transform.localScale.y / 2*/, transform.position.z);
         Vector3.MoveTowards(transform.position, heightCorrection, walkSpeed * Time.deltaTime);
 
 
@@ -1651,11 +1659,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             return;
         }
 
-        if (transform.position.y < currentTile.GetHeight() + transform.localScale.y / 2)
+        if (transform.position.y < currentTile.GetHeight() /*+ transform.localScale.y / 2*/)
         {
             transform.position += new Vector3(0, 0.5f, 0) * Time.deltaTime;
         }
-        else if (transform.position.y > currentTile.GetHeight() + transform.localScale.y / 2)
+        else if (transform.position.y > currentTile.GetHeight() /*+ transform.localScale.y / 2*/)
         {
             transform.position -= new Vector3(0, 0.5f, 0) * Time.deltaTime;
         }
