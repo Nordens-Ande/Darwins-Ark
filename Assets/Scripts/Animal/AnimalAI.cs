@@ -11,6 +11,7 @@ using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem.EnhancedTouch;
+using UnityEngine.Rendering;
 //using UnityEngine.Tilemaps;
 
 public class AnimalAI : MonoBehaviour, IBoatSpawning
@@ -46,6 +47,8 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     private AnimalIcon icon;
     private int currentMood = 6;
     private int previousMood = 10;
+
+    private bool hasSetActiveBiome = false;
 
 
     [Header("Timers")]
@@ -341,9 +344,13 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         waterSpeed = 0.30f;
         hungerDeteration = 10;
         lightningHitCount = 0;
+        tired = 0;
+        Happiness = 75;
+        elementType = BiomeType.Normal;
+
         transform.localPosition = Vector3.zero;
-        initialValues = new AnimalGUIInfo(walkSpeed, runSpeed, damage, health, hungerDeteration, MutationRate, hunger, bossThreat, Happiness, matingSeason, tired);
-        currentValues = initialValues;
+        //initialValues = new AnimalGUIInfo(walkSpeed, runSpeed, damage, health, hungerDeteration, MutationRate, hunger, bossThreat, Happiness, matingSeason, tired);
+        //currentValues = initialValues;
         tileManager = TileManager.Instance;
         terraformManager = TerraformManager.Instance;
         mutationManager = MutationManager.Instance;
@@ -373,15 +380,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
         terraformManager.ChunksModified += IslandIsTerraformed;
         
         lightningDeityManager.OnLightningTriggered += HitByLightning; //Added as subscriber to lightning
-        biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
+        //biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
         if(happeningsManager != null)
             happeningsManager.OnEarthQuake += IslandIsTerraformed;
         selectionManager.OnSelectionClick += DestroyAllInactive;
-
-        if(biomeManger != null) 
-        {
-            ResetValuesOnBiomeChange(biomeManger.BiomeEffect.CurrentBiome);
-        }
 
         InstantiateUtilityBrain();
 
@@ -399,6 +401,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             transform.position = grewUpPostion;
             transform.localPosition = localGrewUpPosition;
             unloaded = true;
+        }
+        else 
+        {
+            hungerDeteration = UnityEngine.Random.Range(8, 15);
         }
 
     }
@@ -440,6 +446,18 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     void Update()
     {
         if (!unloaded) return;
+
+        if (!hasSetActiveBiome) 
+        {
+            if (biomeManger != null)
+            {
+                initialValues = new AnimalGUIInfo(walkSpeed, runSpeed, damage, health, hungerDeteration, MutationRate, hunger, bossThreat, Happiness, matingSeason, tired);
+                currentValues = new AnimalGUIInfo(walkSpeed, runSpeed, damage, health, hungerDeteration, MutationRate, hunger, bossThreat, Happiness, matingSeason, tired);
+                InitialBiomeValue();
+                biomeManger.OnBiomeChange += ResetValuesOnBiomeChange;
+            }
+            hasSetActiveBiome = true;
+        }
 
         if(icon == null) 
         {
@@ -667,6 +685,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
 
     void IslandIsTerraformed(Chunk[] chunks) 
     {
+        if(tileManager == null) return;
+        //if (chunks == null) return;
+        if (!unloaded) return;
+
         if (chunks.Contains(tileManager.GetChunk(transform.position)))
         {
             Vector3 newPosition = transform.position;
@@ -857,12 +879,11 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
             }
             else 
             {
-                //New seperation
+                ////New seperation
                 float seperationPower = 0.01f;
                 Vector3 seperationDir = (transform.position - hit.transform.position).normalized;
                 transform.position = new Vector3(transform.position.x + seperationDir.x * seperationPower, transform.position.y, transform.position.z + seperationDir.z * seperationPower);
                 hit.transform.position = new Vector3(hit.transform.position.x - seperationDir.x * seperationPower, hit.transform.position.y, hit.transform.position.z - seperationDir.z * seperationPower);
-
                 return true;
             }
         }
@@ -1365,6 +1386,10 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
                         vfxManager.GetSetAndDestroyVFX(VFXenum.animal_Attack, nearestBoss.transform.position, rotation);
                     } 
                 }
+                if(nearestBoss == null) 
+                {
+                    hasSetBossPath = false;
+                }
                 return;
             }
             else if (pathStage != activePath.Count)
@@ -1482,7 +1507,9 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     void Sleep() 
     {
         StandStill();
-        vfxManager.Subscribe_ContinousPlay(this.gameObject, vfxManager.GetParticleSystem(VFXenum.animal_sleep));
+
+        Vector3 spawn = transform.position + (transform.forward * 0.5f) + (transform.up); //spawns at the animals head
+        vfxManager.Subscribe_ContinousPlay(this.gameObject, spawn, vfxManager.GetParticleSystem(VFXenum.animal_sleep));
         currentSleepTime += Time.deltaTime;
         if (currentSleepTime > sleepTimeMax)
         {
@@ -1901,8 +1928,34 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     }
 
     void ResetValuesOnBiomeChange(BiomeType type) 
-    { 
+    {
+        ApplyInitialValues();
         float changeValue = biomeManger.BiomeEffect.GetValueChange(type, elementType);
         biomeManger.BiomeEffect.ResetAnimalValue(changeValue, this);
+    }
+
+    void InitialBiomeValue() 
+    {
+        ApplyInitialValues();
+        float changeValue = biomeManger.BiomeEffect.GetBiomeValue(elementType);
+        biomeManger.BiomeEffect.ResetAnimalValue(changeValue, this);
+    }
+
+    void ApplyInitialValues() 
+    {
+        walkSpeed = initialValues.WalkSpeed;
+        runSpeed = initialValues.RunSpeed;
+        damage = initialValues.Damage;
+        hungerDeteration = initialValues.HungerDeteration;
+        MutationRate = initialValues.MutationRate;
+    }
+
+    public void AssignCurrentInitialValues() 
+    { 
+        currentValues.WalkSpeed = initialValues.WalkSpeed;
+        currentValues.RunSpeed = initialValues.RunSpeed;
+        currentValues.Damage = initialValues.Damage;
+        currentValues.HungerDeteration = initialValues.HungerDeteration;
+        currentValues.MutationRate = initialValues.MutationRate;
     }
 }

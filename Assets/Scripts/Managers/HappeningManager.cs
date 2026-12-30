@@ -439,6 +439,11 @@ public class EarthQuake : Happening
         float intensity = 1f;
         vfx.ShakeCamera(time, intensity); //Shake the camare to give simulation that the ground shakes
 
+        if(tilemanager.chunks.Count < 1) 
+        {
+            return;
+        }
+
         foreach (Chunk chunk in tilemanager.chunks)
         {
             foreach (Tile tile in chunk.Tiles)
@@ -463,8 +468,11 @@ public class EarthQuake : Happening
                 }
             }
         }
-        Chunk[] temp = new Chunk[0];
-        happeningManager.OnInvokeEarthQuake();
+        //Chunk[] temp = new Chunk[0];
+        if (effectedTiles.Count > 0)
+        {
+            happeningManager.OnInvokeEarthQuake();
+        }
         //StartCoroutine(EarthQuakeModify(tilemanager, effectedTiles)); 
     }
 

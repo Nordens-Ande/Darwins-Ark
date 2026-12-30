@@ -29,6 +29,13 @@ public class BiomeEffect
         
     }
 
+    public float GetBiomeValue(BiomeType entityType) 
+    {
+        BiomeValueEffect effect = ValueCharge(currentBiome, entityType);
+        float charge = GetCharge(effect);
+        return charge;
+    }
+
     //Method to dictate which value charge (positve/negative etc) should be applied
     BiomeValueEffect ValueCharge(BiomeType activeBiome, BiomeType entityElementType) 
     {
@@ -123,7 +130,7 @@ public class BiomeEffect
     //Maybe change this to be handled by plants/ animal themself
     void ApplyCharge_Animal(float charge, AnimalAI thisAnimal)   
     {
-        thisAnimal.CurrentValues = thisAnimal.InitialValues;
+        thisAnimal.AssignCurrentInitialValues();
         thisAnimal.CurrentValues.WalkSpeed += charge;
         thisAnimal.CurrentValues.RunSpeed += charge;
         thisAnimal.CurrentValues.Health += charge * 10;
