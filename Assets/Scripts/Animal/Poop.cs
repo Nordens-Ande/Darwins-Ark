@@ -1,3 +1,4 @@
+using Assets.Scripts.Environment;
 using System.Collections;
 using UnityEngine;
 
@@ -43,6 +44,36 @@ public class Poop : MonoBehaviour
         }
 
         StartCoroutine(PoopDesolve());
+    }
+
+    void PlantPoop() 
+    {
+        if (!CanPlantPoop()) 
+        {
+            return;
+        }
+
+        //Logic for planting the seed here
+
+    }
+
+    bool CanPlantPoop() 
+    { 
+        if(PlantManager.Instance != null && TileManager.Instance != null) 
+        {
+            if (TileManager.Instance.GetTile(transform.position).HasPlant) 
+            {
+                return false;
+            }
+            else 
+            {
+                return true;
+            }
+        }
+        else 
+        {
+            return false;
+        }
     }
 
     IEnumerator PoopDesolve() 
