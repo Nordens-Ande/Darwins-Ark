@@ -5,8 +5,6 @@ using Assets.Scripts.Environment;
 using Unity.VisualScripting;
 using System.Linq;
 using UnityEngine.Assemblies;
-using static System.TimeZoneInfo;
-using UnityEditor.Search;
 using System.IO;
 
 public class PathFinding
