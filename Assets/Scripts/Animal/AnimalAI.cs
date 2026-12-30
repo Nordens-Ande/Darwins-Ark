@@ -686,7 +686,7 @@ public class AnimalAI : MonoBehaviour, IBoatSpawning
     void IslandIsTerraformed(Chunk[] chunks) 
     {
         if(tileManager == null) return;
-        //if (chunks == null) return;
+        if (chunks == null) return;
         if (!unloaded) return;
 
         if (chunks.Contains(tileManager.GetChunk(transform.position)))
