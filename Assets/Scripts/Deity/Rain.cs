@@ -13,9 +13,9 @@ public class Rain
     private ParticleSystem.ShapeModule shape;
 
     private float emissionRate = 400;
-    private float gravityScale = 1;
+    private float gravityScale = 2f;
     private float particleSizeX = 0.05f;
-    private float particleSizeY = 0.5f;
+    private float particleSizeY = 0.4f;
     private float particleLifetime = 5;
 
     private List<Tile> affectedTiles = new List<Tile>();
@@ -35,7 +35,7 @@ public class Rain
         this.rainRadius = radius;
         this.affectedTiles = affectedTiles;
 
-        rainDuration = 20;
+        rainDuration = 15;
         rainTimer = 0f;
 
         foreach (Tile affectedTile in affectedTiles)
@@ -44,7 +44,7 @@ public class Rain
         }
 
         rainParticleSystemHolder = new GameObject("Rain Particle System");
-        rainParticleSystemHolder.transform.position = new Vector3(tile.Position.x, 70, tile.Position.z);
+        rainParticleSystemHolder.transform.position = new Vector3(tile.Position.x, 60, tile.Position.z);
 
         partSystem = rainParticleSystemHolder.AddComponent<ParticleSystem>();
         SetupParticleSystem();
@@ -65,7 +65,7 @@ public class Rain
         {
             particleRenderer.material = particleMaterial;
 
-            particleRenderer.renderMode = ParticleSystemRenderMode.Stretch;
+            particleRenderer.renderMode = ParticleSystemRenderMode.VerticalBillboard;
             particleRenderer.lengthScale = 1f;
             particleRenderer.velocityScale = 0f;
         }

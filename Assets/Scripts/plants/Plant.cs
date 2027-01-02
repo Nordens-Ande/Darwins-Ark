@@ -9,6 +9,8 @@ using Assets.Scripts.Environment;
 
 public class Plant : MonoBehaviour
 {
+    [SerializeField] private PlantFire plantFire;
+
     //every plant has this:
     [Header("Plant Stats")]
     [SerializeField] float growthSpeed = 1.0f;
@@ -67,6 +69,10 @@ public class Plant : MonoBehaviour
 
     private GameObject currentModelInstance; // this is the model currently used for the plant
     public Tile CurrentTile => currentTile; // this is the tile that the plant is currently on
+
+    public PlantFire FireScript => plantFire;
+
+    public WaterProximity WaterProximity => waterProximity;
 
     public enum GrowthStage
     {

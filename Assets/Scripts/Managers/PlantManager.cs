@@ -178,6 +178,7 @@ public class PlantManager : SingletonManager<PlantManager>
         }
     }
 
+    public void RefreshWaterProximity(Plant plant) => UpdateWaterProximity(plant);
 
     private void UpdateWaterProximity(Plant plant)
     {

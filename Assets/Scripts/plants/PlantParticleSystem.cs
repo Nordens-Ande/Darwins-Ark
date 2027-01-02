@@ -12,6 +12,7 @@ public class PlantParticleSystem : MonoBehaviour
     private Tile tile;
 
     private ParticleSystem partSystem;
+    private GameObject particleSystemHolder;
 
     private float gravityScale = 0.2f;
 
@@ -41,7 +42,14 @@ public class PlantParticleSystem : MonoBehaviour
 
         maxWindStrength = windDeityManager.MaxWindStrength;
 
-        partSystem = gameObject.AddComponent<ParticleSystem>();
+        particleSystemHolder = new GameObject();
+        particleSystemHolder.transform.SetParent(transform, false);
+
+        particleSystemHolder.transform.localPosition = Vector3.zero;
+        particleSystemHolder.transform.localRotation = Quaternion.identity;
+        particleSystemHolder.transform.localScale = Vector3.one;
+
+        partSystem = particleSystemHolder.AddComponent<ParticleSystem>();
         SetupParticleSystem();
         //StartCoroutine(StartParticleSystem());
     }

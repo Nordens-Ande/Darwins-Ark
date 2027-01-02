@@ -45,6 +45,7 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
 
     private List<Rain> rainInstances = new List<Rain>();
 
+    public event Action<RainEventData> OnRainTriggered;
 
     private void Start()
     {
@@ -169,6 +170,7 @@ public class RainDeityManager : SingletonManager<RainDeityManager>
 
 
         rainInstances.Add(new Rain(rainRadius, tile, affectedTiles));
+        OnRainTriggered?.Invoke(new RainEventData(affectedTiles));
 
         gameManager.ChangeMode(gameObject, gameManager.PreviousMode);
     }

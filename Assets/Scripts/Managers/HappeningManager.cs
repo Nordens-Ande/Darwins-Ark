@@ -1,6 +1,7 @@
 using Assets.Enums.GameTransitions;
 using Assets.Scripts.Environment;
 using Assets.Scripts.Managers;
+using NUnit.Framework;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -38,7 +39,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
     [Header("EarthQuake")]
     [SerializeField] int amountEffectedTiles;
     [Header("Wild fire")]
-    [SerializeField] int effectedPlants;
+    //[SerializeField] int effectedPlants;
     [Header("Drought")]
     [SerializeField] private int plantsWithDrought;
     [SerializeField] private float droughtEffect;
@@ -184,7 +185,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
         }
         else if (triggerWildFire) 
         {
-            WildFire wildFire = new WildFire(effectedPlants, fireEffect);
+            WildFire wildFire = new WildFire();// (effectedPlants, fireEffect);
             currentHappening = wildFire;
             HasCurrentHappening = true;
             triggerWildFire = false;
@@ -252,7 +253,7 @@ public class HappeningManager : SingletonManager<HappeningManager>
         BirdAttack birdAttack = new BirdAttack(birdPrefab, birdAmount, birdlist);
         FogOfWar fogOfWar = new FogOfWar(intensity, leangth, fogOfWarEffect);
         EarthQuake earthQuake = new EarthQuake(amountEffectedTiles, tileManager);
-        WildFire wildFire = new WildFire(effectedPlants,fireEffect);
+        WildFire wildFire = new WildFire();//(effectedPlants,fireEffect);
         Drought drought = new Drought(plantsWithDrought, droughtEffect);
         currentHappening = fogOfWar;
         
@@ -554,107 +555,143 @@ public class WildFire : Happening
 {
     public override string Name { get => name; set => name = value; }
     private string name = "New happening: WildFire";
-    private int effectedPlants;
-    private ParticleSystem fireEffect;
+    private int minAffectedPlantsRange = 2;
+    private int maxAffectedPlantsRange = 4;
+    //private ParticleSystem fireEffect;
     private bool canStart = false; 
-    private List<Plant> effectedPlantsList = new List<Plant>();
-    private List<GameObject> effectsList = new List<GameObject>();
-    private Dictionary<Plant, ParticleSystem> EffectsDictonary = new Dictionary<Plant, ParticleSystem>();
-    private float currentTime = 0;
-    private float deterioationTime = 10;
-    private VFXManager vfx = VFXManager.Instance;
-    private TileManager tileManager = TileManager.Instance;
+    //private List<Plant> effectedPlantsList = new List<Plant>();
+    //private List<GameObject> effectsList = new List<GameObject>();
+    //private Dictionary<Plant, ParticleSystem> EffectsDictonary = new Dictionary<Plant, ParticleSystem>();
+    //private float currentTime = 0;
+    //private float deterioationTime = 10;
+    //private VFXManager vfx = VFXManager.Instance;
+    private TileManager tileManager;
+    private PlantManager plantManager;
 
-    public WildFire(int effectedPlants, ParticleSystem fireEffect)
-    { 
-        this.effectedPlants = effectedPlants;
-        this.fireEffect = fireEffect;
+    //public WildFire(int effectedPlants, ParticleSystem fireEffect)
+    //{ 
+    //    this.effectedPlants = effectedPlants;
+    //    this.fireEffect = fireEffect;
         
+    //}
+
+    public WildFire()
+    {
+        tileManager = TileManager.Instance;
+        plantManager = PlantManager.Instance;
     }
 
     public override void Update()
     {
         if (!canStart) 
         {
-            fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
-            PlantManager plant = PlantManager.Instance;
-            foreach(Plant activePlant in plant.Plants) 
+            if (plantManager == null) plantManager = PlantManager.Instance;
+            if(plantManager == null)
             {
-                if (activePlant.CanBeEaten && !activePlant.CurrentTile.IsWetFromRain && effectedPlants > effectedPlantsList.Count) 
-                { 
-                    effectedPlantsList.Add(activePlant);
-                }
-            }
-            if(effectedPlantsList.Count < 1) 
-            {
+                Debug.LogWarning("plantManager null in wildfire");
                 return;
             }
 
-            foreach(Plant activePlant in effectedPlantsList) 
+            List<Plant> plantsShuffled = plantManager.Plants;
+            for (int i = plantsShuffled.Count - 1; i > 0; i--)
             {
-                if (effectedPlantsList.Count > 0)
+                int j = UnityEngine.Random.Range(0, i + 1);
+                (plantsShuffled[i], plantsShuffled[j]) = (plantsShuffled[j], plantsShuffled[i]);
+            }
+
+            int plantsToBeSetOnFire = UnityEngine.Random.Range(minAffectedPlantsRange, maxAffectedPlantsRange);
+            int fireCount = 0;
+            foreach(Plant plant in plantsShuffled)
+            {
+                if (fireCount >= plantsToBeSetOnFire) break;
+                if(plant.FireScript.StartFire()) // returns true if plant was successfully set on fire
                 {
-                    ParticleSystem effect = UnityEngine.Object.Instantiate(fireEffect, activePlant.transform.position, Quaternion.Euler(-90,0,0));
-                    effect.Play();
-                    EffectsDictonary.TryAdd(activePlant, effect);
+                    fireCount++;
                 }
             }
 
-            canStart = true;
+
+
+            //fireEffect = vfx.GetParticleSystem(VFXenum.happening_WilfFire);
+            //PlantManager plant = PlantManager.Instance;
+            //foreach(Plant activePlant in plant.Plants) 
+            //{
+            //    if (activePlant.CanBeEaten && !activePlant.CurrentTile.IsWetFromRain && effectedPlants > effectedPlantsList.Count) 
+            //    { 
+            //        effectedPlantsList.Add(activePlant);
+            //    }
+            //}
+            //if(effectedPlantsList.Count < 1) 
+            //{
+            //    return;
+            //}
+
+            //foreach(Plant activePlant in effectedPlantsList) 
+            //{
+            //    if (effectedPlantsList.Count > 0)
+            //    {
+            //        ParticleSystem effect = UnityEngine.Object.Instantiate(fireEffect, activePlant.transform.position, Quaternion.Euler(-90,0,0));
+            //        effect.Play();
+            //        EffectsDictonary.TryAdd(activePlant, effect);
+            //    }
+            //}
+
+            //canStart = true;
         }
-        if (canStart) 
-        {
-            currentTime += Time.deltaTime;
-            if (currentTime > deterioationTime) 
-            { 
-                for(int i = effectedPlantsList.Count - 1; i >= 0; i--)
-                {
-                    Plant plant = effectedPlantsList[i];
-                    if (tileManager.GetTile(plant.transform.position).IsWetFromRain && plant != null) //Is this how rain was assured?
-                    {
-                        effectedPlantsList.Remove(plant);
-                        EffectsDictonary.TryGetValue(plant, out var obj);
-                        if (obj != null) 
-                        {
-                            //EffectsDictonary.Remove(plant);
-                            //UnityEngine.Object.Destroy(obj);
-                            UnityEngine.Object.Destroy(obj.gameObject);
-                            EffectsDictonary.Remove(plant);
-                        }
-                    }
-                    if (plant != null)
-                    {
-                        EffectsDictonary.TryGetValue(plant, out ParticleSystem obj);
-                        if (obj != null)
-                            UnityEngine.Object.Destroy(obj.gameObject);
-                        EffectsDictonary.Remove(plant);
-                        plant.DamagePlant(100f);
-                        effectedPlantsList.Remove(plant);
-                    }
-                    if (plant == null) 
-                    { 
-                        effectedPlantsList.Remove(plant);
-                    }
-                }
-                currentTime = 0;
-            }
-        }
+        //if (canStart) 
+        //{
+        //    currentTime += Time.deltaTime;
+        //    if (currentTime > deterioationTime) 
+        //    { 
+        //        for(int i = effectedPlantsList.Count - 1; i >= 0; i--)
+        //        {
+        //            Plant plant = effectedPlantsList[i];
+        //            if (tileManager.GetTile(plant.transform.position).IsWetFromRain && plant != null) //Is this how rain was assured?
+        //            {
+        //                effectedPlantsList.Remove(plant);
+        //                EffectsDictonary.TryGetValue(plant, out var obj);
+        //                if (obj != null) 
+        //                {
+        //                    //EffectsDictonary.Remove(plant);
+        //                    //UnityEngine.Object.Destroy(obj);
+        //                    UnityEngine.Object.Destroy(obj.gameObject);
+        //                    EffectsDictonary.Remove(plant);
+        //                }
+        //            }
+        //            if (plant != null)
+        //            {
+        //                EffectsDictonary.TryGetValue(plant, out ParticleSystem obj);
+        //                if (obj != null)
+        //                    UnityEngine.Object.Destroy(obj.gameObject);
+        //                EffectsDictonary.Remove(plant);
+        //                plant.DamagePlant(100f);
+        //                effectedPlantsList.Remove(plant);
+        //            }
+        //            if (plant == null) 
+        //            { 
+        //                effectedPlantsList.Remove(plant);
+        //            }
+        //        }
+        //        currentTime = 0;
+        //    }
+        //}
     }
     public override void Stop(ref bool reset)
     {
-
-        if(effectedPlantsList.Count < 1) 
-        {
-            foreach(Plant plant in effectedPlantsList) 
-            {
-                EffectsDictonary.TryGetValue(plant, out var obj);
-                UnityEngine.Object.Destroy(obj.gameObject);
-            }
-            effectedPlantsList.Clear();
-            EffectsDictonary.Clear();
-            canStart = false;
-            reset = false;
-        }
+        canStart = false;
+        reset = false;
+        //if(effectedPlantsList.Count < 1) 
+        //{
+        //    foreach(Plant plant in effectedPlantsList) 
+        //    {
+        //        EffectsDictonary.TryGetValue(plant, out var obj);
+        //        UnityEngine.Object.Destroy(obj.gameObject);
+        //    }
+        //    effectedPlantsList.Clear();
+        //    EffectsDictonary.Clear();
+        //    canStart = false;
+        //    reset = false;
+        //}
     }
 }
 

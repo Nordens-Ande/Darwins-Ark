@@ -67,9 +67,11 @@ public class Lightning
     {
         foreach(Tile affectedTile in affectedTiles)
         {
-            float distance = Vector3.Distance(affectedTile.Position, tile.Position);
+            Vector3 offset = affectedTile.Position - tile.Position;
+            offset.y = 0;
+            //float distance = Vector3.Distance(affectedTile.Position, tile.Position);
 
-            distance = Mathf.Round(distance * 10f) / 10f;
+            float distance = Mathf.Round(offset.magnitude * 10f) / 10f;
 
             if(!tileDistanceDictionary.ContainsKey(distance))
             {
@@ -225,7 +227,7 @@ public class Lightning
         }
         updateTimer = 0;
 
-        if(currentIndexToUpdate > distances.Count - 1)
+        if(currentIndexToUpdate > distances.Count)
         {
             lightningComplete = true;
 
